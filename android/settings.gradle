@@ -14,9 +14,10 @@ pluginManagement {
     includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
 
     repositories {
-        google()
         maven { url 'https://maven.aliyun.com/repository/google' }
         maven { url 'https://maven.aliyun.com/repository/public' }
+        maven { url 'https://storage.flutter-io.cn/download.flutter.io' }
+        google()
         mavenCentral()
         gradlePluginPortal()
     }
@@ -26,6 +27,18 @@ plugins {
     id "dev.flutter.flutter-gradle-plugin" version "1.0.0" apply false
     id "com.android.application" version "8.7.0" apply false
     id "org.jetbrains.kotlin.android" version "1.9.22" apply false
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+    repositories {
+        maven { url 'https://maven.aliyun.com/repository/google' }
+        maven { url 'https://maven.aliyun.com/repository/public' }
+        maven { url 'https://storage.flutter-io.cn/download.flutter.io' }
+        maven { url 'https://download.flutter.io' } // 增加一个备用官方路径
+        google()
+        mavenCentral()
+    }
 }
 
 include ':app'
