@@ -93,3 +93,4 @@ class MusicSource implements BaseMusicSource {
   @override
   Uri streamUri(String songId) => _source.streamUri(songId);
 }
+

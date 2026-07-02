@@ -24,7 +24,7 @@ part 'app_router.gr.dart';
 const kCustomTransitionBuilder = TransitionsBuilders.slideRightWithFade;
 const kCustomTransitionDuration = 160;
 
-const itemRoutes = [
+final itemRoutes = [
   CustomRoute(
     path: 'album/:id',
     page: AlbumSongsRoute.page,
@@ -171,3 +171,4 @@ class TabObserver extends AutoRouterObserver {
     _controller.add(route.path);
   }
 }
+

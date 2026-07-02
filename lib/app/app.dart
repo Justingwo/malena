@@ -1,6 +1,7 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:subtracks/l10n/app_localizations.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -73,13 +74,19 @@ class App extends HookConsumerWidget {
     return MaterialApp.router(
       theme: base.theme,
       debugShowCheckedModeBanner: false,
-      routerDelegate: appRouter.delegate(
-        initialDeepLink: lastPath,
+      routerConfig: appRouter.config(
+        deepLinkBuilder: (deepLink) {
+          if (deepLink.path == '/') {
+            return DeepLink.path(lastPath);
+          }
+          return deepLink;
+        },
       ),
-      routeInformationParser: appRouter.defaultRouteParser(),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: [...AppLocalizations.supportedLocales]
         ..moveToTheFront(const Locale('en')),
     );
   }
 }
+
+

@@ -207,3 +207,4 @@ Future<void> initLogging() async {
     }
   }).listen((_) {}, cancelOnError: false);
 }
+

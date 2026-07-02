@@ -30,3 +30,4 @@ class SubtracksHttpClient extends BaseClient {
 BaseClient httpClient(HttpClientRef ref) {
   return SubtracksHttpClient();
 }
+

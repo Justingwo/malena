@@ -1844,3 +1844,4 @@ abstract class _SearchResults implements SearchResults {
   _$$SearchResultsImplCopyWith<_$SearchResultsImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
+

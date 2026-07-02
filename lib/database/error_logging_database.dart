@@ -92,3 +92,4 @@ class _ErrorLoggingTransactionExecutor extends ErrorLoggingDatabase
   @override
   bool get supportsNestedTransactions => transaction.supportsNestedTransactions;
 }
+

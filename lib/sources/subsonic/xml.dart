@@ -17,3 +17,4 @@ class SubsonicResponse {
     status = Status.values.byName(this.xml.getAttribute('status')!);
   }
 }
+

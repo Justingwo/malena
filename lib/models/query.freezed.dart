@@ -1943,3 +1943,4 @@ abstract class _LibraryListQuery implements LibraryListQuery {
   _$$LibraryListQueryImplCopyWith<_$LibraryListQueryImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
+

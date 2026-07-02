@@ -95,3 +95,4 @@ class LibraryListQuery with _$LibraryListQuery {
     required ListQuery query,
   }) = _LibraryListQuery;
 }
+

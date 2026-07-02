@@ -86,3 +86,4 @@ class OfflineMode extends _$OfflineMode {
     state = value;
   }
 }
+

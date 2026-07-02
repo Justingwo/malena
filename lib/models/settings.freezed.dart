@@ -812,3 +812,4 @@ abstract class _SubsonicSourceSettings extends SubsonicSourceSettings {
   _$$SubsonicSourceSettingsImplCopyWith<_$SubsonicSourceSettingsImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
+

@@ -74,3 +74,4 @@ class BackgroundGradient extends HookConsumerWidget {
     );
   }
 }
+

@@ -83,3 +83,4 @@ Map<String, dynamic> _$$MediaItemArtCacheImplToJson(
       'thumbnailArtUri': instance.thumbnailArtUri.toString(),
       'thumbnailArtCacheKey': instance.thumbnailArtCacheKey,
     };
+

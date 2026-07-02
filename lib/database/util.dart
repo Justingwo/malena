@@ -21,3 +21,4 @@ extension DateTimeExt on DateTime {
   static bool hasTimeZone(String str) =>
       RegExp(r'(Z|[+-](?:2[0-3]|[01][0-9]):[0-5][0-9])').hasMatch(str);
 }
+

@@ -148,3 +148,4 @@ Map<String, dynamic> _$$ListQueryImplToJson(_$ListQueryImpl instance) =>
         (value) => value,
       ),
     };
+

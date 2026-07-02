@@ -185,3 +185,4 @@ class MultiChoiceOption with _$MultiChoiceOption {
     required String option,
   }) = _MultiChoiceOptionString;
 }
+

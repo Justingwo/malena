@@ -113,3 +113,4 @@ class SearchResults with _$SearchResults {
     @Default(IListConst([])) IList<Artist> artists,
   }) = _SearchResults;
 }
+

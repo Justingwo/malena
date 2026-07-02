@@ -224,3 +224,4 @@ class _ProgressBar extends HookConsumerWidget {
     );
   }
 }
+

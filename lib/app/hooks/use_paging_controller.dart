@@ -64,3 +64,4 @@ class _PagingControllerHookState<PageKeyType, ItemType> extends HookState<
   @override
   String get debugLabel => 'usePagingController';
 }
+

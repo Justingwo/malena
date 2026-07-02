@@ -150,3 +150,4 @@ Stream<int> songsByGenreCount(SongsByGenreCountRef ref, String genre) {
 
   return db.songsByGenreCount(sourceId, genre).watchSingle();
 }
+

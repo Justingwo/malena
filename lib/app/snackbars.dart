@@ -12,3 +12,4 @@ void showErrorSnackbar(BuildContext context, String message) {
     duration: const Duration(seconds: 10),
   ));
 }
+

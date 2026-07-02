@@ -120,7 +120,7 @@ ColorTheme baseTheme(BaseThemeRef ref) {
     useMaterial3: true,
     colorSchemeSeed: Colors.purple[800],
     brightness: Brightness.dark,
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(2),
@@ -256,3 +256,4 @@ FutureOr<ColorTheme> playlistArtTheme(
   final palette = await ref.watch(playlistArtPaletteProvider(id).future);
   return ref.watch(_colorThemeProvider(palette));
 }
+

@@ -61,7 +61,7 @@ class BottomNavTabsPage extends HookConsumerWidget {
         SearchRouter(),
         SettingsRouter(),
       ],
-      builder: (context, child, animation) {
+      builder: (context, child) {
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: SystemUiOverlayStyle.light.copyWith(
             systemNavigationBarColor: ElevationOverlay.applySurfaceTint(
@@ -75,10 +75,7 @@ class BottomNavTabsPage extends HookConsumerWidget {
             body: Stack(
               alignment: AlignmentDirectional.bottomStart,
               children: [
-                FadeTransition(
-                  opacity: animation,
-                  child: child,
-                ),
+                child,
                 const OfflineIndicator(),
               ],
             ),
@@ -216,3 +213,4 @@ class _BottomNavBar extends HookConsumerWidget {
     );
   }
 }
+

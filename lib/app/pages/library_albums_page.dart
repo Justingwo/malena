@@ -41,3 +41,4 @@ class LibraryAlbumsPage extends HookConsumerWidget {
     );
   }
 }
+

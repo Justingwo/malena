@@ -118,3 +118,4 @@ enum NetworkMode {
   @override
   String toString() => value;
 }
+

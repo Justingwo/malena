@@ -28,3 +28,4 @@ CacheManager imageCache(ImageCacheRef ref) {
   final http = ref.watch(httpClientProvider);
   return _openImageCache(http);
 }
+
