@@ -1,30 +1,30 @@
-## To-do
-- Star/unstar
-- Context menus
-  - Download actions for song
-- Playlist management
-  - Add to playlist (from context)
-- Queue management
-  - View playing queue
-  - Re-order queue
-  - Add to queue (from context)
-  - Remove from queue
-- Scrobbling
-- Library filters (year/genre/etc)
-- Library list display modes
-- Search
-  - Individual "more" results pages
-- Now playing gestures
-  - Swipe bar/album to skip
-  - Double-tap to seek forward/back (bar only)
-- Settings
-  - Music
+## 待办事项
+- 收藏/取消收藏 (星标)
+- 上下文菜单
+  - 歌曲下载操作
+- 播放列表管理
+  - 添加到播放列表（从上下文菜单）
+- 队列管理
+  - 查看当前播放队列
+  - 重新排序队列
+  - 添加到队列（从上下文菜单）
+  - 从队列中移除
+- Scrobbling (最近播放记录同步)
+- 媒体库筛选器 (年份/流派等)
+- 媒体库列表显示模式
+- 搜索
+  - 单独的“更多”结果页面
+- 正在播放手势
+  - 滑动条/专辑封面以跳过
+  - 双击以向前/向后快进（仅限进度条）
+- 设置
+  - 音乐
     - Scrobble
-  - Downloads
-    - Used/available space
-    - Clear downloads
-    - Clear images
-  - About
-    - Licenses
-- Welcome/setup flow
-- Proper loading screen/animation
+  - 下载
+    - 已用/可用空间
+    - 清除下载内容
+    - 清除图片缓存
+  - 关于
+    - 许可证
+- 欢迎/设置流程
+- 完善的加载屏幕/动画

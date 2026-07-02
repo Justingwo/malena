@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -9,6 +10,7 @@ import '../hooks/use_list_query_paging_controller.dart';
 import '../items.dart';
 import '../lists.dart';
 
+@RoutePage()
 class LibraryPlaylistsPage extends HookConsumerWidget {
   const LibraryPlaylistsPage({super.key});
 

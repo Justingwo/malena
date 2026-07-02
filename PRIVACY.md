@@ -1,9 +1,9 @@
-# Privacy Policy
+# 隐私政策
 
-Subtracks does not contain advertisements, and does not collect personal data.  I am not interested in advertisements or your personal data at all.  There is no Subtracks server for any data to be sent to, so no information is ever transmitted to me or stored by me outside of your device in any way.
+Subtracks 不包含广告，也不收集个人数据。我对广告或您的个人数据完全不感兴趣。Subtracks 没有服务器用于发送任何数据，因此没有任何信息会以任何方式传输给我或由我存储在您的设备之外。
 
-The only data that is stored on your device is information about the music on the servers that you choose to connect to.  Data that is transmitted to those servers is subject to that server's privacy policy, and I do not collect or store it.
+存储在您设备上的唯一数据是关于您选择连接的服务器上的音乐信息。传输到这些服务器的数据受该服务器隐私政策的约束，我不会收集或存储这些数据。
 
-## Contact
+## 联系方式
 
-If you have any questions about this policy, you may contact me at: subtracks(@)functionkey(.)xyz
+如果您对此政策有任何疑问，可以通过以下方式联系我：subtracks(@)functionkey(.)xyz

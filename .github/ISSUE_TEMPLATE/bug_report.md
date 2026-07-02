@@ -1,36 +1,36 @@
 ---
-name: Bug report
-about: Create a report to help us improve
+name: 错误报告
+about: 创建报告以帮助我们改进
 title: ''
 labels: bug
 assignees: ''
 
 ---
 
-**Describe the bug**
-A clear and concise description of what the bug is.
+**错误描述**
+清晰简洁地描述错误是什么。
 
-**To Reproduce**
-Steps to reproduce the behavior:
-1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+**复现步骤**
+复现该行为的步骤：
+1. 前往 '...'
+2. 点击 '....'
+3. 向下滚动到 '....'
+4. 查看错误
 
-**Expected behavior**
-A clear and concise description of what you expected to happen.
+**预期行为**
+清晰简洁地描述你预期会发生什么。
 
-**Screenshots**
-If applicable, add screenshots to help explain your problem.
+**屏幕截图**
+如果适用，添加屏幕截图以帮助解释您的问题。
 
-**Device**
- - Model: [e.g. Pixel 4]
- - OS: [e.g. Android 12]
- - Subtracks version [e.g. 1.2.0]
+**设备信息**
+ - 型号：[例如 Pixel 4]
+ - 操作系统：[例如 Android 12]
+ - Subtracks 版本：[例如 1.2.0]
 
-**Server**
- - Software: [e.g. Navidrome]
- - Version: [e.g. 0.49.3]
+**服务器信息**
+ - 软件：[例如 Navidrome]
+ - 版本：[例如 0.49.3]
 
-**Additional context**
-Add any other context about the problem here.
+**其他上下文**
+在此处添加有关该问题的任何其他上下文。

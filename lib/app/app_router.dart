@@ -27,102 +27,135 @@ const kCustomTransitionDuration = 160;
 const itemRoutes = [
   CustomRoute(
     path: 'album/:id',
-    page: AlbumSongsPage,
+    page: AlbumSongsRoute.page,
     transitionsBuilder: kCustomTransitionBuilder,
     durationInMilliseconds: kCustomTransitionDuration,
     reverseDurationInMilliseconds: kCustomTransitionDuration,
   ),
   CustomRoute(
     path: 'artist/:id',
-    page: ArtistPage,
+    page: ArtistRoute.page,
     transitionsBuilder: kCustomTransitionBuilder,
     durationInMilliseconds: kCustomTransitionDuration,
     reverseDurationInMilliseconds: kCustomTransitionDuration,
   ),
   CustomRoute(
     path: 'playlist/:id',
-    page: PlaylistSongsPage,
+    page: PlaylistSongsRoute.page,
     transitionsBuilder: kCustomTransitionBuilder,
     durationInMilliseconds: kCustomTransitionDuration,
     reverseDurationInMilliseconds: kCustomTransitionDuration,
   ),
   CustomRoute(
     path: 'genre/:genre',
-    page: GenreSongsPage,
+    page: GenreSongsRoute.page,
     transitionsBuilder: kCustomTransitionBuilder,
     durationInMilliseconds: kCustomTransitionDuration,
     reverseDurationInMilliseconds: kCustomTransitionDuration,
   ),
 ];
 
-class EmptyRouterPage extends AutoRouter {
-  const EmptyRouterPage({Key? key})
-      : super(
-          key: key,
-          inheritNavigatorObservers: false,
-        );
+abstract class EmptyRouterPage extends AutoRouter {
+  const EmptyRouterPage({super.key});
 }
 
-@MaterialAutoRouter(
-  replaceInRouteName: 'Page,Route',
-  routes: <AutoRoute>[
-    AutoRoute(path: '/', name: 'RootRouter', page: EmptyRouterPage, children: [
-      AutoRoute(path: '', page: BottomNavTabsPage, children: [
+@AutoRouterConfig(replaceInRouteName: 'Page,Route')
+class AppRouter extends _$AppRouter {
+  @override
+  List<AutoRoute> get routes => [
         AutoRoute(
-            path: 'library',
-            name: 'LibraryRouter',
-            page: EmptyRouterPage,
-            children: [
-              AutoRoute(path: '', page: LibraryTabsPage, children: [
-                AutoRoute(path: 'albums', page: LibraryAlbumsPage),
-                AutoRoute(path: 'artists', page: LibraryArtistsPage),
-                AutoRoute(path: 'playlists', page: LibraryPlaylistsPage),
-                AutoRoute(path: 'songs', page: LibrarySongsPage),
-              ]),
-              ...itemRoutes,
-            ]),
-        AutoRoute(
-            path: 'browse',
-            name: 'BrowseRouter',
-            page: EmptyRouterPage,
-            children: [
-              AutoRoute(path: '', page: BrowsePage),
-              ...itemRoutes,
-            ]),
-        AutoRoute(
-            path: 'search',
-            name: 'SearchRouter',
-            page: EmptyRouterPage,
-            children: [
-              AutoRoute(path: '', page: SearchPage),
-              ...itemRoutes,
-            ]),
-        AutoRoute(
-            path: 'settings',
-            name: 'SettingsRouter',
-            page: EmptyRouterPage,
-            children: [
-              AutoRoute(path: '', page: SettingsPage),
-              CustomRoute(
-                path: 'source/:id',
-                page: SourcePage,
-                transitionsBuilder: kCustomTransitionBuilder,
-                durationInMilliseconds: kCustomTransitionDuration,
-                reverseDurationInMilliseconds: kCustomTransitionDuration,
-              ),
-            ]),
-      ]),
-    ]),
-    CustomRoute(
-      path: '/now-playing',
-      page: NowPlayingPage,
-      transitionsBuilder: TransitionsBuilders.slideBottom,
-      durationInMilliseconds: 200,
-      reverseDurationInMilliseconds: 160,
-    ),
-  ],
-)
-class AppRouter extends _$AppRouter {}
+          path: '/',
+          page: RootRouter.page,
+          children: [
+            AutoRoute(
+              path: '',
+              page: BottomNavTabsRoute.page,
+              children: [
+                AutoRoute(
+                  path: 'library',
+                  page: LibraryRouter.page,
+                  children: [
+                    AutoRoute(
+                      path: '',
+                      page: LibraryTabsRoute.page,
+                      children: [
+                        AutoRoute(path: 'albums', page: LibraryAlbumsRoute.page),
+                        AutoRoute(path: 'artists', page: LibraryArtistsRoute.page),
+                        AutoRoute(path: 'playlists', page: LibraryPlaylistsRoute.page),
+                        AutoRoute(path: 'songs', page: LibrarySongsRoute.page),
+                      ],
+                    ),
+                    ...itemRoutes,
+                  ],
+                ),
+                AutoRoute(
+                  path: 'browse',
+                  page: BrowseRouter.page,
+                  children: [
+                    AutoRoute(path: '', page: BrowseRoute.page),
+                    ...itemRoutes,
+                  ],
+                ),
+                AutoRoute(
+                  path: 'search',
+                  page: SearchRouter.page,
+                  children: [
+                    AutoRoute(path: '', page: SearchRoute.page),
+                    ...itemRoutes,
+                  ],
+                ),
+                AutoRoute(
+                  path: 'settings',
+                  page: SettingsRouter.page,
+                  children: [
+                    AutoRoute(path: '', page: SettingsRoute.page),
+                    CustomRoute(
+                      path: 'source/:id',
+                      page: SourceRoute.page,
+                      transitionsBuilder: kCustomTransitionBuilder,
+                      durationInMilliseconds: kCustomTransitionDuration,
+                      reverseDurationInMilliseconds: kCustomTransitionDuration,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
+        CustomRoute(
+          path: '/now-playing',
+          page: NowPlayingRoute.page,
+          transitionsBuilder: TransitionsBuilders.slideBottom,
+          durationInMilliseconds: 200,
+          reverseDurationInMilliseconds: 160,
+        ),
+      ];
+}
+
+@RoutePage(name: 'RootRouter')
+class RootRouterPage extends EmptyRouterPage {
+  const RootRouterPage({super.key});
+}
+
+@RoutePage(name: 'LibraryRouter')
+class LibraryRouterPage extends EmptyRouterPage {
+  const LibraryRouterPage({super.key});
+}
+
+@RoutePage(name: 'BrowseRouter')
+class BrowseRouterPage extends EmptyRouterPage {
+  const BrowseRouterPage({super.key});
+}
+
+@RoutePage(name: 'SearchRouter')
+class SearchRouterPage extends EmptyRouterPage {
+  const SearchRouterPage({super.key});
+}
+
+@RoutePage(name: 'SettingsRouter')
+class SettingsRouterPage extends EmptyRouterPage {
+  const SettingsRouterPage({super.key});
+}
 
 class TabObserver extends AutoRouterObserver {
   final StreamController<String> _controller = StreamController.broadcast();
