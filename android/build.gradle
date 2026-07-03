@@ -9,7 +9,10 @@ allprojects {
         google()
         mavenCentral()
         maven { url 'https://storage.googleapis.com/download.flutter.io' }
-    }    
+    }
+}
+
+subprojects {
     project.evaluationDependsOn(':app')
 }
 subprojects {
@@ -17,10 +20,10 @@ subprojects {
         if (project.plugins.hasPlugin("com.android.library")) {
             def androidExt = project.extensions.findByName("android")
             if (androidExt != null && androidExt.namespace == null) {
-                def manifestFile = it.file("${it.projectDir}/src/main/AndroidManifest.xml")
+                def manifestFile = file("${project.projectDir}/src/main/AndroidManifest.xml")
                 if (manifestFile.exists()) {
                     def manifestXml = new XmlSlurper().parse(manifestFile)
-                    def packageName = manifestXml.'@package'.text()
+                    def packageName = manifestXml.@package.text()
                     if (packageName) {
                         androidExt.namespace = packageName
                     }
