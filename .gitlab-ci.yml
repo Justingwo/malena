@@ -13,12 +13,10 @@ before_script:
 build_apk:
   stage: build
   script:
-    # 第一步：代码生成（最容易出错的地方）
-    - echo "Running build_runner..."
     - dart run build_runner build --delete-conflicting-outputs
-    # 第二步：正式编译（不带 -v 以便在报错时看清总结）
     - echo "Starting APK build..."
-    - flutter build apk --android-skip-build-dependency-validation --release --no-pub
+    # 尝试正常编译，如果失败则触发详细日志模式
+    - flutter build apk --android-skip-build-dependency-validation --release --no-pub || (cd android && ./gradlew assembleRelease --stacktrace --info)
   artifacts:
     name: "subtracks-apk-$CI_COMMIT_SHORT_SHA"
     paths:

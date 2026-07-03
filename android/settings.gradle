@@ -7,7 +7,12 @@ pluginManagement {
         }
 
         def flutterSdkPath = properties.getProperty("flutter.sdk")
-        assert flutterSdkPath != null, "flutter.sdk not set in local.properties"
+        if (flutterSdkPath == null) {
+            flutterSdkPath = System.getenv("FLUTTER_ROOT")
+        }
+        if (flutterSdkPath == null) {
+            return "/opt/flutter" // 许多 Flutter 镜像的默认路径
+        }
         return flutterSdkPath
     }()
 
