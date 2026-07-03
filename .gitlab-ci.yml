@@ -22,7 +22,7 @@ build_apk:
     - dart run build_runner build --delete-conflicting-outputs
     - echo "Starting build..."
     # 增加 --no-tree-shake-icons 提高构建稳定性
-    - flutter build apk --android-skip-build-dependency-validation --release --no-pub --no-version-check --no-tree-shake-icons
+    - flutter build apk --release --no-pub --no-version-check --no-tree-shake-icons
   artifacts:
     name: "subtracks-apk-$CI_COMMIT_SHORT_SHA"
     paths:
