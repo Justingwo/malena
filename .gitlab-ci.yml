@@ -9,8 +9,9 @@ variables:
 before_script:
   - cp .env.example .env
   - chmod +x android/gradlew
-  # 获取 Flutter SDK 路径并写入 local.properties (CI 环境必需)
-  - echo "flutter.sdk=$(flutter sdk-path || which flutter | sed 's/\/bin\/flutter//')" > android/local.properties
+  # 动态确定 SDK 路径
+  - export FLUTTER_SDK_PATH=$(dirname $(dirname $(which flutter)))
+  - echo "flutter.sdk=$FLUTTER_SDK_PATH" > android/local.properties
   - flutter pub get
 
 build_apk:

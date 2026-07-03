@@ -4,17 +4,6 @@ plugins {
     id "dev.flutter.flutter-gradle-plugin"
 }
 
-def localProperties = new Properties()
-def localPropertiesFile = rootProject.file('local.properties')
-if (localPropertiesFile.exists()) {
-    localPropertiesFile.withReader('UTF-8') { reader ->
-        localProperties.load(reader)
-    }
-}
-
-def flutterVersionCode = localProperties.getProperty('flutter.versionCode') ?: '1'
-def flutterVersionName = localProperties.getProperty('flutter.versionName') ?: '1.0'
-
 android {
     namespace "com.subtracks2"
     compileSdk 34
@@ -23,8 +12,8 @@ android {
         applicationId "com.subtracks2"
         minSdk 21
         targetSdk 34
-        versionCode flutterVersionCode.toInteger()
-        versionName flutterVersionName
+        versionCode 12
+        versionName "2.0.0-alpha.3"
     }
 
     compileOptions {
@@ -38,7 +27,7 @@ android {
 
     signingConfigs {
         debug {
-            // Default
+            // Default debug config
         }
     }
 
@@ -55,5 +44,4 @@ flutter {
 
 dependencies {
     implementation "androidx.annotation:annotation:1.7.1"
-    implementation "org.jetbrains.kotlin:kotlin-stdlib"
 }
