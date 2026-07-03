@@ -5,12 +5,12 @@ plugins {
 
 android {
     namespace "com.subtracks2"
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         applicationId "com.subtracks2"
         minSdk 21
-        targetSdk 34
+        targetSdk 36
         versionCode 12
         versionName "2.0.0-alpha.3"
     }
