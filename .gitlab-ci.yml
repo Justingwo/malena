@@ -18,7 +18,7 @@ build_apk:
     # 1. 运行代码生成
     - dart run build_runner build --delete-conflicting-outputs
     # 2. 编译 APK
-    - flutter build apk --android-skip-build-dependency-validation --release -v --stacktrace
+    - flutter build apk --android-skip-build-dependency-validation --release -v --no-pub
   artifacts:
     name: "subtracks-apk-$CI_COMMIT_SHORT_SHA"
     paths:
