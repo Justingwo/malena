@@ -4,21 +4,21 @@ stages:
   - build
 
 variables:
-  # 解决 Gradle 内存问题
   GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs='-Xmx2048m'"
 
 before_script:
-  - flutter doctor -v
   - cp .env.example .env
   - flutter pub get
 
 build_apk:
   stage: build
   script:
-    # 1. 运行代码生成
+    # 第一步：代码生成（最容易出错的地方）
+    - echo "Running build_runner..."
     - dart run build_runner build --delete-conflicting-outputs
-    # 2. 编译 APK
-    - flutter build apk --android-skip-build-dependency-validation --release -v --no-pub
+    # 第二步：正式编译（不带 -v 以便在报错时看清总结）
+    - echo "Starting APK build..."
+    - flutter build apk --android-skip-build-dependency-validation --release --no-pub
   artifacts:
     name: "subtracks-apk-$CI_COMMIT_SHORT_SHA"
     paths:
