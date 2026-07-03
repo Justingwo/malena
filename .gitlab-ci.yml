@@ -9,15 +9,14 @@ variables:
 before_script:
   - cp .env.example .env
   - chmod +x android/gradlew
-  # 许多主流镜像中可以直接通过 $FLUTTER_HOME 获取路径
-  - echo "flutter.sdk=$FLUTTER_HOME" > android/local.properties
+  # 获取 Flutter SDK 路径并写入 local.properties (CI 环境必需)
+  - echo "flutter.sdk=$(flutter sdk-path || which flutter | sed 's/\/bin\/flutter//')" > android/local.properties
   - flutter pub get
 
 build_apk:
   stage: build
   script:
     - dart run build_runner build --delete-conflicting-outputs
-    - echo "Starting build..."
     - flutter build apk --android-skip-build-dependency-validation --release --no-pub --no-version-check
   artifacts:
     name: "subtracks-apk-$CI_COMMIT_SHORT_SHA"

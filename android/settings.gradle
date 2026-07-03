@@ -26,19 +26,9 @@ pluginManagement {
 }
 
 plugins {
-    id "dev.flutter.flutter-gradle-plugin" version "1.0.0" apply false
+    id "dev.flutter.flutter-gradle-plugin" apply false
     id "com.android.application" version "8.7.0" apply false
-    id "org.jetbrains.kotlin.android" version "1.9.22" apply false
-}
-
-dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
-    repositories {
-        google()
-        mavenCentral()
-        // 关键：云端必须使用这个官方源，且必须在 dependencyResolutionManagement 中
-        maven { url 'https://storage.googleapis.com/download.flutter.io' }
-    }
+    id "org.jetbrains.kotlin.android" version "2.0.0" apply false
 }
 
 include ":app"
