@@ -8,18 +8,19 @@ variables:
 
 before_script:
   - cp .env.example .env
-  - echo "flutter.sdk=$FLUTTER_ROOT" > android/local.properties
   - chmod +x android/gradlew
+  # 动态获取 SDK 路径，解决 local.properties 问题
+  - echo "flutter.sdk=$(flutter sdk-path)" > android/local.properties
   - flutter pub get
 
 build_apk:
   stage: build
   script:
-    - echo "Checking Gradle Wrapper..."
-    - ls -l android/gradle/wrapper/gradle-wrapper.jar
+    - echo "Running code generation..."
     - dart run build_runner build --delete-conflicting-outputs
-    - echo "Starting APK build..."
-    - flutter build apk --android-skip-build-dependency-validation --release --no-pub --no-version-check
+    - echo "Building APK with verbose logging..."
+    # 开启 -v 模式，确保报错信息不被吞掉
+    - flutter build apk --android-skip-build-dependency-validation --release --no-pub -v
   artifacts:
     name: "subtracks-apk-$CI_COMMIT_SHORT_SHA"
     paths:
