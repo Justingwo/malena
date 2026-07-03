@@ -8,23 +8,28 @@ on:
 
 jobs:
   build-apk:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v3
+        with:
+          distribution: 'zulu'
+          java-version: '17'
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.7.11'
           channel: 'stable'
           cache: true
 
       - run: cp .env.example .env
       - run: flutter pub get
       - run: flutter analyze
-      - run: flutter build apk
+      - run: dart run build_runner build --delete-conflicting-outputs
+      - run: flutter build apk --android-skip-build-dependency-validation
 
       - run: mv build/app/outputs/flutter-apk/app-release.apk subtracks-$(git rev-parse --short HEAD).apk
-      - uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@v4
         with:
           name: subtracks-testing
           path: subtracks-*.apk

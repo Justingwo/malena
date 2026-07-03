@@ -6,21 +6,26 @@ on:
 
 jobs:
   build-apk:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Get subtracks version
         run: echo "SUBTRACKS_VERSION=$(yq '.version' pubspec.yaml | cut -d '+' -f 1)" >> $GITHUB_ENV
 
+      - uses: actions/setup-java@v3
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.7.11'
           channel: 'stable'
           cache: true
 
       - run: cp .env.example .env
       - run: flutter pub get
+      - run: dart run build_runner build --delete-conflicting-outputs
 
       - name: Retrieve subtracks.keystore
         env:
@@ -33,30 +38,35 @@ jobs:
         run: |
           echo "$SUBTRACKS_KEYPROPERTIES_BASE64" | base64 --decode > android/key.properties
       
-      - run: flutter build apk -PsignRelease
+      - run: flutter build apk --android-skip-build-dependency-validation -PsignRelease
 
       - run: mv build/app/outputs/flutter-apk/app-release.apk subtracks-${SUBTRACKS_VERSION}.apk
-      - uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@v4
         with:
           name: subtracks-release-apk
           path: subtracks-*.apk
 
   build-aab:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Get subtracks version
         run: echo "SUBTRACKS_VERSION=$(yq '.version' pubspec.yaml)" >> $GITHUB_ENV
 
+      - uses: actions/setup-java@v3
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.7.11'
           channel: 'stable'
           cache: true
 
       - run: cp .env.example .env
       - run: flutter pub get
+      - run: dart run build_runner build --delete-conflicting-outputs
 
       - name: Retrieve subtracks.keystore
         env:
@@ -69,10 +79,10 @@ jobs:
         run: |
           echo "$SUBTRACKS_KEYPROPERTIES_BASE64" | base64 --decode > android/key.properties
 
-      - run: flutter build appbundle -PsignRelease
+      - run: flutter build appbundle --android-skip-build-dependency-validation -PsignRelease
 
       - run: mv build/app/outputs/bundle/release/app-release.aab subtracks-${SUBTRACKS_VERSION}.aab
-      - uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@v4
         with:
           name: subtracks-release-aab
           path: subtracks-*.aab
