@@ -9,7 +9,7 @@ variables:
 before_script:
   - cp .env.example .env
   - chmod +x android/gradlew
-  # 动态确定 SDK 路径
+  # 更稳健的 SDK 路径获取方式
   - export FLUTTER_SDK_PATH=$(dirname $(dirname $(which flutter)))
   - echo "flutter.sdk=$FLUTTER_SDK_PATH" > android/local.properties
   - flutter pub get
@@ -18,7 +18,9 @@ build_apk:
   stage: build
   script:
     - dart run build_runner build --delete-conflicting-outputs
-    - flutter build apk --android-skip-build-dependency-validation --release --no-pub --no-version-check
+    - echo "Starting build..."
+    # 增加 --no-tree-shake-icons 提高构建稳定性
+    - flutter build apk --android-skip-build-dependency-validation --release --no-pub --no-version-check --no-tree-shake-icons
   artifacts:
     name: "subtracks-apk-$CI_COMMIT_SHORT_SHA"
     paths:
