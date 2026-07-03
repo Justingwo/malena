@@ -22,8 +22,9 @@ build_apk:
     - dart run build_runner build --delete-conflicting-outputs
     - echo "Starting build..."
     - cd android && ./gradlew :app:dependencies --configuration releaseCompileClasspath --console=plain > ../gradle-deps.txt 2>&1 || true
+    - cd android && ./gradlew projects --console=plain > ../gradle-projects.txt 2>&1 || true
     - cd ..
-    - cat gradle-deps.txt
+    - cat gradle-projects.txt
     # 增加 --no-tree-shake-icons 提高构建稳定性
     - flutter build apk --release --no-pub --no-version-check --no-tree-shake-icons
   artifacts:
