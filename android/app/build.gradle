@@ -46,4 +46,5 @@ flutter {
 
 dependencies {
     implementation "androidx.annotation:annotation:1.7.1"
+    releaseImplementation "io.flutter:flutter_embedding_release:1.0.0-4c525dac5ebe5971c5708ef73558ed8edcf4a362"
 }
