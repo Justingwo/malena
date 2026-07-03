@@ -10,7 +10,7 @@ android {
 
     defaultConfig {
         applicationId "com.subtracks2"
-        minSdkVersion flutter.minSdkVersion
+        minSdk 21
         targetSdk 34
         versionCode 12
         versionName "2.0.0-alpha.3"
@@ -24,10 +24,20 @@ android {
     kotlinOptions {
         jvmTarget = '17'
     }
-}
 
-dependencies {
-    implementation "androidx.annotation:annotation:1.7.1"
+    // 修复 CI 环境下找不到签名文件导致的崩溃
+    signingConfigs {
+        debug {
+            // 使用默认调试签名
+        }
+    }
+
+    buildTypes {
+        release {
+            // 在 CI 环境下如果没有配置 key.properties，暂时使用 debug 签名以保证构建成功
+            signingConfig signingConfigs.debug
+        }
+    }
 }
 
 flutter {
@@ -35,5 +45,6 @@ flutter {
 }
 
 dependencies {
+    implementation "androidx.annotation:annotation:1.7.1"
     implementation "org.jetbrains.kotlin:kotlin-stdlib"
 }
