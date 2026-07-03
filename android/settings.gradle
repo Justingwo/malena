@@ -31,4 +31,14 @@ plugins {
     id "org.jetbrains.kotlin.android" version "1.9.22" apply false
 }
 
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+    repositories {
+        google()
+        mavenCentral()
+        // 关键：云端必须使用这个官方源，且必须在 dependencyResolutionManagement 中
+        maven { url 'https://storage.googleapis.com/download.flutter.io' }
+    }
+}
+
 include ":app"
