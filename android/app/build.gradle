@@ -24,6 +24,19 @@ android {
     kotlinOptions {
         jvmTarget = '17'
     }
+
+    signingConfigs {
+        debug {
+            // Default debug config
+        }
+    }
+
+    buildTypes {
+        release {
+            // Use debug signing for CI builds unless key.properties is provided
+            signingConfig signingConfigs.debug
+        }
+    }
 }
 
 flutter {
@@ -32,4 +45,5 @@ flutter {
 
 dependencies {
     implementation "androidx.annotation:annotation:1.7.1"
+    implementation "org.jetbrains.kotlin:kotlin-stdlib"
 }

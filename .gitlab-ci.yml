@@ -8,6 +8,7 @@ variables:
 
 before_script:
   - cp .env.example .env
+  - echo "flutter.sdk=$FLUTTER_ROOT" > android/local.properties
   - chmod +x android/gradlew
   - flutter pub get
 
@@ -18,7 +19,7 @@ build_apk:
     - ls -l android/gradle/wrapper/gradle-wrapper.jar
     - dart run build_runner build --delete-conflicting-outputs
     - echo "Starting APK build..."
-    - flutter build apk --android-skip-build-dependency-validation --release --no-pub --no-version-check || (cd android && ./gradlew assembleRelease --stacktrace)
+    - flutter build apk --android-skip-build-dependency-validation --release --no-pub --no-version-check
   artifacts:
     name: "subtracks-apk-$CI_COMMIT_SHORT_SHA"
     paths:
