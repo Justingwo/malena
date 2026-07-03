@@ -7,6 +7,8 @@ variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs='-Xmx2048m'"
 
 before_script:
+  - flutter --version
+  - flutter doctor -v  
   - cp .env.example .env
   - chmod +x android/gradlew
   # 更稳健的 SDK 路径获取方式
