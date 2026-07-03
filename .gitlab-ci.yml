@@ -1,0 +1,31 @@
+image: ghcr.io/cirruslabs/flutter:stable
+
+stages:
+  - build
+
+variables:
+  # 解决 Gradle 内存问题
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs='-Xmx2048m'"
+
+before_script:
+  - flutter doctor -v
+  - cp .env.example .env
+  - flutter pub get
+
+build_apk:
+  stage: build
+  script:
+    # 1. 运行代码生成（解决红线问题）
+    - dart run build_runner build --delete-conflicting-outputs
+    # 2. 静态检查
+    - flutter analyze
+    # 3. 编译 APK（带上跳过验证标志，防止 CI 环境因细微版本不匹配中断）
+    - flutter build apk --android-skip-build-dependency-validation --release
+  artifacts:
+    name: "subtracks-apk-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - build/app/outputs/flutter-apk/app-release.apk
+    expire_in: 1 week
+  only:
+    - main
+    - tags
