@@ -8,15 +8,17 @@ variables:
 
 before_script:
   - cp .env.example .env
+  - chmod +x android/gradlew
   - flutter pub get
 
 build_apk:
   stage: build
   script:
+    - echo "Checking Gradle Wrapper..."
+    - ls -l android/gradle/wrapper/gradle-wrapper.jar
     - dart run build_runner build --delete-conflicting-outputs
     - echo "Starting APK build..."
-    # 尝试正常编译，如果失败则触发详细日志模式
-    - flutter build apk --android-skip-build-dependency-validation --release --no-pub || (cd android && ./gradlew assembleRelease --stacktrace --info)
+    - flutter build apk --android-skip-build-dependency-validation --release --no-pub --no-version-check || (cd android && ./gradlew assembleRelease --stacktrace)
   artifacts:
     name: "subtracks-apk-$CI_COMMIT_SHORT_SHA"
     paths:
