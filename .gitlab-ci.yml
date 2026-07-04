@@ -5,13 +5,9 @@ stages:
   - release  # 1. 新增 release 阶段
 
 variables:
-  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs='-Xmx1536m' -Dorg.gradle.parallel=false -Dorg.gradle.workers.max=1"
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs='-Xmx3072m'"
 
 before_script:
-  - echo "=== Memory limit ===" 
-  - cat /sys/fs/cgroup/memory.max 2>/dev/null || cat /sys/fs/cgroup/memory/memory.limit_in_bytes 2>/dev/null || echo "cgroup memory info not accessible"
-  - echo "=== Total system memory ==="
-  - free -h
   - flutter --version
   - flutter doctor -v  
   - cp .env.example .env
@@ -47,8 +43,6 @@ build_apk:
         - android/**/*       # 安卓原生配置和代码
         - pubspec.yaml       # 依赖配置
         - pubspec.lock       # 依赖锁定文件
-        - .gitlab-ci.yml     # CI 配置文件本身
-
 # 2. 新增的自动发布任务
 release_job:
   stage: release
@@ -57,7 +51,6 @@ release_job:
   before_script: [] 
   needs:
     - job: build_apk
-      artifacts: true
   rules:
     - if: $CI_COMMIT_TAG # 强烈建议：仅在推送 Git Tag（如 v1.0.0）时触发正式发布
   script:
