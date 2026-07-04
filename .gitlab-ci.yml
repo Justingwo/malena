@@ -2,6 +2,7 @@ image: ghcr.io/cirruslabs/flutter:stable
 
 stages:
   - build
+  - release  # 1. 新增 release 阶段
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs='-Xmx1536m' -Dorg.gradle.parallel=false -Dorg.gradle.workers.max=1"
@@ -15,7 +16,6 @@ before_script:
   - flutter doctor -v  
   - cp .env.example .env
   - chmod +x android/gradlew
-  # 更稳健的 SDK 路径获取方式
   - export FLUTTER_SDK_PATH=$(dirname $(dirname $(which flutter)))
   - echo "flutter.sdk=$FLUTTER_SDK_PATH" > android/local.properties
   - flutter pub get
@@ -25,7 +25,7 @@ build_apk:
   script:
     - dart run build_runner build --delete-conflicting-outputs
     - echo "Starting build..."
-    - flutter build apk --release --no-pub --no-version-check --no-tree-shake-icons --target-platform android-arm64 || true
+    - flutter build apk --release --no-pub --no-version-check --no-tree-shake-icons --target-platform android-arm64
     - echo "=== Searching for actual generated APK ==="
     - find /builds/guomengyao/subtracks/android/app/build/outputs -name "*.apk"
     - mkdir -p build/app/outputs/flutter-apk
@@ -34,8 +34,40 @@ build_apk:
     name: "subtracks-apk-$CI_COMMIT_SHORT_SHA"
     paths:
       - build/app/outputs/flutter-apk/app-release.apk
-    expire_in: 1 week
-    when: always
-  only:
-    - main
-    - tags
+    expire_in: never # 注意：如果是作为 Release 附件，Artifact 最好设置永不过期（never），或者上传到 Package Registry
+    when: on_success
+  rules:
+    # 1. 只要是推送了“标记(Tag)”，无论改了什么，无条件触发打包（为了发版）
+    - if: $CI_COMMIT_TAG
+    
+    # 2. 如果推送到 main 分支，只有当以下核心文件发生变动时，才触发打包
+    - if: $CI_COMMIT_BRANCH == "main"
+      changes:
+        - lib/**/*           # 所有的 Dart 业务代码
+        - android/**/*       # 安卓原生配置和代码
+        - pubspec.yaml       # 依赖配置
+        - pubspec.lock       # 依赖锁定文件
+        - .gitlab-ci.yml     # CI 配置文件本身
+
+# 2. 新增的自动发布任务
+release_job:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  # 覆盖全局的 before_script，因为 release-cli 镜像里没有 flutter 环境，也不需要
+  before_script: [] 
+  needs:
+    - job: build_apk
+      artifacts: true
+  rules:
+    - if: $CI_COMMIT_TAG # 强烈建议：仅在推送 Git Tag（如 v1.0.0）时触发正式发布
+  script:
+    - echo "Creating GitLab Release for $CI_COMMIT_TAG"
+  release:
+    name: 'Release $CI_COMMIT_TAG'
+    description: 'Automated release created by GitLab CI'
+    tag_name: '$CI_COMMIT_TAG'
+    assets:
+      links:
+        - name: 'App APK'
+          # 使用 GitLab 提供的直接指向产物的永久下载链接
+          url: '$CI_PROJECT_URL/-/jobs/artifacts/$CI_COMMIT_TAG/raw/build/app/outputs/flutter-apk/app-release.apk?job=build_apk'
