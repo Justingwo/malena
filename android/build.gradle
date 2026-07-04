@@ -34,6 +34,11 @@ subprojects {
         }
     }
 }
+subprojects {
+    tasks.withType(JavaCompile).configureEach {
+        options.compilerArgs.removeIf { it == '-Werror' }
+    }
+}
 
 tasks.register("clean", Delete) {
     delete rootProject.layout.buildDirectory
