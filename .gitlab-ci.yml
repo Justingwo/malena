@@ -27,20 +27,19 @@ build_apk:
     - echo "Starting build..."
     - (while true; do date +%T >> mem_log.txt; free -m >> mem_log.txt; echo "---" >> mem_log.txt; sleep 10; done) &
     - MONITOR_PID=$!
-    - |
-      flutter build apk --release --no-pub --no-version-check --no-tree-shake-icons --target-platform android-arm64
-      BUILD_EXIT_CODE=$?
+    - flutter build apk --release --no-pub --no-version-check --no-tree-shake-icons --target-platform android-arm64 --verbose > build_log.txt 2>&1
+    - BUILD_EXIT_CODE=$?
     - kill $MONITOR_PID 2>/dev/null || true
+    - tail -100 build_log.txt
     - echo "=== Looking for JVM crash logs ==="
-    - find / -name "hs_err_pid*.log" -newer mem_log.txt 2>/dev/null | while read f; do echo "Found: $f"; cat "$f"; done
-    - echo "=== Checking Gradle daemon logs ==="
-    - find ~/.gradle -name "*.log" -newer mem_log.txt 2>/dev/null | tail -5 | while read f; do echo "=== $f ==="; tail -50 "$f"; done
+    - find / -name "hs_err_pid*.log" 2>/dev/null
     - exit $BUILD_EXIT_CODE
   artifacts:
     name: "subtracks-apk-$CI_COMMIT_SHORT_SHA"
     paths:
       - build/app/outputs/flutter-apk/app-release.apk
       - mem_log.txt
+      - build_log.txt
     expire_in: 1 week
     when: always
   only:
