@@ -73,4 +73,4 @@
 
 ## 📃 许可证
 
-[![GitHub](https://img.shields.io/github/license/austinried/subtracks?style=for-the-badge)](https://github.com/austinried/subtracks/blob/main/LICENSE)
+[![Gitlab](https://img.shields.io/github/license/austinried/subtracks?style=for-the-badge)](https://gitlab.com/guomengyao/subtracks/LICENSE)
