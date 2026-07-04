@@ -6,11 +6,10 @@
 
 #### Subtracks 是一款专为 [Subsonic 兼容](http://www.subsonic.org/pages/api.jsp) 服务器（[Subsonic](http://www.subsonic.org/pages/index.jsp)、[Navidrome](https://www.navidrome.org/)、[Airsonic](https://airsonic.github.io/) 等）设计的 Android 开源音乐流媒体应用。它的设计旨在以现代媒体播放器的风格，为您提供整洁便捷的音乐访问体验。
 
-![GitHub Workflow Status (with branch)](https://img.shields.io/github/actions/workflow/status/austinried/subtracks/build-flutter.yml?logo=Github)
-[![GitHub release (latest by date)](https://img.shields.io/github/v/release/austinried/subtracks?color=black&label=稳定版&logo=github)](https://github.com/austinried/subtracks/releases/latest/)
+[![GitLab Pipeline Status](https://img.shields.io/gitlab/pipeline-status/guomengyao/subtracks?branch=main&logo=gitlab)](https://gitlab.com/guomengyao/subtracks/-/pipelines)
+[![GitLab release](https://img.shields.io/gitlab/v/release/guomengyao/subtracks?color=black&label=测试版&logo=gitlab)](https://gitlab.com/guomengyao/subtracks/-/releases)
 [![F-Droid](https://img.shields.io/f-droid/v/com.subtracks?color=b4eb12&label=F-Droid&logo=fdroid&logoColor=1f78d2)](https://f-droid.org/en/packages/com.subtracks)
-[![GitHub all releases](https://img.shields.io/github/downloads/austinried/subtracks/total?label=下载量&logo=github)](https://github.com/austinried/subtracks/releases/)
-[![GitHub Repo stars](https://img.shields.io/github/stars/austinried/subtracks?color=informational&label=收藏数)](https://github.com/austinried/subtracks/stargazers)
+[![GitLab Repo stars](https://img.shields.io/gitlab/stars/guomengyao/subtracks?color=informational&label=收藏数&logo=gitlab)](https://gitlab.com/guomengyao/subtracks)
 </div>
 
 
@@ -73,4 +72,4 @@
 
 ## 📃 许可证
 
-[![Gitlab](https://img.shields.io/github/license/austinried/subtracks?style=for-the-badge)](https://gitlab.com/guomengyao/subtracks/LICENSE)
+[![Gitlab](https://img.shields.io/github/license/austinried/subtracks?style=for-the-badge)](https://gitlab.com/guomengyao/subtracks/-/blob/main/LICENSE)
