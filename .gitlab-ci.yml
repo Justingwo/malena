@@ -25,17 +25,19 @@ build_apk:
   script:
     - dart run build_runner build --delete-conflicting-outputs
     - echo "Starting build..."
-    - (while true; do echo "$(date +%T) $(free -m | awk '/Mem:/ {print $3\"MB used /\"$2\"MB total\"}')" >> mem_log.txt; sleep 5; done) &
+    - (while true; do date +%T >> mem_log.txt; free -m >> mem_log.txt; echo "---" >> mem_log.txt; sleep 10; done) &
     - MONITOR_PID=$!
     - flutter build apk --release --no-pub --no-version-check --no-tree-shake-icons --target-platform android-arm64
     - kill $MONITOR_PID 2>/dev/null || true
-    - echo "=== Memory log (last 40 entries) ==="
-    - tail -40 mem_log.txt
+    - echo "=== Memory log (last 60 lines) ==="
+    - tail -60 mem_log.txt
   artifacts:
     name: "subtracks-apk-$CI_COMMIT_SHORT_SHA"
     paths:
       - build/app/outputs/flutter-apk/app-release.apk
+      - mem_log.txt
     expire_in: 1 week
+    when: always
   only:
     - main
     - tags
