@@ -7,6 +7,10 @@ variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs='-Xmx1536m' -Dorg.gradle.parallel=false -Dorg.gradle.workers.max=1"
 
 before_script:
+  - echo "=== Memory limit ===" 
+  - cat /sys/fs/cgroup/memory.max 2>/dev/null || cat /sys/fs/cgroup/memory/memory.limit_in_bytes 2>/dev/null || echo "cgroup memory info not accessible"
+  - echo "=== Total system memory ==="
+  - free -h
   - flutter --version
   - flutter doctor -v  
   - cp .env.example .env
