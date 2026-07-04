@@ -132,7 +132,7 @@ class _Network extends StatelessWidget {
 class _About extends HookConsumerWidget {
   _About();
 
-  final _homepage = Uri.parse('https://github.com/austinried/subtracks');
+  final _homepage = Uri.parse('https://gitlab.com/guomengyao/subtracks');
   final _donate = Uri.parse('https://ko-fi.com/austinried');
 
   @override
