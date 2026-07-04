@@ -25,21 +25,15 @@ build_apk:
   script:
     - dart run build_runner build --delete-conflicting-outputs
     - echo "Starting build..."
-    - (while true; do date +%T >> mem_log.txt; free -m >> mem_log.txt; echo "---" >> mem_log.txt; sleep 10; done) &
-    - MONITOR_PID=$!
-    - flutter build apk --release --no-pub --no-version-check --no-tree-shake-icons --target-platform android-arm64 --verbose > build_log.txt 2>&1
-    - BUILD_EXIT_CODE=$?
-    - kill $MONITOR_PID 2>/dev/null || true
-    - tail -100 build_log.txt
-    - echo "=== Looking for JVM crash logs ==="
-    - find / -name "hs_err_pid*.log" 2>/dev/null
-    - exit $BUILD_EXIT_CODE
+    - flutter build apk --release --no-pub --no-version-check --no-tree-shake-icons --target-platform android-arm64 || true
+    - echo "=== Searching for actual generated APK ==="
+    - find /builds/guomengyao/subtracks/android/app/build/outputs -name "*.apk"
+    - mkdir -p build/app/outputs/flutter-apk
+    - cp android/app/build/outputs/apk/release/app-release.apk build/app/outputs/flutter-apk/app-release.apk
   artifacts:
     name: "subtracks-apk-$CI_COMMIT_SHORT_SHA"
     paths:
       - build/app/outputs/flutter-apk/app-release.apk
-      - mem_log.txt
-      - build_log.txt
     expire_in: 1 week
     when: always
   only:
