@@ -30,7 +30,8 @@ build_apk:
     - cd ..
     - cat gradle-projects.txt || true
     # 增加 --no-tree-shake-icons 提高构建稳定性
-    - flutter build apk --release --no-pub --no-version-check --no-tree-shake-icons --target-platform android-arm64
+    - flutter build apk --release --no-pub --no-version-check --no-tree-shake-icons --target-platform android-arm64 || true
+    - dmesg 2>&1 | grep -i -E "kill|oom" || echo "dmesg not accessible or no OOM entries found"
     - find /builds/guomengyao/subtracks/build/app/outputs -type f 2>&1 || echo "outputs dir not found"
   artifacts:
     name: "subtracks-apk-$CI_COMMIT_SHORT_SHA"
