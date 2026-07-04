@@ -25,14 +25,12 @@ build_apk:
   script:
     - dart run build_runner build --delete-conflicting-outputs
     - echo "Starting build..."
-    - cd android
-    - ./gradlew projects --console=plain > ../gradle-projects.txt 2>&1 || true
-    - cd ..
-    - cat gradle-projects.txt || true
-    # 增加 --no-tree-shake-icons 提高构建稳定性
-    - flutter build apk --release --no-pub --no-version-check --no-tree-shake-icons --target-platform android-arm64 || true
-    - dmesg 2>&1 | grep -i -E "kill|oom" || echo "dmesg not accessible or no OOM entries found"
-    - find /builds/guomengyao/subtracks/build/app/outputs -type f 2>&1 || echo "outputs dir not found"
+    - (while true; do echo "$(date +%T) $(free -m | awk '/Mem:/ {print $3\"MB used /\"$2\"MB total\"}')" >> mem_log.txt; sleep 5; done) &
+    - MONITOR_PID=$!
+    - flutter build apk --release --no-pub --no-version-check --no-tree-shake-icons --target-platform android-arm64
+    - kill $MONITOR_PID 2>/dev/null || true
+    - echo "=== Memory log (last 40 entries) ==="
+    - tail -40 mem_log.txt
   artifacts:
     name: "subtracks-apk-$CI_COMMIT_SHORT_SHA"
     paths:
