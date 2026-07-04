@@ -4,7 +4,7 @@ stages:
   - build
 
 variables:
-  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs='-Xmx2048m'"
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs='-Xmx1536m' -Dorg.gradle.parallel=false -Dorg.gradle.workers.max=1"
 
 before_script:
   - flutter --version
@@ -26,7 +26,7 @@ build_apk:
     - cd ..
     - cat gradle-projects.txt || true
     # 增加 --no-tree-shake-icons 提高构建稳定性
-    - flutter build apk --release --no-pub --no-version-check --no-tree-shake-icons || true
+    - flutter build apk --release --no-pub --no-version-check --no-tree-shake-icons --target-platform android-arm64
     - find /builds/guomengyao/subtracks/build/app/outputs -type f 2>&1 || echo "outputs dir not found"
   artifacts:
     name: "subtracks-apk-$CI_COMMIT_SHORT_SHA"

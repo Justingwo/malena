@@ -27,7 +27,7 @@
 
 <div align="center">
   <a href="https://f-droid.org/en/packages/com.subtracks/"><img src=".assets/f-droid-badge.png" width="250"></a>
-  <a href="https://github.com/austinried/subtracks/releases/"><img src=".assets/github-badge.png" width="250"/></a>
+  <a href="https://gitlab.com/guomengyao/subtracks/releases/"><img src=".assets/gitlabb-badge.png" width="250"/></a>
 </div>
 
 >**警告**
