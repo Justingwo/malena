@@ -6,7 +6,7 @@ part of 'theme.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$colorThemeHash() => r'f5cc23cb5e2af379c02ae4b9756df72f9f6da5e6';
+String _$colorThemeHash() => r'8af724b859cc4ea6f8d1f00486711923eb4fa76e';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -155,7 +155,7 @@ class _ColorThemeProviderElement extends AutoDisposeProviderElement<ColorTheme>
   Palette get palette => (origin as _ColorThemeProvider).palette;
 }
 
-String _$baseThemeHash() => r'317a5ef77def208357a54b7938ef3d91666fce70';
+String _$baseThemeHash() => r'0d96d5db726e37cacc93a7e594038853efabbc7c';
 
 /// See also [baseTheme].
 @ProviderFor(baseTheme)
@@ -715,4 +715,3 @@ class _PlaylistArtThemeProviderElement
 }
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member
-

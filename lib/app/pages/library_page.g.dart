@@ -203,7 +203,7 @@ final lastLibraryStateServiceProvider =
 );
 
 typedef _$LastLibraryStateService = AsyncNotifier<void>;
-String _$libraryListsHash() => r'7c9fd1ca3b0d70253e0f5d8197abf18b3a18c995';
+String _$libraryListsHash() => r'7520a0e560d59e40f903ab24a6e49641e6bfb9cf';
 
 /// See also [LibraryLists].
 @ProviderFor(LibraryLists)
@@ -220,4 +220,3 @@ final libraryListsProvider =
 typedef _$LibraryLists = Notifier<IList<LibraryListQuery>>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member
-

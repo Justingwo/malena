@@ -494,4 +494,3 @@ abstract class _Download extends Download {
   _$$DownloadImplCopyWith<_$DownloadImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
-

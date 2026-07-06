@@ -1218,6 +1218,8 @@ mixin _$Song {
   String? get downloadTaskId => throw _privateConstructorUsedError;
   String? get downloadFilePath => throw _privateConstructorUsedError;
   bool get isDeleted => throw _privateConstructorUsedError;
+  String? get format => throw _privateConstructorUsedError;
+  int? get bitRate => throw _privateConstructorUsedError;
 
   @JsonKey(ignore: true)
   $SongCopyWith<Song> get copyWith => throw _privateConstructorUsedError;
@@ -1243,7 +1245,9 @@ abstract class $SongCopyWith<$Res> {
       String? genre,
       String? downloadTaskId,
       String? downloadFilePath,
-      bool isDeleted});
+      bool isDeleted,
+      String? format,
+      int? bitRate});
 }
 
 /// @nodoc
@@ -1274,6 +1278,8 @@ class _$SongCopyWithImpl<$Res, $Val extends Song>
     Object? downloadTaskId = freezed,
     Object? downloadFilePath = freezed,
     Object? isDeleted = null,
+    Object? format = freezed,
+    Object? bitRate = freezed,
   }) {
     return _then(_value.copyWith(
       sourceId: null == sourceId
@@ -1336,6 +1342,14 @@ class _$SongCopyWithImpl<$Res, $Val extends Song>
           ? _value.isDeleted
           : isDeleted // ignore: cast_nullable_to_non_nullable
               as bool,
+      format: freezed == format
+          ? _value.format
+          : format // ignore: cast_nullable_to_non_nullable
+              as String?,
+      bitRate: freezed == bitRate
+          ? _value.bitRate
+          : bitRate // ignore: cast_nullable_to_non_nullable
+              as int?,
     ) as $Val);
   }
 }
@@ -1362,7 +1376,9 @@ abstract class _$$SongImplCopyWith<$Res> implements $SongCopyWith<$Res> {
       String? genre,
       String? downloadTaskId,
       String? downloadFilePath,
-      bool isDeleted});
+      bool isDeleted,
+      String? format,
+      int? bitRate});
 }
 
 /// @nodoc
@@ -1390,6 +1406,8 @@ class __$$SongImplCopyWithImpl<$Res>
     Object? downloadTaskId = freezed,
     Object? downloadFilePath = freezed,
     Object? isDeleted = null,
+    Object? format = freezed,
+    Object? bitRate = freezed,
   }) {
     return _then(_$SongImpl(
       sourceId: null == sourceId
@@ -1452,6 +1470,14 @@ class __$$SongImplCopyWithImpl<$Res>
           ? _value.isDeleted
           : isDeleted // ignore: cast_nullable_to_non_nullable
               as bool,
+      format: freezed == format
+          ? _value.format
+          : format // ignore: cast_nullable_to_non_nullable
+              as String?,
+      bitRate: freezed == bitRate
+          ? _value.bitRate
+          : bitRate // ignore: cast_nullable_to_non_nullable
+              as int?,
     ));
   }
 }
@@ -1474,7 +1500,9 @@ class _$SongImpl with DiagnosticableTreeMixin implements _Song {
       this.genre,
       this.downloadTaskId,
       this.downloadFilePath,
-      this.isDeleted = false});
+      this.isDeleted = false,
+      this.format,
+      this.bitRate});
 
   @override
   final int sourceId;
@@ -1507,10 +1535,14 @@ class _$SongImpl with DiagnosticableTreeMixin implements _Song {
   @override
   @JsonKey()
   final bool isDeleted;
+  @override
+  final String? format;
+  @override
+  final int? bitRate;
 
   @override
   String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
-    return 'Song(sourceId: $sourceId, id: $id, albumId: $albumId, artistId: $artistId, title: $title, artist: $artist, album: $album, duration: $duration, track: $track, disc: $disc, starred: $starred, genre: $genre, downloadTaskId: $downloadTaskId, downloadFilePath: $downloadFilePath, isDeleted: $isDeleted)';
+    return 'Song(sourceId: $sourceId, id: $id, albumId: $albumId, artistId: $artistId, title: $title, artist: $artist, album: $album, duration: $duration, track: $track, disc: $disc, starred: $starred, genre: $genre, downloadTaskId: $downloadTaskId, downloadFilePath: $downloadFilePath, isDeleted: $isDeleted, format: $format, bitRate: $bitRate)';
   }
 
   @override
@@ -1532,7 +1564,9 @@ class _$SongImpl with DiagnosticableTreeMixin implements _Song {
       ..add(DiagnosticsProperty('genre', genre))
       ..add(DiagnosticsProperty('downloadTaskId', downloadTaskId))
       ..add(DiagnosticsProperty('downloadFilePath', downloadFilePath))
-      ..add(DiagnosticsProperty('isDeleted', isDeleted));
+      ..add(DiagnosticsProperty('isDeleted', isDeleted))
+      ..add(DiagnosticsProperty('format', format))
+      ..add(DiagnosticsProperty('bitRate', bitRate));
   }
 
   @override
@@ -1560,7 +1594,9 @@ class _$SongImpl with DiagnosticableTreeMixin implements _Song {
             (identical(other.downloadFilePath, downloadFilePath) ||
                 other.downloadFilePath == downloadFilePath) &&
             (identical(other.isDeleted, isDeleted) ||
-                other.isDeleted == isDeleted));
+                other.isDeleted == isDeleted) &&
+            (identical(other.format, format) || other.format == format) &&
+            (identical(other.bitRate, bitRate) || other.bitRate == bitRate));
   }
 
   @override
@@ -1580,7 +1616,9 @@ class _$SongImpl with DiagnosticableTreeMixin implements _Song {
       genre,
       downloadTaskId,
       downloadFilePath,
-      isDeleted);
+      isDeleted,
+      format,
+      bitRate);
 
   @JsonKey(ignore: true)
   @override
@@ -1605,7 +1643,9 @@ abstract class _Song implements Song {
       final String? genre,
       final String? downloadTaskId,
       final String? downloadFilePath,
-      final bool isDeleted}) = _$SongImpl;
+      final bool isDeleted,
+      final String? format,
+      final int? bitRate}) = _$SongImpl;
 
   @override
   int get sourceId;
@@ -1637,6 +1677,10 @@ abstract class _Song implements Song {
   String? get downloadFilePath;
   @override
   bool get isDeleted;
+  @override
+  String? get format;
+  @override
+  int? get bitRate;
   @override
   @JsonKey(ignore: true)
   _$$SongImplCopyWith<_$SongImpl> get copyWith =>
@@ -1844,4 +1888,3 @@ abstract class _SearchResults implements SearchResults {
   _$$SearchResultsImplCopyWith<_$SearchResultsImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
-

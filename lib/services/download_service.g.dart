@@ -6,7 +6,7 @@ part of 'download_service.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$downloadServiceHash() => r'c72c49f980e307f3013467e76b6564d14a34a736';
+String _$downloadServiceHash() => r'1c77478c54cf2a960b827fb0c76013b343ba47a1';
 
 /// See also [DownloadService].
 @ProviderFor(DownloadService)
@@ -24,4 +24,3 @@ final downloadServiceProvider =
 typedef _$DownloadService = Notifier<DownloadState>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member
-
