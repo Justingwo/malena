@@ -290,19 +290,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsNetworkOptionsOfflineMode => '离线模式';
 
   @override
-  String get settingsNetworkOptionsOfflineModeOff =>
-      '利用网络同步音乐';
+  String get settingsNetworkOptionsOfflineModeOff => '利用网络同步音乐';
 
   @override
-  String get settingsNetworkOptionsOfflineModeOn =>
-      '不利用网络同步或播放音乐';
+  String get settingsNetworkOptionsOfflineModeOn => '不利用网络同步或播放音乐';
 
   @override
   String get settingsNetworkOptionsStreamFormat => '首选流媒体格式';
 
   @override
-  String get settingsNetworkOptionsStreamFormatServerDefault =>
-      '默认';
+  String get settingsNetworkOptionsStreamFormatServerDefault => '默认';
 
   @override
   String settingsNetworkValuesKbps(String value) {
