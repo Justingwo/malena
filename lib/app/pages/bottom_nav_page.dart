@@ -166,7 +166,7 @@ class _BottomNavBar extends HookConsumerWidget {
         const NowPlayingBar(),
         NavigationBar(
           elevation: navElevation,
-          height: 50,
+          height: 65,
           indicatorColor: Colors.transparent,
           labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
           selectedIndex: tabsRouter.activeIndex,
