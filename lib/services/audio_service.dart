@@ -104,10 +104,18 @@ class AudioControl extends BaseAudioHandler with QueueHandler, SeekHandler {
           MediaControl.stop,
           MediaControl.skipToNext,
         ],
+        // ✨ 这里是核心修改点：向系统和蓝牙耳机声明支持的所有操作
         systemActions: const {
           MediaAction.seek,
+          MediaAction.play,
+          MediaAction.pause,
+          MediaAction.playPause,
+          MediaAction.skipToNext,
+          MediaAction.skipToPrevious,
+          MediaAction.stop,
         },
-        androidCompactActionIndices: const [0, 1, 3],
+        // 索引 0(上一首), 1(播放/暂停), 3(下一首) 显示在锁屏折叠状态
+        androidCompactActionIndices: const [0, 1, 3], 
         processingState: const {
           ProcessingState.idle: AudioProcessingState.idle,
           ProcessingState.loading: AudioProcessingState.loading,
