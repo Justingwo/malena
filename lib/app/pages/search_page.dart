@@ -67,6 +67,9 @@ class SearchPage extends HookConsumerWidget {
           limit: 20,
         )))
         .valueOrNull;
+    // ✨ 1. 监听搜索框的内容，判断当前是否正在搜索
+    final query = ref.watch(searchQueryProvider);
+    final isSearching = query != null && query.isNotEmpty;
     return KeyboardDismissOnTap(
       dismissOnCapturedTaps: true,
       child: Scaffold(
@@ -75,7 +78,8 @@ class SearchPage extends HookConsumerWidget {
             // 移除了 reverse: true，使布局从上到下排列
             slivers: [
               const SliverToBoxAdapter(child: _SearchBar()),
-              if (genres != null && genres.isNotEmpty)
+              // ✨ 2. 如果没有搜索内容，则显示流派网格
+              if (!isSearching && genres != null && genres.isNotEmpty)
                 SliverToBoxAdapter(child: _GenresSection(genres: genres.toList())),
               if (results != null && results.songs.isNotEmpty)
                 _SongsSection(songs: results.songs),
@@ -274,7 +278,6 @@ class _GenresSection extends HookConsumerWidget {
 
   const _GenresSection({required this.genres});
 
-  // ✨ 保留了你原有的色彩生成逻辑
   Color _getGenreColor(String genre) {
     final hue = (genre.hashCode % 360).toDouble();
     return HSLColor.fromAHSL(1.0, hue, 0.7, 0.4).toColor();
@@ -286,38 +289,50 @@ class _GenresSection extends HookConsumerWidget {
     final theme = Theme.of(context);
 
     return Padding(
-      padding: const EdgeInsets.only(left: 24, right: 24, bottom: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(l.resourcesFilterGenre, style: theme.textTheme.titleMedium),
           const SizedBox(height: 12),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: genres.map((genre) {
+          // ✨ 使用 GridView.builder 恢复完美对齐的双列多行布局
+          GridView.builder(
+            padding: EdgeInsets.zero,
+            shrinkWrap: true, // 必须为 true，以适应外部的 CustomScrollView
+            physics: const NeverScrollableScrollPhysics(), // 禁用内部滚动，让外部 ScrollView 接管
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2, // 固定为 2 列
+              mainAxisSpacing: 12, // 上下间距
+              crossAxisSpacing: 12, // 左右间距
+              mainAxisExtent: 64, // 卡片的高度
+            ),
+            itemCount: genres.length,
+            itemBuilder: (context, index) {
+              final genre = genres[index];
               return InkWell(
                 onTap: () {
-                  // ✨ 绑定原有的流派跳转路由
                   context.navigateTo(GenreSongsRoute(genre: genre));
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  alignment: Alignment.centerLeft, // 文字居左并且垂直居中
                   decoration: BoxDecoration(
                     color: _getGenreColor(genre),
-                    // ✨ 核心：去除圆角
+                    // ✨ 核心要求：去除圆角
                     borderRadius: BorderRadius.zero, 
                   ),
                   child: Text(
                     genre,
-                    style: theme.textTheme.bodyMedium?.copyWith(
+                    style: theme.textTheme.titleMedium?.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               );
-            }).toList(),
+            },
           ),
         ],
       ),
