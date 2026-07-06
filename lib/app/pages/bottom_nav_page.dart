@@ -165,6 +165,7 @@ class _BottomNavBar extends HookConsumerWidget {
         NavigationBar(
           elevation: navElevation,
           height: 50,
+          indicatorColor: Colors.transparent,
           labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
           selectedIndex: tabsRouter.activeIndex,
           onDestinationSelected: (index) {
@@ -179,32 +180,25 @@ class _BottomNavBar extends HookConsumerWidget {
               tabsRouter.setActiveIndex(index);
             }
           },
-          destinations: [
-            const NavigationDestination(
-              icon: Icon(Icons.music_note),
+          destinations: const [
+            NavigationDestination(
+              icon: ImageIcon(AssetImage('assets/library.png')),
+              selectedIcon: ImageIcon(AssetImage('assets/library-fill.png')),
               label: 'Library',
             ),
             NavigationDestination(
-              icon: Builder(builder: (context) {
-                return SvgPicture.asset(
-                  'assets/tag_FILL0_wght400_GRAD0_opsz24.svg',
-                  colorFilter: ColorFilter.mode(
-                    IconTheme.of(context).color!.withOpacity(
-                          IconTheme.of(context).opacity ?? 1,
-                        ),
-                    BlendMode.srcIn,
-                  ),
-                  height: 28,
-                );
-              }),
+              icon: ImageIcon(AssetImage('assets/home.png')),
+              selectedIcon: ImageIcon(AssetImage('assets/home-fill.png')),
               label: 'Browse',
             ),
-            const NavigationDestination(
-              icon: Icon(Icons.search_rounded),
+            NavigationDestination(
+              icon: ImageIcon(AssetImage('assets/search.png')),
+              selectedIcon: ImageIcon(AssetImage('assets/search-fill.png')),
               label: 'Search',
             ),
-            const NavigationDestination(
-              icon: Icon(Icons.settings_rounded),
+            NavigationDestination(
+              icon: ImageIcon(AssetImage('assets/settings.png')),
+              selectedIcon: ImageIcon(AssetImage('assets/settings-fill.png')),
               label: 'Settings',
             ),
           ],
