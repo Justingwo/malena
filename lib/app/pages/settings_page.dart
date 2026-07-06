@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:auto_route/auto_route.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/foundation.dart';
-import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:subtracks/l10n/app_localizations.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -28,47 +27,26 @@ class SettingsPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    // final downloads = ref.watch(downloadServiceProvider.select(
-    //   (value) => value.downloads,
-    // ));
 
     return Scaffold(
+      // 移除灰色背景，恢复默认的纯色背景
       body: ListView(
         children: [
-          const SizedBox(height: 96),
+          const SizedBox(height: 64),
           _SectionHeader(l.settingsServersName),
           const _Sources(),
           _SectionHeader(l.settingsNetworkName),
           const _Network(),
           _SectionHeader(l.settingsAboutName),
           _About(),
-          // const _SectionHeader('Downloads'),
-          // _Section(
-          //   children: downloads
-          //       .map(
-          //         (e) => ListTile(
-          //           isThreeLine: true,
-          //           title: Text(e.filename ?? e.url),
-          //           subtitle: Column(
-          //             mainAxisAlignment: MainAxisAlignment.start,
-          //             children: [
-          //               Row(children: [Text('Progress: ${e.progress}%')]),
-          //               Row(children: [Text('Status: ${e.status})')]),
-          //               Text('Status: ${e.savedDir}'),
-          //             ],
-          //           ),
-          //           trailing:
-          //               CircularProgressIndicator(value: e.progress / 100),
-          //         ),
-          //       )
-          //       .toList(),
-          // ),
+          const SizedBox(height: 32),
         ],
       ),
     );
   }
 }
 
+// ✨ 重构：扁平化区块，并在结尾直接跟一个分割线
 class _Section extends StatelessWidget {
   final List<Widget> children;
 
@@ -76,16 +54,25 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ...children,
-        const SizedBox(height: 32),
+        const SizedBox(height: 8),
+        // ✨ 一个部分完了直接一个横贯的分割线
+        Divider(
+          height: 1, 
+          thickness: 1, 
+          color: theme.colorScheme.outlineVariant.withOpacity(0.4)
+        ),
       ],
     );
   }
 }
 
+// ✨ 重构：调整边距，使标题贴合左侧边界
 class _SectionHeader extends StatelessWidget {
   final String title;
 
@@ -95,20 +82,16 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Column(
-      children: [
-        SizedBox(
-          width: double.infinity,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: kHorizontalPadding),
-            child: Text(
-              title,
-              style: theme.textTheme.displaySmall,
-            ),
-          ),
+    return Padding(
+      // 左侧对齐列表项的图标
+      padding: const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 8),
+      child: Text(
+        title,
+        style: theme.textTheme.titleSmall?.copyWith(
+          color: theme.colorScheme.primary, // 保持主题强调色
+          fontWeight: FontWeight.bold,
         ),
-        const SizedBox(height: 12),
-      ],
+      ),
     );
   }
 }
@@ -139,61 +122,51 @@ class _About extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final pkg = ref.watch(packageInfoProvider).requireValue;
+    final theme = Theme.of(context);
 
     return _Section(
       children: [
         ListTile(
+          leading: const Icon(Icons.info_outline_rounded),
           title: const Text('subtracks'),
-          subtitle: Text(l.settingsAboutVersion(pkg.version)),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l.settingsAboutVersion(pkg.version),
+                style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+              ),
+              const SizedBox(width: 4),
+              const Icon(Icons.chevron_right_rounded, size: 20, color: Colors.grey),
+            ],
+          ),
         ),
         ListTile(
+          leading: const Icon(Icons.gavel_rounded),
           title: Text(l.settingsAboutActionsLicenses),
-          // trailing: const Icon(Icons.open_in_new_rounded),
+          trailing: const Icon(Icons.chevron_right_rounded, size: 20, color: Colors.grey),
           onTap: () {},
         ),
         ListTile(
+          leading: const Icon(Icons.home_rounded),
           title: Text(l.settingsAboutActionsProjectHomepage),
-          subtitle: Text(_homepage.toString()),
-          trailing: const Icon(Icons.open_in_new_rounded),
-          onTap: () => launchUrl(
-            _homepage,
-            mode: LaunchMode.externalApplication,
-          ),
+          trailing: const Icon(Icons.open_in_new_rounded, size: 20, color: Colors.grey),
+          onTap: () => launchUrl(_homepage, mode: LaunchMode.externalApplication),
         ),
         ListTile(
+          leading: const Icon(Icons.favorite_outline_rounded),
           title: Text(l.settingsAboutActionsSupport),
-          subtitle: Text(_donate.toString()),
-          trailing: const Icon(Icons.open_in_new_rounded),
-          onTap: () => launchUrl(
-            _donate,
-            mode: LaunchMode.externalApplication,
-          ),
+          trailing: const Icon(Icons.open_in_new_rounded, size: 20, color: Colors.grey),
+          onTap: () => launchUrl(_donate, mode: LaunchMode.externalApplication),
         ),
-        const SizedBox(height: 12),
-        const _ShareLogsButton(),
-      ],
-    );
-  }
-}
-
-class _ShareLogsButton extends StatelessWidget {
-  const _ShareLogsButton();
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        OutlinedButton.icon(
-          icon: const Icon(Icons.share),
-          label: Text(l.settingsAboutShareLogs),
-          onPressed: () async {
+        ListTile(
+          leading: const Icon(Icons.share_rounded),
+          title: Text(l.settingsAboutShareLogs),
+          trailing: const Icon(Icons.chevron_right_rounded, size: 20, color: Colors.grey),
+          onTap: () async {
             final files = await logFiles();
             if (files.isEmpty) return;
 
-            // ignore: use_build_context_synchronously
             final value = await showDialog<String>(
               context: context,
               builder: (context) => MultipleChoiceDialog<String>(
@@ -235,6 +208,7 @@ class _MaxBitrateWifi extends HookConsumerWidget {
     return _MaxBitrateOption(
       title: l.settingsNetworkOptionsMaxBitrateWifiTitle,
       bitrate: bitrate,
+      icon: Icons.wifi_rounded,
       onChange: (value) {
         ref.read(settingsServiceProvider.notifier).setMaxBitrateWifi(value);
       },
@@ -255,6 +229,7 @@ class _MaxBitrateMobile extends HookConsumerWidget {
     return _MaxBitrateOption(
       title: l.settingsNetworkOptionsMaxBitrateMobileTitle,
       bitrate: bitrate,
+      icon: Icons.cell_tower_rounded,
       onChange: (value) {
         ref.read(settingsServiceProvider.notifier).setMaxBitrateMobile(value);
       },
@@ -265,11 +240,13 @@ class _MaxBitrateMobile extends HookConsumerWidget {
 class _MaxBitrateOption extends HookConsumerWidget {
   final String title;
   final int bitrate;
+  final IconData icon;
   final void Function(int value) onChange;
 
   const _MaxBitrateOption({
     required this.title,
     required this.bitrate,
+    required this.icon,
     required this.onChange,
   });
 
@@ -284,10 +261,22 @@ class _MaxBitrateOption extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
 
     return ListTile(
+      leading: Icon(icon),
       title: Text(title),
-      subtitle: Text(_bitrateText(l, bitrate)),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _bitrateText(l, bitrate),
+            style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 14),
+          ),
+          const SizedBox(width: 4),
+          const Icon(Icons.unfold_more_rounded, size: 20, color: Colors.grey),
+        ],
+      ),
       onTap: () async {
         final value = await showDialog<int>(
           context: context,
@@ -322,11 +311,21 @@ class _StreamFormat extends HookConsumerWidget {
       settingsServiceProvider.select((value) => value.app.streamFormat),
     );
     final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
 
     return ListTile(
+      leading: const Icon(Icons.audio_file_outlined),
       title: Text(l.settingsNetworkOptionsStreamFormat),
-      subtitle: Text(
-        streamFormat ?? l.settingsNetworkOptionsStreamFormatServerDefault,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            streamFormat ?? l.settingsNetworkOptionsStreamFormatServerDefault,
+            style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 14),
+          ),
+          const SizedBox(width: 4),
+          const Icon(Icons.unfold_more_rounded, size: 20, color: Colors.grey),
+        ],
       ),
       onTap: () async {
         final value = await showDialog<String>(
@@ -365,10 +364,8 @@ class _OfflineMode extends HookConsumerWidget {
 
     return SwitchListTile(
       value: offline,
+      secondary: const Icon(Icons.cloud_off_rounded),
       title: Text(l.settingsNetworkOptionsOfflineMode),
-      subtitle: offline
-          ? Text(l.settingsNetworkOptionsOfflineModeOn)
-          : Text(l.settingsNetworkOptionsOfflineModeOff),
       onChanged: (value) {
         ref.read(offlineModeProvider.notifier).setMode(value);
       },
@@ -393,60 +390,50 @@ class _Sources extends HookConsumerWidget {
     return _Section(
       children: [
         for (var source in sources)
-          RadioListTile<int>(
-            value: source.id,
-            groupValue: activeSource?.id,
-            onChanged: (value) {
-              ref
-                  .read(settingsServiceProvider.notifier)
-                  .setActiveSource(source.id);
-            },
+          ListTile(
+            leading: const Icon(Icons.storage_rounded),
             title: Text(source.name),
             subtitle: Text(
               source.address.toString(),
               maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.fade,
+              overflow: TextOverflow.ellipsis,
             ),
-            secondary: IconButton(
-              icon: const Icon(Icons.edit_rounded),
-              onPressed: () {
-                context.pushRoute(SourceRoute(id: source.id));
-              },
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.edit_rounded, size: 20, color: Colors.grey),
+                  onPressed: () => context.pushRoute(SourceRoute(id: source.id)),
+                ),
+                Radio<int>(
+                  value: source.id,
+                  groupValue: activeSource?.id,
+                  onChanged: (value) {
+                    ref.read(settingsServiceProvider.notifier).setActiveSource(source.id);
+                  },
+                ),
+              ],
             ),
+            onTap: () => ref.read(settingsServiceProvider.notifier).setActiveSource(source.id),
           ),
-        const SizedBox(height: 8),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            OutlinedButton.icon(
-              icon: const Icon(Icons.add_rounded),
-              label: Text(l.settingsServersActionsAdd),
-              onPressed: () {
-                context.pushRoute(SourceRoute());
-              },
-            ),
-          ],
+        ListTile(
+          leading: const Icon(Icons.add_circle_outline_rounded),
+          title: Text(l.settingsServersActionsAdd),
+          trailing: const Icon(Icons.chevron_right_rounded, size: 20, color: Colors.grey),
+          onTap: () {
+            context.pushRoute(SourceRoute());
+          },
         ),
-        // TODO: remove
         if (kDebugMode)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              OutlinedButton.icon(
-                icon: const Icon(Icons.add_rounded),
-                label: const Text('Add TEST'),
-                onPressed: () {
-                  ref
-                      .read(settingsServiceProvider.notifier)
-                      .addTestSource('TEST');
-                },
-              ),
-            ],
+          ListTile(
+            leading: const Icon(Icons.bug_report_rounded),
+            title: const Text('Add TEST'),
+            trailing: const Icon(Icons.chevron_right_rounded, size: 20, color: Colors.grey),
+            onTap: () {
+              ref.read(settingsServiceProvider.notifier).addTestSource('TEST');
+            },
           ),
       ],
     );
   }
 }
-
-
