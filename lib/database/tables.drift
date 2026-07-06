@@ -196,10 +196,10 @@ CREATE TABLE songs(
   download_file_path TEXT UNIQUE,
   is_deleted BOOLEAN NOT NULL DEFAULT 0,
   updated DATETIME NOT NULL DEFAULT (strftime('%s', CURRENT_TIMESTAMP)),
-  PRIMARY KEY (source_id, id),
-  FOREIGN KEY (source_id) REFERENCES sources (id) ON DELETE CASCADE,
   format TEXT,
-  bit_rate INT
+  bit_rate INT,
+  PRIMARY KEY (source_id, id),
+  FOREIGN KEY (source_id) REFERENCES sources (id) ON DELETE CASCADE
 ) WITH Song;
 CREATE INDEX songs_source_id_album_id_idx ON songs (source_id, album_id);
 CREATE INDEX songs_source_id_artist_id_idx ON songs (source_id, artist_id);
