@@ -99,7 +99,7 @@ class BrowsePage extends HookConsumerWidget {
             sliver: SliverPadding(padding: EdgeInsets.only(top: 8)),
           ),
           _GenreCategory(
-            title: 'Genres',
+            title: 1.resourcesFilterGenre,
             items: genres?.toList() ?? [],
           ),
           _AlbumCategory(
