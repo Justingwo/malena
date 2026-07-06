@@ -62,7 +62,11 @@ class SearchPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final results = ref.watch(searchResultProvider).valueOrNull;
-
+    final genres = ref
+        .watch(albumGenresProvider(const Pagination(
+          limit: 20,
+        )))
+        .valueOrNull;
     return KeyboardDismissOnTap(
       dismissOnCapturedTaps: true,
       child: Scaffold(
@@ -71,6 +75,8 @@ class SearchPage extends HookConsumerWidget {
             // 移除了 reverse: true，使布局从上到下排列
             slivers: [
               const SliverToBoxAdapter(child: _SearchBar()),
+              if (genres != null && genres.isNotEmpty)
+                SliverToBoxAdapter(child: _GenresSection(genres: genres.toList())),
               if (results != null && results.songs.isNotEmpty)
                 _SongsSection(songs: results.songs),
               if (results != null && results.albums.isNotEmpty)
@@ -263,4 +269,58 @@ class _ArtistsSection extends HookConsumerWidget {
   }
 }
 
+class _GenresSection extends HookConsumerWidget {
+  final List<String> genres;
 
+  const _GenresSection({required this.genres});
+
+  // ✨ 保留了你原有的色彩生成逻辑
+  Color _getGenreColor(String genre) {
+    final hue = (genre.hashCode % 360).toDouble();
+    return HSLColor.fromAHSL(1.0, hue, 0.7, 0.4).toColor();
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.only(left: 24, right: 24, bottom: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l.resourcesFilterGenre, style: theme.textTheme.titleMedium),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: genres.map((genre) {
+              return InkWell(
+                onTap: () {
+                  // ✨ 绑定原有的流派跳转路由
+                  context.navigateTo(GenreSongsRoute(genre: genre));
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: _getGenreColor(genre),
+                    // ✨ 核心：去除圆角
+                    borderRadius: BorderRadius.zero, 
+                  ),
+                  child: Text(
+                    genre,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+}

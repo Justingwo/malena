@@ -57,8 +57,8 @@ class BottomNavTabsPage extends HookConsumerWidget {
       inheritNavigatorObservers: false,
       navigatorObservers: () => [observer],
       routes: const [
+        BrowseRouter(),  
         LibraryRouter(),
-        BrowseRouter(),
         SearchRouter(),
         SettingsRouter(),
       ],
@@ -184,15 +184,15 @@ class _BottomNavBar extends HookConsumerWidget {
           },
           destinations: [
             NavigationDestination(
+              icon: const ImageIcon(AssetImage('assets/home.png')),
+              selectedIcon: const ImageIcon(AssetImage('assets/home-fill.png')),
+              label: l.navigationTabsHome, 
+            ),
+            NavigationDestination(
               // ✨ 3. 把 const 转移到内部的图片上保持性能，并使用本地化标签
               icon: const ImageIcon(AssetImage('assets/library.png')),
               selectedIcon: const ImageIcon(AssetImage('assets/library-fill.png')),
               label: l.navigationTabsLibrary, 
-            ),
-            NavigationDestination(
-              icon: const ImageIcon(AssetImage('assets/home.png')),
-              selectedIcon: const ImageIcon(AssetImage('assets/home-fill.png')),
-              label: l.navigationTabsHome, 
             ),
             NavigationDestination(
               icon: const ImageIcon(AssetImage('assets/search.png')),

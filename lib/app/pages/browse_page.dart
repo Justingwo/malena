@@ -75,11 +75,7 @@ class BrowsePage extends HookConsumerWidget {
         )))
         .valueOrNull;
 
-    final genres = ref
-        .watch(albumGenresProvider(const Pagination(
-          limit: 20,
-        )))
-        .valueOrNull;
+    // ✨ 已经移除了这里的 final genres = ref.watch(albumGenresProvider...
 
     return Scaffold(
       floatingActionButton: RadioPlayFab(
@@ -98,10 +94,7 @@ class BrowsePage extends HookConsumerWidget {
           const SliverSafeArea(
             sliver: SliverPadding(padding: EdgeInsets.only(top: 8)),
           ),
-          _GenreCategory(
-            title: l.resourcesFilterGenre,
-            items: genres?.toList() ?? [],
-          ),
+          // ✨ 已经移除了这里的 _GenreCategory 组件调用
           _AlbumCategory(
             title: l.resourcesSortByFrequentlyPlayed,
             items: frequent ?? [],
@@ -120,103 +113,6 @@ class BrowsePage extends HookConsumerWidget {
           ),
           const SliverToBoxAdapter(child: FabPadding()),
         ],
-      ),
-    );
-  }
-}
-
-class _GenreCategory extends HookConsumerWidget {
-  final String title;
-  final List<String> items;
-
-  const _GenreCategory({
-    required this.title,
-    required this.items,
-  });
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (items.isEmpty) return const SliverToBoxAdapter();
-
-    return MultiSliver(
-      children: [
-        // 标题部分（与原 _Category 保持一致）
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            child: Text(
-              title,
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ),
-        ),
-        // 两列多行的网格布局
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 16).copyWith(bottom: 16),
-          sliver: SliverGrid(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2, // 2列
-              mainAxisSpacing: 12, // 行间距
-              crossAxisSpacing: 12, // 列间距
-              mainAxisExtent: 70, // 卡片的高度，你可以根据喜好微调
-            ),
-            delegate: SliverChildBuilderDelegate(
-              (context, index) => _GenreItem(genre: items[index]),
-              childCount: items.length,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _GenreItem extends HookConsumerWidget {
-  final String genre;
-
-  const _GenreItem({
-    required this.genre,
-  });
-
-  // 根据流派名称生成固定的纯色
-  Color _getGenreColor(String genre) {
-    final hue = (genre.hashCode % 360).toDouble();
-    return HSLColor.fromAHSL(1.0, hue, 0.7, 0.4).toColor();
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final color = _getGenreColor(genre);
-
-    return Card(
-      color: color,
-      clipBehavior: Clip.antiAlias,
-      elevation: 0,
-      margin: EdgeInsets.zero, // 在 Grid 中去除自带外边距，使用 crossAxisSpacing 控制
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: InkWell(
-        onTap: () {
-          context.navigateTo(GenreSongsRoute(genre: genre));
-        },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-          child: Align(
-            alignment: Alignment.centerLeft, // 文字居左对齐
-            child: Text(
-              genre,
-              // 将字体增大到 titleLarge（或者 headlineSmall 视你的系统主题而定）
-              style: theme.textTheme.titleLarge?.copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-              ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ),
       ),
     );
   }
