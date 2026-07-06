@@ -154,6 +154,7 @@ class _BottomNavBar extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tabsRouter = AutoTabsRouter.of(context);
+    final l = AppLocalizations.of(context);
 
     useListenableSelector(tabsRouter, () => tabsRouter.activeIndex);
 
@@ -180,26 +181,27 @@ class _BottomNavBar extends HookConsumerWidget {
               tabsRouter.setActiveIndex(index);
             }
           },
-          destinations: const [
+          destinations: [
             NavigationDestination(
-              icon: ImageIcon(AssetImage('assets/library.png')),
-              selectedIcon: ImageIcon(AssetImage('assets/library-fill.png')),
-              label: 'Library',
+              // ✨ 3. 把 const 转移到内部的图片上保持性能，并使用本地化标签
+              icon: const ImageIcon(AssetImage('assets/library.png')),
+              selectedIcon: const ImageIcon(AssetImage('assets/library-fill.png')),
+              label: l.navigationTabsLibrary, 
             ),
             NavigationDestination(
-              icon: ImageIcon(AssetImage('assets/home.png')),
-              selectedIcon: ImageIcon(AssetImage('assets/home-fill.png')),
-              label: 'Browse',
+              icon: const ImageIcon(AssetImage('assets/home.png')),
+              selectedIcon: const ImageIcon(AssetImage('assets/home-fill.png')),
+              label: l.navigationTabsHome, 
             ),
             NavigationDestination(
-              icon: ImageIcon(AssetImage('assets/search.png')),
-              selectedIcon: ImageIcon(AssetImage('assets/search-fill.png')),
-              label: 'Search',
+              icon: const ImageIcon(AssetImage('assets/search.png')),
+              selectedIcon: const ImageIcon(AssetImage('assets/search-fill.png')),
+              label: l.navigationTabsSearch, 
             ),
             NavigationDestination(
-              icon: ImageIcon(AssetImage('assets/settings.png')),
-              selectedIcon: ImageIcon(AssetImage('assets/settings-fill.png')),
-              label: 'Settings',
+              icon: const ImageIcon(AssetImage('assets/settings.png')),
+              selectedIcon: const ImageIcon(AssetImage('assets/settings-fill.png')),
+              label: l.navigationTabsSettings, 
             ),
           ],
         ),
