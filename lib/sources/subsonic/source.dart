@@ -271,6 +271,10 @@ class SubsonicSource implements MusicSource {
           : const Value(null),
       starred: Value(DateTimeExt.tryParseUtc(e.getAttribute('starred'))),
       genre: Value(e.getAttribute('genre')),
+      format: Value(e.getAttribute('suffix')), // 根据你后端的实际 key 替换 'suffix'
+      bitRate: e.getAttribute('bitRate') != null
+          ? Value(int.parse(e.getAttribute('bitRate')!))
+          : const Value(null),
     );
   }
 
