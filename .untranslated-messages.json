@@ -487,14 +487,6 @@
     "resourcesAlbumCount",
     "resourcesArtistCount",
     "resourcesPlaylistCount",
-    "resourcesSongCount",
-    "settingsAboutShareLogs",
-    "settingsAboutChooseLog",
-    "settingsNetworkOptionsOfflineMode",
-    "settingsNetworkOptionsOfflineModeOff",
-    "settingsNetworkOptionsOfflineModeOn",
-    "settingsNetworkOptionsStreamFormat",
-    "settingsNetworkOptionsStreamFormatServerDefault",
-    "settingsServersFieldsName"
+    "resourcesSongCount"
   ]
 }
