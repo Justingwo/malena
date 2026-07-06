@@ -166,7 +166,7 @@ class _BottomNavBar extends HookConsumerWidget {
           elevation: navElevation,
           height: 50,
           indicatorColor: Colors.transparent,
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
           selectedIndex: tabsRouter.activeIndex,
           onDestinationSelected: (index) {
             // TODO: replace this with a proper first-time setup flow

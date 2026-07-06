@@ -68,7 +68,7 @@ class SearchPage extends HookConsumerWidget {
       child: Scaffold(
         body: SafeArea(
           child: CustomScrollView(
-            reverse: true,
+            // 移除了 reverse: true，使布局从上到下排列
             slivers: [
               const SliverToBoxAdapter(child: _SearchBar()),
               if (results != null && results.songs.isNotEmpty)
@@ -78,7 +78,8 @@ class SearchPage extends HookConsumerWidget {
               if (results != null && results.artists.isNotEmpty)
                 _ArtistsSection(artists: results.artists),
               if (results != null)
-                const SliverPadding(padding: EdgeInsets.only(top: 96))
+                // 将原有的顶部 Padding 改为底部 Padding 以留出导航栏空间
+                const SliverPadding(padding: EdgeInsets.only(bottom: 96)) 
             ],
           ),
         ),
@@ -107,14 +108,27 @@ class _SearchBar extends HookConsumerWidget {
         padding: const EdgeInsets.only(
           right: 24,
           left: 24,
-          bottom: 24,
-          top: 8,
+          bottom: 16, // 调整底部间距
+          top: 16,    // 增加顶部间距，看起来更协调
         ),
         child: IgnoreKeyboardDismiss(
           child: TextFormField(
             controller: controller,
             decoration: InputDecoration(
               hintText: l.searchInputPlaceholder,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              // 设置边框为方框，并将圆角设为 0 (直角)
+              border: const OutlineInputBorder(
+                borderRadius: BorderRadius.zero,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.zero,
+                borderSide: BorderSide(color: theme.colorScheme.outline),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.zero,
+                borderSide: BorderSide(color: theme.colorScheme.primary, width: 2),
+              ),
             ),
             onChanged: (value) {
               ref.read(searchQueryProvider.notifier).setQuery(value);
@@ -154,10 +168,11 @@ class _Section extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return SliverList(
+      // 由于取消了反向滚动，这里需要把 Title 放在 children 的前面，并去掉 .reversed
       delegate: SliverChildListDelegate([
-        const SizedBox(height: 16),
-        ...children.toList().reversed,
         _SectionHeader(title: title),
+        ...children,
+        const SizedBox(height: 16),
       ]),
     );
   }
