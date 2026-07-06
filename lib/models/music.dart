@@ -101,6 +101,8 @@ class Song with _$Song implements SourceIdentifiable {
     String? downloadTaskId,
     String? downloadFilePath,
     @Default(false) bool isDeleted,
+    String? format, 
+    int? bitRate,
   }) = _Song;
 }
 

@@ -357,8 +357,18 @@ class _SongSubtitle extends HookConsumerWidget {
     }
 
     return Row(
+      // 确保图标、标签和文字能在同一水平线上垂直居中对齐
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         if (downloadIndicator != null) downloadIndicator,
+        
+        // ✨ 动态判断：只有当这首歌真的有 format 信息时，才显示音质标签
+        if (song.format != null && song.format!.isNotEmpty)
+          AudioQualityBadge(
+            format: song.format!, 
+            bitrate: song.bitRate, 
+          ),
+        
         Expanded(
           child: Text(
             song.artist ?? song.album ?? '',
@@ -432,4 +442,44 @@ class FabPadding extends StatelessWidget {
   }
 }
 
+class AudioQualityBadge extends StatelessWidget {
+  final String format; // 例如 'MP3', 'FLAC'
+  final int? bitrate;  // 例如 320, 1000
 
+  const AudioQualityBadge({
+    super.key,
+    required this.format,
+    this.bitrate,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    // 自动拼接格式和质量
+    final qualityText = bitrate != null ? '$format ${bitrate}K' : format;
+
+    return Container(
+      // 如果你放在艺术家前面，右侧留出间距；如果放在歌名后面，改为 left: 6
+      margin: const EdgeInsets.only(right: 6, top: 1), 
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+      decoration: BoxDecoration(
+        // ✨ 精致的边框设计 (Border)
+        border: Border.all(
+          color: theme.colorScheme.primary.withOpacity(0.6),
+          width: 0.8,
+        ),
+        // 微微的圆角显得不那么生硬
+        borderRadius: BorderRadius.circular(4), 
+      ),
+      child: Text(
+        qualityText,
+        style: TextStyle(
+          fontSize: 9, // 字体要小，保持标签的精致感
+          color: theme.colorScheme.primary,
+          fontWeight: FontWeight.bold,
+          height: 1.1, // 收紧行高，使边框更贴合文字
+        ),
+      ),
+    );
+  }
+}
