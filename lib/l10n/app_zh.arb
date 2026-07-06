@@ -39,7 +39,7 @@
       }
     }
   },
-  "resourcesFilterGenre": "根据类型",
+  "resourcesFilterGenre": "流派",
   "@resourcesFilterGenre": {},
   "resourcesFilterStarred": "已收藏",
   "@resourcesFilterStarred": {},
@@ -105,6 +105,10 @@
   "@settingsAboutActionsProjectHomepage": {},
   "settingsAboutName": "关于",
   "@settingsAboutName": {},
+  "settingsAboutShareLogs":"分享日志",
+  "@settingsAboutShareLogs":{},
+  "settingsAboutChooseLog":"选择一个日志文件",
+  "@settingsAboutChooseLog":{},
   "settingsAboutVersion": "版本 {version}",
   "@settingsAboutVersion": {
     "placeholders": {
@@ -131,6 +135,16 @@
   "@settingsNetworkOptionsMaxBufferTitle": {},
   "settingsNetworkOptionsMinBufferTitle": "最小缓冲时间",
   "@settingsNetworkOptionsMinBufferTitle": {},
+  "settingsNetworkOptionsOfflineMode":"离线模式",
+  "@settingsNetworkOptionsOfflineMode":{},
+  "settingsNetworkOptionsOfflineModeOff":"利用网络同步音乐",
+  "@settingsNetworkOptionsOfflineModeOff":{},
+  "settingsNetworkOptionsOfflineModeOn":"不利用网络同步或播放音乐",
+  "@settingsNetworkOptionsOfflineModeOn":{},
+  "settingsNetworkOptionsStreamFormat":"首选流媒体格式",
+  "settingsNetworkOptionsStreamFormatServerDefault":"默认",
+  "@settingsNetworkOptionsStreamFormatServerDefault":{},
+  "@settingsNetworkOptionsStreamFormat":{},
   "settingsNetworkValuesKbps": "{value}kbps",
   "@settingsNetworkValuesKbps": {
     "placeholders": {
@@ -165,6 +179,8 @@
   "@settingsServersActionsTestConnection": {},
   "settingsServersFieldsAddress": "地址",
   "@settingsServersFieldsAddress": {},
+  "settingsServersFieldsName":"服务名称",
+  "@settingsServersFieldsName":{},
   "settingsServersFieldsPassword": "密码",
   "@settingsServersFieldsPassword": {},
   "settingsServersFieldsUsername": "用户名",
