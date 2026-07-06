@@ -17,6 +17,7 @@ import '../../state/init.dart';
 import '../../state/settings.dart';
 import '../app_router.dart';
 import '../dialogs.dart';
+import '../../theme/app_themes.dart';
 
 const kHorizontalPadding = 16.0;
 // 放在 settings_page.dart 顶部或专门的状态管理文件中
@@ -374,7 +375,6 @@ class _ThemeSelector extends HookConsumerWidget {
     final currentTheme = ref.watch(themeModeProvider);
     final theme = Theme.of(context);
     
-    // 对应本地化的展示文本 (可以替换为你 AppLocalizations 里的变量)
     String getThemeName(AppThemeMode mode) {
       switch (mode) {
         case AppThemeMode.material3:
@@ -383,6 +383,8 @@ class _ThemeSelector extends HookConsumerWidget {
           return 'Apple 风格';
         case AppThemeMode.spotify:
           return 'Spotify 风格';
+        default:
+          return '未知主题'; // 增加 default 分支，解决 Non-null 报错
       }
     }
 
@@ -401,22 +403,24 @@ class _ThemeSelector extends HookConsumerWidget {
         ],
       ),
       onTap: () async {
-        final value = await showDialog<AppThemeMode>(
+        // ✨ 核心修复：将弹窗类型改为 String，使用 MultiChoiceOption.string
+        final value = await showDialog<String>(
           context: context,
-          builder: (context) => MultipleChoiceDialog<AppThemeMode>(
+          builder: (context) => MultipleChoiceDialog<String>(
             title: '选择应用主题',
-            current: currentTheme,
+            current: currentTheme.name, // 传递枚举的字符串名字
             options: AppThemeMode.values
-                .map((opt) => MultiChoiceOption<AppThemeMode>(
+                .map((opt) => MultiChoiceOption.string(
                       title: getThemeName(opt),
-                      option: opt,
+                      option: opt.name, // 传递枚举的字符串名字
                     ))
                 .toIList(),
           ),
         );
 
         if (value != null) {
-          ref.read(themeModeProvider.notifier).state = value;
+          // ✨ 核心修复：将选中的字符串转换回枚举并保存
+          ref.read(themeModeProvider.notifier).state = AppThemeMode.values.byName(value);
         }
       },
     );
