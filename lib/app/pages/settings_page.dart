@@ -19,6 +19,8 @@ import '../app_router.dart';
 import '../dialogs.dart';
 
 const kHorizontalPadding = 16.0;
+// 放在 settings_page.dart 顶部或专门的状态管理文件中
+final themeModeProvider = StateProvider<AppThemeMode>((ref) => AppThemeMode.material3);
 
 @RoutePage()
 class SettingsPage extends HookConsumerWidget {
@@ -39,7 +41,17 @@ class SettingsPage extends HookConsumerWidget {
           const _Network(),
           _SectionHeader(l.settingsAboutName),
           _About(),
+          const _SectionHeader('个性化'), // 建议移入 l10n
+          const _Section(
+            children: [
+              _ThemeSelector(),
+            ],
+          ),
+
+          _SectionHeader(l.settingsAboutName),
+          _About(),
           const SizedBox(height: 32),
+          
         ],
       ),
     );
@@ -348,6 +360,63 @@ class _StreamFormat extends HookConsumerWidget {
           ref
               .read(settingsServiceProvider.notifier)
               .setStreamFormat(value == '' ? null : value);
+        }
+      },
+    );
+  }
+}
+
+class _ThemeSelector extends HookConsumerWidget {
+  const _ThemeSelector();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final currentTheme = ref.watch(themeModeProvider);
+    final theme = Theme.of(context);
+    
+    // 对应本地化的展示文本 (可以替换为你 AppLocalizations 里的变量)
+    String getThemeName(AppThemeMode mode) {
+      switch (mode) {
+        case AppThemeMode.material3:
+          return 'Material 3 (系统)';
+        case AppThemeMode.apple:
+          return 'Apple 风格';
+        case AppThemeMode.spotify:
+          return 'Spotify 风格';
+      }
+    }
+
+    return ListTile(
+      leading: const Icon(Icons.palette_outlined),
+      title: const Text('应用主题'),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            getThemeName(currentTheme),
+            style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 14),
+          ),
+          const SizedBox(width: 4),
+          const Icon(Icons.unfold_more_rounded, size: 20, color: Colors.grey),
+        ],
+      ),
+      onTap: () async {
+        final value = await showDialog<AppThemeMode>(
+          context: context,
+          builder: (context) => MultipleChoiceDialog<AppThemeMode>(
+            title: '选择应用主题',
+            current: currentTheme,
+            options: AppThemeMode.values
+                .map((opt) => MultiChoiceOption<AppThemeMode>(
+                      title: getThemeName(opt),
+                      option: opt,
+                    ))
+                .toIList(),
+          ),
+        );
+
+        if (value != null) {
+          ref.read(themeModeProvider.notifier).state = value;
         }
       },
     );
