@@ -18,7 +18,7 @@ class LibraryArtistsPage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final pagingController = useLibraryPagingController(
       ref,
-      libraryTabIndex: 1,
+      libraryTabIndex: 3,
       getItems: (query) {
         final db = ref.read(databaseProvider);
         final sourceId = ref.read(sourceIdProvider);

@@ -34,7 +34,7 @@ class LibrarySongsPage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final audio = ref.watch(audioControlProvider);
 
-    final query = ref.watch(libraryListQueryProvider(3).select(
+    final query = ref.watch(libraryListQueryProvider(0).select(
       (value) => value.query,
     ));
 
@@ -63,7 +63,7 @@ class LibrarySongsPage extends HookConsumerWidget {
 
     final pagingController = useLibraryPagingController(
       ref,
-      libraryTabIndex: 3,
+      libraryTabIndex: 0,
       getItems: getSongs,
     );
 

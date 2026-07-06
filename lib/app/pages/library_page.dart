@@ -49,86 +49,42 @@ class LastLibraryStateService extends _$LastLibraryStateService {
 class LibraryLists extends _$LibraryLists {
   @override
   IList<LibraryListQuery> build() {
+    // ✨ 将数据源的顺序重新排列为：0:歌曲, 1:专辑, 2:播放列表, 3:艺术家
     return const IListConst([
-      /// Albums
+      /// 0: Songs (原 Index 3)
       LibraryListQuery(
         options: ListQueryOptions(
-          sortColumns: IListConst([
-            'albums.name',
-            'albums.created',
-            'albums.album_artist',
-            'albums.year',
-          ]),
-          filterColumns: IListConst([
-            'albums.starred',
-            'albums.album_artist',
-            'albums.year',
-            'albums.genre',
-          ]),
+          sortColumns: IListConst(['songs.album', 'songs.artist', 'songs.created', 'songs.title', 'songs.year']),
+          filterColumns: IListConst(['songs.starred', 'songs.artist', 'songs.album', 'songs.year', 'songs.genre']),
         ),
-        query: ListQuery(
-          page: Pagination(limit: 60),
-          sort: SortBy(column: 'albums.name'),
-        ),
+        query: ListQuery(page: Pagination(limit: 30), sort: SortBy(column: 'songs.album')),
       ),
 
-      /// Artists
+      /// 1: Albums (原 Index 0)
       LibraryListQuery(
         options: ListQueryOptions(
-          sortColumns: IListConst([
-            'artists.name',
-            'artists.album_count',
-          ]),
-          filterColumns: IListConst([
-            'artists.starred',
-          ]),
+          sortColumns: IListConst(['albums.name', 'albums.created', 'albums.album_artist', 'albums.year']),
+          filterColumns: IListConst(['albums.starred', 'albums.album_artist', 'albums.year', 'albums.genre']),
         ),
-        query: ListQuery(
-          page: Pagination(limit: 30),
-          sort: SortBy(column: 'artists.name'),
-        ),
+        query: ListQuery(page: Pagination(limit: 60), sort: SortBy(column: 'albums.name')),
       ),
 
-      /// Playlists
+      /// 2: Playlists (保持 Index 2)
       LibraryListQuery(
         options: ListQueryOptions(
-          sortColumns: IListConst([
-            'playlists.name',
-            'playlists.created',
-            'playlists.changed',
-          ]),
-          filterColumns: IListConst([
-            'playlists.owner',
-          ]),
+          sortColumns: IListConst(['playlists.name', 'playlists.created', 'playlists.changed']),
+          filterColumns: IListConst(['playlists.owner']),
         ),
-        query: ListQuery(
-          page: Pagination(limit: 30),
-          sort: SortBy(column: 'playlists.name'),
-        ),
+        query: ListQuery(page: Pagination(limit: 30), sort: SortBy(column: 'playlists.name')),
       ),
 
-      /// Songs
+      /// 3: Artists (原 Index 1)
       LibraryListQuery(
         options: ListQueryOptions(
-          sortColumns: IListConst([
-            'songs.album',
-            'songs.artist',
-            'songs.created',
-            'songs.title',
-            'songs.year',
-          ]),
-          filterColumns: IListConst([
-            'songs.starred',
-            'songs.artist',
-            'songs.album',
-            'songs.year',
-            'songs.genre',
-          ]),
+          sortColumns: IListConst(['artists.name', 'artists.album_count']),
+          filterColumns: IListConst(['artists.starred']),
         ),
-        query: ListQuery(
-          page: Pagination(limit: 30),
-          sort: SortBy(column: 'songs.album'),
-        ),
+        query: ListQuery(page: Pagination(limit: 30), sort: SortBy(column: 'artists.name')),
       ),
     ]);
   }
@@ -140,11 +96,12 @@ class LibraryLists extends _$LibraryLists {
       return;
     }
 
+    // ✨ 确保这里也对应上了新的索引
     state = state
-        .replace(0, state[0].copyWith(query: last.albumsList))
-        .replace(1, state[1].copyWith(query: last.artistsList))
+        .replace(0, state[0].copyWith(query: last.songsList))
+        .replace(1, state[1].copyWith(query: last.albumsList))
         .replace(2, state[2].copyWith(query: last.playlistsList))
-        .replace(3, state[3].copyWith(query: last.songsList));
+        .replace(3, state[3].copyWith(query: last.artistsList));
   }
 
   void setSortColumn(int index, String column) {
@@ -204,18 +161,39 @@ class LibraryTabsPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final observer = ref.watch(libraryTabObserverProvider);
+    final l = AppLocalizations.of(context); // ✨ 添加这一行获取本地化对象
 
     return AutoTabsRouter.tabBar(
       inheritNavigatorObservers: false,
       navigatorObservers: () => [observer],
+      // ✨ 1. 调整路由顺序：歌曲 -> 专辑 -> 播放列表 -> 艺术家
       routes: const [
-        LibraryAlbumsRoute(),
-        LibraryArtistsRoute(),
-        LibraryPlaylistsRoute(),
         LibrarySongsRoute(),
+        LibraryAlbumsRoute(),
+        LibraryPlaylistsRoute(),
+        LibraryArtistsRoute(),
       ],
       builder: (context, child, tabController) {
         return Scaffold(
+          // ✨ 2. 添加 AppBar 和 TabBar
+          appBar: AppBar(
+            title: const Text('Library'),
+            bottom: TabBar(
+              controller: tabController,
+              isScrollable: false, // 允许左右滑动，防止拥挤
+              indicatorSize: TabBarIndicatorSize.tab,
+              indicatorColor: Theme.of(context).colorScheme.primary,
+              indicatorWeight: 3.0,
+              labelColor: Theme.of(context).colorScheme.primary,
+              unselectedLabelColor: Theme.of(context).colorScheme.onSurfaceVariant,
+              tabs: [
+                Tab(text: l.resourcesSongName(1)),
+                Tab(text: l.resourcesAlbumName(1)),
+                Tab(text: l.resourcesPlaylistName(1)),
+                Tab(text: l.resourcesArtistName(1)),
+              ],
+            ),
+          ),
           body: child,
           floatingActionButton: const _LibraryFilterFab(),
         );
