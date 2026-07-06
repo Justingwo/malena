@@ -99,7 +99,7 @@ class BrowsePage extends HookConsumerWidget {
             sliver: SliverPadding(padding: EdgeInsets.only(top: 8)),
           ),
           _GenreCategory(
-            title: 1.resourcesFilterGenre,
+            title: l.resourcesFilterGenre,
             items: genres?.toList() ?? [],
           ),
           _AlbumCategory(
@@ -136,14 +136,37 @@ class _GenreCategory extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return SliverPadding(
-      padding: const EdgeInsets.only(bottom: 16),
-      sliver: _Category(
-        title: title,
-        height: 140,
-        itemWidth: 140,
-        items: items.map((genre) => _GenreItem(genre: genre)).toList(),
-      ),
+    if (items.isEmpty) return const SliverToBoxAdapter();
+
+    return MultiSliver(
+      children: [
+        // 标题部分（与原 _Category 保持一致）
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+          ),
+        ),
+        // 两列多行的网格布局
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 16).copyWith(bottom: 16),
+          sliver: SliverGrid(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2, // 2列
+              mainAxisSpacing: 12, // 行间距
+              crossAxisSpacing: 12, // 列间距
+              mainAxisExtent: 70, // 卡片的高度，你可以根据喜好微调
+            ),
+            delegate: SliverChildBuilderDelegate(
+              (context, index) => _GenreItem(genre: items[index]),
+              childCount: items.length,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -155,51 +178,45 @@ class _GenreItem extends HookConsumerWidget {
     required this.genre,
   });
 
+  // 根据流派名称生成固定的纯色
+  Color _getGenreColor(String genre) {
+    final hue = (genre.hashCode % 360).toDouble();
+    return HSLColor.fromAHSL(1.0, hue, 0.7, 0.4).toColor();
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final albums = ref
-        .watch(albumsByGenreProvider(
-          genre,
-          const Pagination(limit: 4),
-        ))
-        .valueOrNull;
-    final cache = ref.watch(cacheServiceProvider);
-
     final theme = Theme.of(context);
+    final color = _getGenreColor(genre);
 
-    if (albums == null) {
-      return Container();
-    }
-
-    return ImageCard(
-      onTap: () {
-        context.navigateTo(GenreSongsRoute(genre: genre));
-      },
-      child: Stack(
-        alignment: AlignmentDirectional.center,
-        children: [
-          CardClip(
-            child: MultiImage(
-              cacheInfo: albums.map((album) => cache.albumArt(album)),
-            ),
-          ),
-          Material(
-            type: MaterialType.canvas,
-            color: theme.colorScheme.secondaryContainer,
-            elevation: 5,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-              child: SizedBox(
-                width: double.infinity,
-                child: Text(
-                  genre,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.labelLarge,
-                ),
+    return Card(
+      color: color,
+      clipBehavior: Clip.antiAlias,
+      elevation: 0,
+      margin: EdgeInsets.zero, // 在 Grid 中去除自带外边距，使用 crossAxisSpacing 控制
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: InkWell(
+        onTap: () {
+          context.navigateTo(GenreSongsRoute(genre: genre));
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+          child: Align(
+            alignment: Alignment.centerLeft, // 文字居左对齐
+            child: Text(
+              genre,
+              // 将字体增大到 titleLarge（或者 headlineSmall 视你的系统主题而定）
+              style: theme.textTheme.titleLarge?.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
               ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
-        ],
+        ),
       ),
     );
   }

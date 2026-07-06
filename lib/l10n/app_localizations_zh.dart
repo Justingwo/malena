@@ -114,7 +114,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get resourcesFilterArtist => '歌手';
 
   @override
-  String get resourcesFilterGenre => '流派';
+  String get resourcesFilterGenre => '根据类型';
 
   @override
   String get resourcesFilterOwner => '所有者';
@@ -249,10 +249,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsAboutName => '关于';
 
   @override
-  String get settingsAboutShareLogs => '分享日志';
+  String get settingsAboutShareLogs => 'Share logs';
 
   @override
-  String get settingsAboutChooseLog => '选择一个日志文件';
+  String get settingsAboutChooseLog => 'Choose a log file';
 
   @override
   String settingsAboutVersion(String version) {
@@ -287,22 +287,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsNetworkOptionsMinBufferTitle => '最小缓冲时间';
 
   @override
-  String get settingsNetworkOptionsOfflineMode => '离线模式';
+  String get settingsNetworkOptionsOfflineMode => 'Offline mode';
 
   @override
   String get settingsNetworkOptionsOfflineModeOff =>
-      '利用网络同步音乐';
+      'Use the internet to sync music.';
 
   @override
   String get settingsNetworkOptionsOfflineModeOn =>
-      '不利用网络同步或播放音乐';
+      'Don\'t use the internet to sync or play music.';
 
   @override
-  String get settingsNetworkOptionsStreamFormat => '首选流媒体格式';
+  String get settingsNetworkOptionsStreamFormat => 'Preferred stream format';
 
   @override
   String get settingsNetworkOptionsStreamFormatServerDefault =>
-      '默认';
+      'Use server default';
 
   @override
   String settingsNetworkValuesKbps(String value) {
@@ -342,7 +342,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsServersFieldsAddress => '地址';
 
   @override
-  String get settingsServersFieldsName => '服务名称';
+  String get settingsServersFieldsName => 'Name';
 
   @override
   String get settingsServersFieldsPassword => '密码';
