@@ -256,5 +256,13 @@
   "settingsThemeSpotify":"Spotify 风格",
   "@settingsThemeSpotify":{},
   "settingsThemeUnknown":"未知主题",
-  "@settingsThemeUnknown":{}
+  "@settingsThemeUnknown":{},
+  "settingsServersActionsLogout": "退出当前账户",
+  "@settingsServersActionsLogout":{},
+  "settingsServersDialogDisconnectConfirm": "确定要断开与当前服务器的连接吗？",
+  "@settingsServersDialogDisconnectConfirm":{},
+  "dialogActionsCancel": "取消",
+  "@dialogActionsCancel":{},
+  "dialogActionsConfirm": "确定",
+  "@dialogActionsConfirm":{}
 }

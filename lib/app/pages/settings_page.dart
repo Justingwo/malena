@@ -45,6 +45,10 @@ class SettingsPage extends HookConsumerWidget {
           const _Section(children: [_ThemeSelector()]),
           _SectionHeader(l.settingsAboutName),
           _About(),
+          if (activeSource != null) ...[
+            const SizedBox(height: 32),
+            const _LogoutButton(),
+          ],
         ],
       ),
     );
@@ -502,6 +506,68 @@ class _Sources extends HookConsumerWidget {
             },
           ),
       ],
+    );
+  }
+}
+
+class _LogoutButton extends HookConsumerWidget {
+  const _LogoutButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final l = AppLocalizations.of(context); // 获取多语言实例
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            side: BorderSide(color: theme.colorScheme.primary, width: 1.5),
+            foregroundColor: theme.colorScheme.primary,
+            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(100),
+            ),
+          ),
+          icon: const Icon(Icons.logout_rounded, size: 20),
+          // 1. 主按钮文本：对应的 l10n key[cite: 1]
+          label: Text(
+            l.settingsServersActionsLogout,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+          ),
+          onPressed: () async {
+            final confirm = await showDialog<bool>(
+              context: context,
+              builder: (context) => AlertDialog(
+                // 2. 弹窗标题[cite: 1]
+                title: Text(l.settingsServersActionsLogout),
+                // 3. 弹窗内容提示[cite: 1]
+                content: Text(l.settingsServersDialogDisconnectConfirm), 
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    // 4. 通用取消[cite: 1]
+                    child: Text(l.dialogActionsCancel),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(true),
+                    // 5. 通用确认[cite: 1]
+                    child: Text(
+                      l.dialogActionsConfirm, 
+                      style: TextStyle(color: theme.colorScheme.primary),
+                    ),
+                  ),
+                ],
+              ),
+            );
+
+            if (confirm == true) {
+              ref.read(settingsServiceProvider.notifier).setActiveSource(0); //[cite: 1]
+            }
+          },
+        ),
+      ),
     );
   }
 }
