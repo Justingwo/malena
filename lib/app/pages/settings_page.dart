@@ -17,11 +17,9 @@ import '../../state/init.dart';
 import '../../state/settings.dart';
 import '../app_router.dart';
 import '../dialogs.dart';
-import '../../theme/app_themes.dart';
+import '../../state/theme.dart';
 
 const kHorizontalPadding = 16.0;
-// 放在 settings_page.dart 顶部或专门的状态管理文件中
-final themeModeProvider = StateProvider<AppThemeMode>((ref) => AppThemeMode.material3);
 
 @RoutePage()
 class SettingsPage extends HookConsumerWidget {

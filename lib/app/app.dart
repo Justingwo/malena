@@ -68,11 +68,29 @@ class App extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appRouter = ref.watch(routerProvider);
-    final base = ref.watch(baseThemeProvider);
     final lastPath = ref.watch(lastPathProvider);
+    
+    // ✨ 1. 监听全局主题状态
+    final currentThemeMode = ref.watch(themeModeProvider);
 
     return MaterialApp.router(
-      theme: base.theme,
+      // ✨ 2. 动态应用浅色主题 (Apple 风格强制浅色，否则用 Material 3)
+      theme: currentThemeMode == AppThemeMode.apple 
+          ? AppThemes.apple 
+          : AppThemes.material3,
+          
+      // ✨ 3. 动态应用深色主题 (Spotify 风格强制深色，否则用 Material 3)
+      darkTheme: currentThemeMode == AppThemeMode.spotify 
+          ? AppThemes.spotify 
+          : AppThemes.material3, 
+          
+      // ✨ 4. 精确控制当前的主题模式
+      themeMode: currentThemeMode == AppThemeMode.spotify 
+          ? ThemeMode.dark 
+          : currentThemeMode == AppThemeMode.apple 
+              ? ThemeMode.light 
+              : ThemeMode.system,
+              
       debugShowCheckedModeBanner: false,
       routerConfig: appRouter.config(
         deepLinkBuilder: (deepLink) {
@@ -88,5 +106,3 @@ class App extends HookConsumerWidget {
     );
   }
 }
-
-

@@ -14,6 +14,72 @@ import 'audio.dart';
 import 'music.dart';
 
 part 'theme.g.dart';
+final themeModeProvider = StateProvider<AppThemeMode>((ref) => AppThemeMode.material3);
+
+// ✨ 1. 合并进来的主题枚举
+enum AppThemeMode { material3, apple, spotify }
+
+// ✨ 2. 合并进来的主题管理类
+class AppThemes {
+  // 从原 theme.dart 中提炼出的默认主题 (紫黑风格)
+  static ThemeData get material3 => ThemeData(
+        useMaterial3: true,
+        colorSchemeSeed: Colors.purple[800],
+        brightness: Brightness.dark,
+        cardTheme: CardThemeData(
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+      );
+
+  // 类 Apple (白底，黑字，红点缀)
+  static ThemeData get apple => ThemeData(
+        useMaterial3: true,
+        brightness: Brightness.light,
+        scaffoldBackgroundColor: const Color(0xFFF2F2F7), // 苹果经典的浅灰背景色
+        colorScheme: const ColorScheme.light(
+          primary: Color(0xFFFF3B30), // 苹果红
+          secondary: Color(0xFFFF3B30),
+          surface: Colors.white, // 纯白卡片/顶部背景
+          onSurface: Colors.black, // 纯黑字体
+          surfaceVariant: Colors.white,
+          onSurfaceVariant: Color(0xFF8E8E93), // 次要灰色文字
+          outlineVariant: Color(0xFFC6C6C8), // 苹果风格的浅色分割线
+        ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Colors.white,
+          foregroundColor: Colors.black,
+          elevation: 0,
+        ),
+      );
+
+  // 类 Spotify (黑底，白字，绿点缀)
+  static ThemeData get spotify => ThemeData(
+        useMaterial3: true,
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: Colors.black, // Spotify 纯黑背景
+        colorScheme: const ColorScheme.dark(
+          primary: Color(0xFF1DB954), // Spotify 绿
+          secondary: Color(0xFF1DB954),
+          surface: Color(0xFF121212), // Spotify 略微发灰的表面色
+          onSurface: Colors.white, // 纯白文字
+          surfaceVariant: Color(0xFF282828), // 选中或悬浮时的颜色
+          onSurfaceVariant: Color(0xFFB3B3B3), // 次要灰色文字
+          outlineVariant: Color(0xFF282828), // 深色分割线
+        ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Colors.black,
+          foregroundColor: Colors.white,
+          elevation: 0,
+        ),
+      );
+}
+
+// ==========================================
+// 以下为原 theme.dart 的动态调色板与 Riverpod 逻辑
+// ==========================================
 
 const kDarkBackgroundValue = 0.28;
 const kDarkerBackgroundLightness = 0.13;
@@ -115,17 +181,8 @@ ColorTheme _colorTheme(_ColorThemeRef ref, Palette palette) {
 
 @riverpod
 ColorTheme baseTheme(BaseThemeRef ref) {
-  final theme = ThemeData(
-    useMaterial3: true,
-    colorSchemeSeed: Colors.purple[800],
-    brightness: Brightness.dark,
-    cardTheme: CardThemeData(
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(2),
-      ),
-    ),
-  );
+  // ✨ 3. 核心修改：直接调用刚刚在顶部提炼出来的 material3 默认主题
+  final theme = AppThemes.material3;
 
   final hsv = HSVColor.fromColor(theme.colorScheme.surface);
   final hsl = HSLColor.fromColor(theme.colorScheme.surface);
@@ -255,4 +312,3 @@ FutureOr<ColorTheme> playlistArtTheme(
   final palette = await ref.watch(playlistArtPaletteProvider(id).future);
   return ref.watch(_colorThemeProvider(palette));
 }
-
