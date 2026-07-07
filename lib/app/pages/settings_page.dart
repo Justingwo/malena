@@ -40,7 +40,7 @@ class SettingsPage extends HookConsumerWidget {
           const _Sources(),
           _SectionHeader(l.settingsNetworkName),
           const _Network(),
-          const _SectionHeader('个性化'), // 建议移入 l10n
+          const _SectionHeader(l.settingsPersonalizationName), // 建议移入 l10n
           const _Section(
             children: [
               _ThemeSelector(),
@@ -373,22 +373,26 @@ class _ThemeSelector extends HookConsumerWidget {
     final currentTheme = ref.watch(themeModeProvider);
     final theme = Theme.of(context);
     
+    // ✨ 修复 1：必须先获取多语言实例，下面才能调用 l.xxx
+    final l = AppLocalizations.of(context);
+    
     String getThemeName(AppThemeMode mode) {
       switch (mode) {
         case AppThemeMode.material3:
-          return 'Material 3 (系统)';
+          return l.settingsThemeMaterial3;
         case AppThemeMode.apple:
-          return 'Apple 风格';
+          return l.settingsThemeApple;
         case AppThemeMode.spotify:
-          return 'Spotify 风格';
+          return l.settingsThemeSpotify;
         default:
-          return '未知主题'; // 增加 default 分支，解决 Non-null 报错
+          return l.settingsThemeUnknown;
       }
     }
 
     return ListTile(
       leading: const Icon(Icons.palette_outlined),
-      title: const Text('应用主题'),
+      // ✨ 修复 2：因为使用了变量 l，所以这里绝对不能加 const
+      title: Text(l.settingsThemeTitle),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -401,23 +405,22 @@ class _ThemeSelector extends HookConsumerWidget {
         ],
       ),
       onTap: () async {
-        // ✨ 核心修复：将弹窗类型改为 String，使用 MultiChoiceOption.string
         final value = await showDialog<String>(
           context: context,
           builder: (context) => MultipleChoiceDialog<String>(
-            title: '选择应用主题',
-            current: currentTheme.name, // 传递枚举的字符串名字
+            // ✨ 修复 3：去掉 text()，直接传入字符串
+            title: l.settingsThemeDialogTitle,
+            current: currentTheme.name,
             options: AppThemeMode.values
                 .map((opt) => MultiChoiceOption.string(
                       title: getThemeName(opt),
-                      option: opt.name, // 传递枚举的字符串名字
+                      option: opt.name, 
                     ))
                 .toIList(),
           ),
         );
 
         if (value != null) {
-          // ✨ 核心修复：将选中的字符串转换回枚举并保存
           ref.read(themeModeProvider.notifier).state = AppThemeMode.values.byName(value);
         }
       },

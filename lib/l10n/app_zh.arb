@@ -242,5 +242,19 @@
   "resourcesFilterYear": "年份",
   "@resourcesFilterYear": {},
   "resourcesSongListDeleteAllContent": "该操作会删除所有已下载的歌曲文件。",
-  "@resourcesSongListDeleteAllContent": {}
+  "@resourcesSongListDeleteAllContent": {},
+  "settingsPersonalizationName":"个性化",
+  "@settingsPersonalizationName":{},
+  "settingsThemeTitle":"应用主题",
+  "@settingsThemeTitle":{},
+  "settingsThemeDialogTitle":"选择应用主题",
+  "@settingsThemeDialogTitle":{},
+  "settingsThemeMaterial3":"Material 3",
+  "@settingsThemeMaterial3":{},
+  "settingsThemeApple":"Apple 风格",
+  "@settingsThemeApple":{},
+  "settingsThemeSpotify":"Spotify 风格",
+  "@settingsThemeSpotify":{},
+  "settingsThemeUnknown":"未知主题",
+  "@settingsThemeUnknown":{}
 }
