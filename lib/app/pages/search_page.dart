@@ -63,50 +63,49 @@ class SearchPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final results = ref.watch(searchResultProvider).valueOrNull;
-    final genres = ref
-        .watch(albumGenresProvider(const Pagination(
-          limit: 20,
-        )))
-        .valueOrNull;
-    
+    final genres = ref.watch(albumGenresProvider(const Pagination(limit: 20))).valueOrNull;
     final query = ref.watch(searchQueryProvider);
     final isSearching = query != null && query.isNotEmpty;
-    final topPadding = MediaQuery.paddingOf(context).top;
+    final l = AppLocalizations.of(context); // 确保获取了本地化实例
 
     return KeyboardDismissOnTap(
       dismissOnCapturedTaps: true,
       child: Scaffold(
-        body: ShaderMask(
-          shaderCallback: (bounds) => LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: const [Colors.transparent, Colors.white],
-            stops: [0.0, (topPadding + 16) / max(bounds.height, 1)],
-          ).createShader(bounds),
-          blendMode: BlendMode.dstIn,
-          child: CustomScrollView(
-            slivers: [
-              SliverPadding(padding: EdgeInsets.only(top: topPadding)),
-              const SliverToBoxAdapter(child: _SearchBar()),
-              
-              if (!isSearching && genres != null && genres.isNotEmpty)
-                SliverToBoxAdapter(
-                  child: _GenresSection(genres: genres.toList()),
+        appBar: AppBar(
+          toolbarHeight: 80, // 稍微调大高度以容纳标题和搜索框
+          forceMaterialTransparency: true,
+          titleSpacing: 24, // 保持左右间距
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ✨ 这里加入左侧标题
+              Text(
+                l.navigationTabsSearch,
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
                 ),
-              
-              if (results != null && results.songs.isNotEmpty)
-                _SongsSection(songs: results.songs),
-              
-              if (results != null && results.albums.isNotEmpty)
-                _AlbumsSection(albums: results.albums),
-              
-              if (results != null && results.artists.isNotEmpty)
-                _ArtistsSection(artists: results.artists),
-              
-              if (results != null)
-                const SliverPadding(padding: EdgeInsets.only(bottom: 96)) 
+              ),
+              const SizedBox(height: 8),
+              // ✨ 搜索框现在作为标题下方的组件
+              const _SearchBar(),
             ],
           ),
+        ),
+        body: CustomScrollView(
+          slivers: [
+            // 移除了原来的 SliverPadding(top: topPadding) 和 SliverToBoxAdapter(_SearchBar)，
+            // 因为它们现在都在 AppBar 里了
+            if (!isSearching && genres != null && genres.isNotEmpty)
+              SliverToBoxAdapter(child: _GenresSection(genres: genres.toList())),
+            if (results != null && results.songs.isNotEmpty)
+              _SongsSection(songs: results.songs),
+            if (results != null && results.albums.isNotEmpty)
+              _AlbumsSection(albums: results.albums),
+            if (results != null && results.artists.isNotEmpty)
+              _ArtistsSection(artists: results.artists),
+            if (results != null)
+              const SliverPadding(padding: EdgeInsets.only(bottom: 96))
+          ],
         ),
       ),
     );
@@ -119,47 +118,30 @@ class _SearchBar extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = useTextEditingController(text: '');
-
     final theme = Theme.of(context);
     final l = AppLocalizations.of(context);
+    final inputFillColor = theme.colorScheme.surfaceVariant;
 
-    return Container(
-      color: ElevationOverlay.applySurfaceTint(
-        theme.colorScheme.surface,
-        theme.colorScheme.surfaceTint,
-        1,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.only(
-          right: 24,
-          left: 24,
-          bottom: 16, // 调整底部间距
-          top: 16,    // 增加顶部间距，看起来更协调
+    return SizedBox(
+      height: 40,
+      child: TextFormField(
+        controller: controller,
+        decoration: InputDecoration(
+          hintText: l.searchInputPlaceholder,
+          filled: true, // ✨ 开启填充背景色
+          fillColor: inputFillColor, // ✨ 设置为浅灰色
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+          
+          // ✨ 2. 无边框配置 (通过 InputBorder.none 移除所有线条)
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          errorBorder: InputBorder.none,
+          disabledBorder: InputBorder.none,
         ),
-        child: IgnoreKeyboardDismiss(
-          child: TextFormField(
-            controller: controller,
-            decoration: InputDecoration(
-              hintText: l.searchInputPlaceholder,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              // 设置边框为方框，并将圆角设为 0 (直角)
-              border: const OutlineInputBorder(
-                borderRadius: BorderRadius.zero,
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.zero,
-                borderSide: BorderSide(color: theme.colorScheme.outline),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.zero,
-                borderSide: BorderSide(color: theme.colorScheme.primary, width: 2),
-              ),
-            ),
-            onChanged: (value) {
-              ref.read(searchQueryProvider.notifier).setQuery(value);
-            },
-          ),
-        ),
+        onChanged: (value) {
+          ref.read(searchQueryProvider.notifier).setQuery(value);
+        },
       ),
     );
   }

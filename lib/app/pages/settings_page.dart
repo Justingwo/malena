@@ -31,7 +31,7 @@ class SettingsPage extends HookConsumerWidget {
     
     return Scaffold(
       appBar: AppBar(
-        title: Text(l.settingsPersonalizationName), // 标题可根据需要更改
+        title: Text(l.navigationTabsSettings),
         forceMaterialTransparency: true,
       ),
       body: ListView(

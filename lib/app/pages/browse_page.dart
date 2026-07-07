@@ -63,7 +63,7 @@ class BrowsePage extends HookConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l.navigationTabsBrowse),
+        title: Text(l.navigationTabsHome),
         forceMaterialTransparency: true,
       ),
       floatingActionButton: RadioPlayFab(
