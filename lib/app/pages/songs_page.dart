@@ -357,7 +357,7 @@ class _SongsPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final base = ref.watch(baseThemeProvider);
+    // 监听音乐源变化
     ref.listen(musicSourceProvider, (previous, next) {
       if (next.id != previous?.id) {
         context.router.popUntilRoot();
@@ -370,60 +370,35 @@ class _SongsPage extends HookConsumerWidget {
       getItems: getSongs,
     );
 
-    final widget = Scaffold(
+    // ✨ 统一使用 Scaffold，背景颜色由当前全局 Theme 决定
+    // 这样就不会再出现因封面计算导致的“暗底暗字”问题
+    return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
       floatingActionButton: fab,
       body: CustomScrollView(
         slivers: [
-          SliverStack(
-            children: [
-              SliverPositioned.fill(
-                child: Container(
-                  color: base.gradientLow,
-                ),
+          SliverToBoxAdapter(
+            child: Material(
+              type: MaterialType.transparency,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+                child: header,
               ),
-              SliverPositioned.directional(
-                textDirection: TextDirection.ltr,
-                start: 0,
-                end: 0,
-                top: 0,
-                child: background,
-              ),
-              MultiSliver(
-                children: [
-                  SliverSafeArea(
-                    sliver: SliverToBoxAdapter(
-                      child: Material(
-                        type: MaterialType.transparency,
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: header,
-                        ),
-                      ),
-                    ),
-                  ),
-                  PagedListQueryView(
-                    pagingController: pagingController,
-                    useSliver: true,
-                    itemBuilder: (context, item, index) => SongListTile(
-                      song: item,
-                      image: songImage,
-                      onTap: () =>
-                          onSongTap != null ? onSongTap!(item, index) : null,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+            ),
           ),
+          PagedListQueryView(
+            pagingController: pagingController,
+            useSliver: true,
+            itemBuilder: (context, item, index) => SongListTile(
+              song: item,
+              image: songImage,
+              onTap: () => onSongTap != null ? onSongTap!(item, index) : null,
+            ),
+          ),
+          const SliverPadding(padding: EdgeInsets.only(bottom: 96)),
         ],
       ),
     );
-
-    if (colors != null) {
-      return Theme(data: colors!.theme, child: widget);
-    } else {
-      return widget;
-    }
   }
 }
 
