@@ -2144,4 +2144,3 @@ abstract class _MultiChoiceOptionString implements MultiChoiceOption {
   _$$MultiChoiceOptionStringImplCopyWith<_$MultiChoiceOptionStringImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
-

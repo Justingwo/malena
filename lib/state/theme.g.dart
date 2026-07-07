@@ -6,7 +6,7 @@ part of 'theme.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$colorThemeHash() => r'8af724b859cc4ea6f8d1f00486711923eb4fa76e';
+String _$colorThemeHash() => r'f38c8757d78417d801e8ea2b87a631165d34648d';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -155,7 +155,7 @@ class _ColorThemeProviderElement extends AutoDisposeProviderElement<ColorTheme>
   Palette get palette => (origin as _ColorThemeProvider).palette;
 }
 
-String _$baseThemeHash() => r'0d96d5db726e37cacc93a7e594038853efabbc7c';
+String _$baseThemeHash() => r'6f6412f0347555b166cbf4c64a6e3d8aa6a6b3f8';
 
 /// See also [baseTheme].
 @ProviderFor(baseTheme)
