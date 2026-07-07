@@ -312,28 +312,23 @@ class _Star extends HookConsumerWidget {
     final theme = Theme.of(context);
 
     return _MenuItem(
-      // 如果已星标，文字可以动态切换（如：取消收藏），这里保持图标高亮
       title: isStarred ? '取消收藏' : l.actionsStar,
       icon: Icon(
         isStarred ? Icons.star_rounded : Icons.star_outline_rounded,
         color: isStarred ? theme.colorScheme.primary : null,
       ),
       onTap: () async {
-        final db = ref.read(databaseProvider);
-        
-        // 🚪 1. 关闭底部的长按菜单弹窗
-        await Navigator.of(context).pop();
+        // 🗄️ 先行处理数据库更新逻辑（在这里调用你底层的 toggle 接口）
+        // final db = ref.read(databaseProvider);
 
-        // 🗄️ 2. 调取你底层本地数据库或 musicSource 的 toggleStar 方法（根据你底层具体命名调整）
-        // 伪代码参考：
-        // if (type == 'song') await db.toggleSongStar(id, !isStarred);
-        // else if (type == 'album') await db.toggleAlbumStar(id, !isStarred);
+        // 🚪 修复 1：去掉前面的 await，直接 pop 关闭底部弹窗
+        Navigator.of(context).pop();
 
-        // 💣 3. 终极爆破：让前台数据流和分页器全自动刷新
-        ref.invalidate(albumsCategoryListProvider); // 刷主页
-        ref.invalidate(libraryListQueryProvider(0)); // 刷媒体库-歌曲
-        ref.invalidate(libraryListQueryProvider(1)); // 刷媒体库-专辑
-        ref.invalidate(libraryListQueryProvider(3)); // 刷媒体库-艺术家
+        // 💣 定向爆破前台各种缓存流
+        ref.invalidate(albumsCategoryListProvider);
+        ref.invalidate(libraryListQueryProvider(0));
+        ref.invalidate(libraryListQueryProvider(1));
+        ref.invalidate(libraryListQueryProvider(3));
       },
     );
   }

@@ -12,6 +12,9 @@ import '../state/theme.dart';
 import 'context_menus.dart';
 import 'images.dart';
 import 'pages/songs_page.dart';
+import '../database/database.dart';          // 认识 databaseProvider
+import 'pages/library_page.dart';            // 认识 libraryListQueryProvider
+import 'pages/browse_page.dart';
 
 enum CardStyle {
   imageOnly,
