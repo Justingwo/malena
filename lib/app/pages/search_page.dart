@@ -66,35 +66,26 @@ class SearchPage extends HookConsumerWidget {
     final genres = ref.watch(albumGenresProvider(const Pagination(limit: 20))).valueOrNull;
     final query = ref.watch(searchQueryProvider);
     final isSearching = query != null && query.isNotEmpty;
-    final l = AppLocalizations.of(context); // 确保获取了本地化实例
+    final l = AppLocalizations.of(context);
 
     return KeyboardDismissOnTap(
       dismissOnCapturedTaps: true,
       child: Scaffold(
         appBar: AppBar(
-          toolbarHeight: 80, // 稍微调大高度以容纳标题和搜索框
+          // ✨ AppBar 现在只负责显示搜索标题，字体会自动适配
+          title: Text(l.navigationTabsSearch),
           forceMaterialTransparency: true,
-          titleSpacing: 24, // 保持左右间距
-          title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // ✨ 这里加入左侧标题
-              Text(
-                l.navigationTabsSearch,
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 8),
-              // ✨ 搜索框现在作为标题下方的组件
-              const _SearchBar(),
-            ],
-          ),
         ),
         body: CustomScrollView(
           slivers: [
-            // 移除了原来的 SliverPadding(top: topPadding) 和 SliverToBoxAdapter(_SearchBar)，
-            // 因为它们现在都在 AppBar 里了
+            // ✨ 搜索框从 AppBar 移出，直接作为第一个 Sliver
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                child: _SearchBar(),
+              ),
+            ),
+            
             if (!isSearching && genres != null && genres.isNotEmpty)
               SliverToBoxAdapter(child: _GenresSection(genres: genres.toList())),
             if (results != null && results.songs.isNotEmpty)
@@ -120,24 +111,24 @@ class _SearchBar extends HookConsumerWidget {
     final controller = useTextEditingController(text: '');
     final theme = Theme.of(context);
     final l = AppLocalizations.of(context);
-    final inputFillColor = theme.colorScheme.surfaceVariant;
 
     return SizedBox(
-      height: 40,
+      height: 48,
       child: TextFormField(
         controller: controller,
+        // ✨ 强制指定为 bodyMedium，这是正常的输入框字体大小
+        style: theme.textTheme.bodyMedium, 
         decoration: InputDecoration(
           hintText: l.searchInputPlaceholder,
-          filled: true, // ✨ 开启填充背景色
-          fillColor: inputFillColor, // ✨ 设置为浅灰色
+          hintStyle: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+          filled: true,
+          fillColor: theme.colorScheme.surfaceVariant,
           contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-          
-          // ✨ 2. 无边框配置 (通过 InputBorder.none 移除所有线条)
           border: InputBorder.none,
           enabledBorder: InputBorder.none,
           focusedBorder: InputBorder.none,
-          errorBorder: InputBorder.none,
-          disabledBorder: InputBorder.none,
         ),
         onChanged: (value) {
           ref.read(searchQueryProvider.notifier).setQuery(value);
