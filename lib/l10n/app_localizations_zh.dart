@@ -370,4 +370,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsServersOptionsForcePlaintextPasswordTitle => '强制使用明文密码';
+
+  @override
+  String get settingsPersonalizationName => '个性化';
+
+  @override
+  String get settingsThemeTitle => '应用主题';
+
+  @override
+  String get settingsThemeDialogTitle => '选择应用主题';
+
+  @override
+  String get settingsThemeMaterial3 => 'Material 3';
+
+  @override
+  String get settingsThemeApple => 'Apple 风格';
+
+  @override
+  String get settingsThemeSpotify => 'Spotify 风格';
+
+  @override
+  String get settingsThemeUnknown => '未知主题';
 }

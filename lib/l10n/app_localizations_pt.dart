@@ -386,4 +386,25 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsServersOptionsForcePlaintextPasswordTitle =>
       'Forçar password em texto simples';
+
+  @override
+  String get settingsPersonalizationName => 'Personalization';
+
+  @override
+  String get settingsThemeTitle => 'App Theme';
+
+  @override
+  String get settingsThemeDialogTitle => 'Select App Theme';
+
+  @override
+  String get settingsThemeMaterial3 => 'Material 3 (System)';
+
+  @override
+  String get settingsThemeApple => 'Apple Style';
+
+  @override
+  String get settingsThemeSpotify => 'Spotify Style';
+
+  @override
+  String get settingsThemeUnknown => 'Unknown Theme';
 }

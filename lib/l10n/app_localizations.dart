@@ -695,6 +695,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Force plaintext password'**
   String get settingsServersOptionsForcePlaintextPasswordTitle;
+
+  /// No description provided for @settingsPersonalizationName.
+  ///
+  /// In en, this message translates to:
+  /// **'Personalization'**
+  String get settingsPersonalizationName;
+
+  /// No description provided for @settingsThemeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App Theme'**
+  String get settingsThemeTitle;
+
+  /// No description provided for @settingsThemeDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select App Theme'**
+  String get settingsThemeDialogTitle;
+
+  /// No description provided for @settingsThemeMaterial3.
+  ///
+  /// In en, this message translates to:
+  /// **'Material 3 (System)'**
+  String get settingsThemeMaterial3;
+
+  /// No description provided for @settingsThemeApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple Style'**
+  String get settingsThemeApple;
+
+  /// No description provided for @settingsThemeSpotify.
+  ///
+  /// In en, this message translates to:
+  /// **'Spotify Style'**
+  String get settingsThemeSpotify;
+
+  /// No description provided for @settingsThemeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown Theme'**
+  String get settingsThemeUnknown;
 }
 
 class _AppLocalizationsDelegate

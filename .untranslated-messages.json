@@ -29,7 +29,14 @@
     "settingsNetworkOptionsOfflineModeOn",
     "settingsNetworkOptionsStreamFormat",
     "settingsNetworkOptionsStreamFormatServerDefault",
-    "settingsServersFieldsName"
+    "settingsServersFieldsName",
+    "settingsPersonalizationName",
+    "settingsThemeTitle",
+    "settingsThemeDialogTitle",
+    "settingsThemeMaterial3",
+    "settingsThemeApple",
+    "settingsThemeSpotify",
+    "settingsThemeUnknown"
   ],
 
   "ca": [
@@ -62,7 +69,14 @@
     "settingsNetworkOptionsOfflineModeOn",
     "settingsNetworkOptionsStreamFormat",
     "settingsNetworkOptionsStreamFormatServerDefault",
-    "settingsServersFieldsName"
+    "settingsServersFieldsName",
+    "settingsPersonalizationName",
+    "settingsThemeTitle",
+    "settingsThemeDialogTitle",
+    "settingsThemeMaterial3",
+    "settingsThemeApple",
+    "settingsThemeSpotify",
+    "settingsThemeUnknown"
   ],
 
   "cs": [
@@ -80,7 +94,14 @@
     "settingsNetworkOptionsMinBufferTitle",
     "settingsNetworkOptionsOfflineMode",
     "settingsNetworkOptionsOfflineModeOff",
-    "settingsNetworkOptionsOfflineModeOn"
+    "settingsNetworkOptionsOfflineModeOn",
+    "settingsPersonalizationName",
+    "settingsThemeTitle",
+    "settingsThemeDialogTitle",
+    "settingsThemeMaterial3",
+    "settingsThemeApple",
+    "settingsThemeSpotify",
+    "settingsThemeUnknown"
   ],
 
   "da": [
@@ -123,12 +144,26 @@
     "settingsServersFieldsName",
     "settingsServersOptionsForcePlaintextPasswordDescriptionOff",
     "settingsServersOptionsForcePlaintextPasswordDescriptionOn",
-    "settingsServersOptionsForcePlaintextPasswordTitle"
+    "settingsServersOptionsForcePlaintextPasswordTitle",
+    "settingsPersonalizationName",
+    "settingsThemeTitle",
+    "settingsThemeDialogTitle",
+    "settingsThemeMaterial3",
+    "settingsThemeApple",
+    "settingsThemeSpotify",
+    "settingsThemeUnknown"
   ],
 
   "de": [
     "settingsAboutShareLogs",
-    "settingsAboutChooseLog"
+    "settingsAboutChooseLog",
+    "settingsPersonalizationName",
+    "settingsThemeTitle",
+    "settingsThemeDialogTitle",
+    "settingsThemeMaterial3",
+    "settingsThemeApple",
+    "settingsThemeSpotify",
+    "settingsThemeUnknown"
   ],
 
   "es": [
@@ -154,7 +189,14 @@
     "settingsNetworkOptionsOfflineModeOn",
     "settingsNetworkOptionsStreamFormat",
     "settingsNetworkOptionsStreamFormatServerDefault",
-    "settingsServersFieldsName"
+    "settingsServersFieldsName",
+    "settingsPersonalizationName",
+    "settingsThemeTitle",
+    "settingsThemeDialogTitle",
+    "settingsThemeMaterial3",
+    "settingsThemeApple",
+    "settingsThemeSpotify",
+    "settingsThemeUnknown"
   ],
 
   "fr": [
@@ -187,7 +229,24 @@
     "settingsNetworkOptionsOfflineModeOn",
     "settingsNetworkOptionsStreamFormat",
     "settingsNetworkOptionsStreamFormatServerDefault",
-    "settingsServersFieldsName"
+    "settingsServersFieldsName",
+    "settingsPersonalizationName",
+    "settingsThemeTitle",
+    "settingsThemeDialogTitle",
+    "settingsThemeMaterial3",
+    "settingsThemeApple",
+    "settingsThemeSpotify",
+    "settingsThemeUnknown"
+  ],
+
+  "gl": [
+    "settingsPersonalizationName",
+    "settingsThemeTitle",
+    "settingsThemeDialogTitle",
+    "settingsThemeMaterial3",
+    "settingsThemeApple",
+    "settingsThemeSpotify",
+    "settingsThemeUnknown"
   ],
 
   "it": [
@@ -220,7 +279,14 @@
     "settingsNetworkOptionsOfflineModeOn",
     "settingsNetworkOptionsStreamFormat",
     "settingsNetworkOptionsStreamFormatServerDefault",
-    "settingsServersFieldsName"
+    "settingsServersFieldsName",
+    "settingsPersonalizationName",
+    "settingsThemeTitle",
+    "settingsThemeDialogTitle",
+    "settingsThemeMaterial3",
+    "settingsThemeApple",
+    "settingsThemeSpotify",
+    "settingsThemeUnknown"
   ],
 
   "ja": [
@@ -298,7 +364,14 @@
     "settingsServersMessagesConnectionOk",
     "settingsServersOptionsForcePlaintextPasswordDescriptionOff",
     "settingsServersOptionsForcePlaintextPasswordDescriptionOn",
-    "settingsServersOptionsForcePlaintextPasswordTitle"
+    "settingsServersOptionsForcePlaintextPasswordTitle",
+    "settingsPersonalizationName",
+    "settingsThemeTitle",
+    "settingsThemeDialogTitle",
+    "settingsThemeMaterial3",
+    "settingsThemeApple",
+    "settingsThemeSpotify",
+    "settingsThemeUnknown"
   ],
 
   "nb": [
@@ -331,7 +404,14 @@
     "settingsNetworkOptionsOfflineModeOn",
     "settingsNetworkOptionsStreamFormat",
     "settingsNetworkOptionsStreamFormatServerDefault",
-    "settingsServersFieldsName"
+    "settingsServersFieldsName",
+    "settingsPersonalizationName",
+    "settingsThemeTitle",
+    "settingsThemeDialogTitle",
+    "settingsThemeMaterial3",
+    "settingsThemeApple",
+    "settingsThemeSpotify",
+    "settingsThemeUnknown"
   ],
 
   "pa": [
@@ -364,7 +444,14 @@
     "settingsNetworkOptionsOfflineModeOn",
     "settingsNetworkOptionsStreamFormat",
     "settingsNetworkOptionsStreamFormatServerDefault",
-    "settingsServersFieldsName"
+    "settingsServersFieldsName",
+    "settingsPersonalizationName",
+    "settingsThemeTitle",
+    "settingsThemeDialogTitle",
+    "settingsThemeMaterial3",
+    "settingsThemeApple",
+    "settingsThemeSpotify",
+    "settingsThemeUnknown"
   ],
 
   "pl": [
@@ -397,7 +484,14 @@
     "settingsNetworkOptionsOfflineModeOn",
     "settingsNetworkOptionsStreamFormat",
     "settingsNetworkOptionsStreamFormatServerDefault",
-    "settingsServersFieldsName"
+    "settingsServersFieldsName",
+    "settingsPersonalizationName",
+    "settingsThemeTitle",
+    "settingsThemeDialogTitle",
+    "settingsThemeMaterial3",
+    "settingsThemeApple",
+    "settingsThemeSpotify",
+    "settingsThemeUnknown"
   ],
 
   "pt": [
@@ -413,7 +507,24 @@
     "settingsAboutShareLogs",
     "settingsAboutChooseLog",
     "settingsNetworkOptionsStreamFormatServerDefault",
-    "settingsServersFieldsName"
+    "settingsServersFieldsName",
+    "settingsPersonalizationName",
+    "settingsThemeTitle",
+    "settingsThemeDialogTitle",
+    "settingsThemeMaterial3",
+    "settingsThemeApple",
+    "settingsThemeSpotify",
+    "settingsThemeUnknown"
+  ],
+
+  "ru": [
+    "settingsPersonalizationName",
+    "settingsThemeTitle",
+    "settingsThemeDialogTitle",
+    "settingsThemeMaterial3",
+    "settingsThemeApple",
+    "settingsThemeSpotify",
+    "settingsThemeUnknown"
   ],
 
   "tr": [
@@ -446,7 +557,14 @@
     "settingsNetworkOptionsOfflineModeOn",
     "settingsNetworkOptionsStreamFormat",
     "settingsNetworkOptionsStreamFormatServerDefault",
-    "settingsServersFieldsName"
+    "settingsServersFieldsName",
+    "settingsPersonalizationName",
+    "settingsThemeTitle",
+    "settingsThemeDialogTitle",
+    "settingsThemeMaterial3",
+    "settingsThemeApple",
+    "settingsThemeSpotify",
+    "settingsThemeUnknown"
   ],
 
   "vi": [
@@ -479,7 +597,14 @@
     "settingsNetworkOptionsOfflineModeOn",
     "settingsNetworkOptionsStreamFormat",
     "settingsNetworkOptionsStreamFormatServerDefault",
-    "settingsServersFieldsName"
+    "settingsServersFieldsName",
+    "settingsPersonalizationName",
+    "settingsThemeTitle",
+    "settingsThemeDialogTitle",
+    "settingsThemeMaterial3",
+    "settingsThemeApple",
+    "settingsThemeSpotify",
+    "settingsThemeUnknown"
   ],
 
   "zh": [
