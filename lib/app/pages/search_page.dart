@@ -69,35 +69,30 @@ class SearchPage extends HookConsumerWidget {
         )))
         .valueOrNull;
     
-    // ✨ 监听搜索框的内容，判断当前是否正在搜索
     final query = ref.watch(searchQueryProvider);
     final isSearching = query != null && query.isNotEmpty;
-    
-    // ✨ 获取真实状态栏高度，用于处理沉浸式效果
     final topPadding = MediaQuery.paddingOf(context).top;
 
     return KeyboardDismissOnTap(
       dismissOnCapturedTaps: true,
       child: Scaffold(
-        // ✨ 使用 ShaderMask 实现状态栏区域的内容渐隐效果
         body: ShaderMask(
           shaderCallback: (bounds) => LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: const [Colors.transparent, Colors.white],
-            // 渐变范围：从 0 到 状态栏高度+16，实现平滑消融
             stops: [0.0, (topPadding + 16) / max(bounds.height, 1)],
           ).createShader(bounds),
           blendMode: BlendMode.dstIn,
           child: CustomScrollView(
             slivers: [
-              // ✨ 添加 Padding 给搜索框留出状态栏顶部空间
               SliverPadding(padding: EdgeInsets.only(top: topPadding)),
               const SliverToBoxAdapter(child: _SearchBar()),
               
-              // ✨ 2. 如果没有搜索内容，则显示流派网格
               if (!isSearching && genres != null && genres.isNotEmpty)
-                SliverToBoxAdapter(child: _GenresSection(genres: genres.toList())),
+                SliverToBoxAdapter(
+                  child: _GenresSection(genres: genres.toList()),
+                ),
               
               if (results != null && results.songs.isNotEmpty)
                 _SongsSection(songs: results.songs),
@@ -109,7 +104,6 @@ class SearchPage extends HookConsumerWidget {
                 _ArtistsSection(artists: results.artists),
               
               if (results != null)
-                // 将原有的顶部 Padding 改为底部 Padding 以留出导航栏空间
                 const SliverPadding(padding: EdgeInsets.only(bottom: 96)) 
             ],
           ),
@@ -316,16 +310,15 @@ class _GenresSection extends HookConsumerWidget {
         children: [
           Text(l.resourcesFilterGenre, style: theme.textTheme.titleMedium),
           const SizedBox(height: 12),
-          // ✨ 使用 GridView.builder 恢复完美对齐的双列多行布局
           GridView.builder(
             padding: EdgeInsets.zero,
-            shrinkWrap: true, // 必须为 true，以适应外部的 CustomScrollView
-            physics: const NeverScrollableScrollPhysics(), // 禁用内部滚动，让外部 ScrollView 接管
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2, // 固定为 2 列
-              mainAxisSpacing: 12, // 上下间距
-              crossAxisSpacing: 12, // 左右间距
-              mainAxisExtent: 64, // 卡片的高度
+              crossAxisCount: 2,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              mainAxisExtent: 64,
             ),
             itemCount: genres.length,
             itemBuilder: (context, index) {
@@ -336,11 +329,10 @@ class _GenresSection extends HookConsumerWidget {
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  alignment: Alignment.centerLeft, // 文字居左并且垂直居中
+                  alignment: Alignment.centerLeft,
                   decoration: BoxDecoration(
                     color: _getGenreColor(genre),
-                    // ✨ 核心要求：去除圆角
-                    borderRadius: BorderRadius.zero, 
+                    borderRadius: BorderRadius.zero,
                   ),
                   child: Text(
                     genre,

@@ -41,85 +41,47 @@ class BrowsePage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final topPadding = MediaQuery.paddingOf(context).top;
-    final frequent = ref
-        .watch(albumsCategoryListProvider(const ListQuery(
-          page: Pagination(limit: 20),
-          sort: SortBy(column: 'frequent_rank'),
-          filters: IListConst([
-            FilterWith.isNull(column: 'frequent_rank', invert: true),
-          ]),
-        )))
-        .valueOrNull;
-    final recent = ref
-        .watch(albumsCategoryListProvider(const ListQuery(
-          page: Pagination(limit: 20),
-          sort: SortBy(column: 'recent_rank'),
-          filters: IListConst([
-            FilterWith.isNull(column: 'recent_rank', invert: true),
-          ]),
-        )))
-        .valueOrNull;
-    final starred = ref
-        .watch(albumsCategoryListProvider(const ListQuery(
-          page: Pagination(limit: 20),
-          sort: SortBy(column: 'starred'),
-          filters: IListConst([
-            FilterWith.isNull(column: 'starred', invert: true),
-          ]),
-        )))
-        .valueOrNull;
-    final random = ref
-        .watch(albumsCategoryListProvider(const ListQuery(
-          page: Pagination(limit: 20),
-          sort: SortBy(column: 'RANDOM()'),
-        )))
-        .valueOrNull;
-
-    // ✨ 已经移除了这里的 final genres = ref.watch(albumGenresProvider...
+    final frequent = ref.watch(albumsCategoryListProvider(const ListQuery(
+      page: Pagination(limit: 20),
+      sort: SortBy(column: 'frequent_rank'),
+      filters: IListConst([FilterWith.isNull(column: 'frequent_rank', invert: true)]),
+    ))).valueOrNull;
+    final recent = ref.watch(albumsCategoryListProvider(const ListQuery(
+      page: Pagination(limit: 20),
+      sort: SortBy(column: 'recent_rank'),
+      filters: IListConst([FilterWith.isNull(column: 'recent_rank', invert: true)]),
+    ))).valueOrNull;
+    final starred = ref.watch(albumsCategoryListProvider(const ListQuery(
+      page: Pagination(limit: 20),
+      sort: SortBy(column: 'starred'),
+      filters: IListConst([FilterWith.isNull(column: 'starred', invert: true)]),
+    ))).valueOrNull;
+    final random = ref.watch(albumsCategoryListProvider(const ListQuery(
+      page: Pagination(limit: 20),
+      sort: SortBy(column: 'RANDOM()'),
+    ))).valueOrNull;
 
     return Scaffold(
+      appBar: AppBar(
+        title: Text(l.navigationTabsBrowse),
+        forceMaterialTransparency: true,
+      ),
       floatingActionButton: RadioPlayFab(
         onPressed: () {
           ref.read(audioControlProvider).playRadio(
                 context: QueueContextType.library,
-                getSongs: (query) => ref
-                    .read(databaseProvider)
-                    .songsList(ref.read(sourceIdProvider), query)
-                    .get(),
+                getSongs: (query) => ref.read(databaseProvider).songsList(ref.read(sourceIdProvider), query).get(),
               );
         },
       ),
-      body: ShaderMask(
-        shaderCallback: (bounds) => LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: const [Colors.transparent, Colors.white],
-          stops: [0.0, (topPadding + 16) / max(bounds.height, 1)],
-        ).createShader(bounds),
-        blendMode: BlendMode.dstIn,
-        child: CustomScrollView(
-          slivers: [
-            SliverPadding(padding: EdgeInsets.only(top: topPadding + 8)),
-            _AlbumCategory(
-              title: l.resourcesSortByFrequentlyPlayed,
-              items: frequent ?? [],
-            ),
-            _AlbumCategory(
-              title: l.resourcesSortByRecentlyPlayed,
-              items: recent ?? [],
-            ),
-            _AlbumCategory(
-              title: l.resourcesFilterStarred,
-              items: starred ?? [],
-            ),
-            _AlbumCategory(
-              title: l.resourcesSortByRandom,
-              items: random ?? [],
-            ),
-            const SliverToBoxAdapter(child: FabPadding()),
-          ],
-        ),
+      body: CustomScrollView(
+        slivers: [
+          _AlbumCategory(title: l.resourcesSortByFrequentlyPlayed, items: frequent ?? []),
+          _AlbumCategory(title: l.resourcesSortByRecentlyPlayed, items: recent ?? []),
+          _AlbumCategory(title: l.resourcesFilterStarred, items: starred ?? []),
+          _AlbumCategory(title: l.resourcesSortByRandom, items: random ?? []),
+          const SliverToBoxAdapter(child: FabPadding()),
+        ],
       ),
     );
   }

@@ -28,39 +28,24 @@ class SettingsPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final topPadding = MediaQuery.paddingOf(context).top;
+    
     return Scaffold(
-      // ✨ 2. 使用 ShaderMask 遮罩实现顶部渐隐效果
-      body: ShaderMask(
-        shaderCallback: (bounds) => LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: const [Colors.transparent, Colors.white],
-          // 渐隐范围刚好覆盖状态栏高度再多一点点
-          stops: [0.0, (topPadding + 16) / max(bounds.height, 1)], 
-        ).createShader(bounds),
-        blendMode: BlendMode.dstIn,
-        child: ListView(
-          // ✨ 3. 删掉原来的 SizedBox(height: 64)，用 Padding 完美适配
-          padding: EdgeInsets.only(top: topPadding + 16, bottom: 32),
-          children: [
-            _SectionHeader(l.settingsServersName),
-            const _Sources(),
-            
-            _SectionHeader(l.settingsNetworkName),
-            const _Network(),
-            
-            _SectionHeader(l.settingsPersonalizationName),
-            const _Section(
-              children: [
-                _ThemeSelector(),
-              ],
-            ),
-
-            _SectionHeader(l.settingsAboutName),
-            _About(),
-          ],
-        ),
+      appBar: AppBar(
+        title: Text(l.settingsPersonalizationName), // 标题可根据需要更改
+        forceMaterialTransparency: true,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: 32),
+        children: [
+          _SectionHeader(l.settingsServersName),
+          const _Sources(),
+          _SectionHeader(l.settingsNetworkName),
+          const _Network(),
+          _SectionHeader(l.settingsPersonalizationName),
+          const _Section(children: [_ThemeSelector()]),
+          _SectionHeader(l.settingsAboutName),
+          _About(),
+        ],
       ),
     );
   }
