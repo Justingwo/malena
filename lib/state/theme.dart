@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:palette_generator/palette_generator.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:worker_manager/worker_manager.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../cache/image_cache.dart';
 import '../models/support.dart';

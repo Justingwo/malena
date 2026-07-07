@@ -276,5 +276,19 @@
     "settingsServersOptionsForcePlaintextPasswordDescriptionOn": "Send password in plaintext (legacy, make sure your connection is secure!)",
     "@settingsServersOptionsForcePlaintextPasswordDescriptionOn": {},
     "settingsServersOptionsForcePlaintextPasswordTitle": "Force plaintext password",
-    "@settingsServersOptionsForcePlaintextPasswordTitle": {}
+    "@settingsServersOptionsForcePlaintextPasswordTitle": {},
+    "settingsPersonalizationName": "Personalization",
+    "@settingsPersonalizationName":{},
+    "settingsThemeTitle": "App Theme",
+    "@settingsThemeTitle":{},
+    "settingsThemeDialogTitle": "Select App Theme",
+    "@settingsThemeDialogTitle":{},
+    "settingsThemeMaterial3": "Material 3 (System)",
+    "@settingsThemeMaterial3":{},
+    "settingsThemeApple": "Apple Style",
+    "@settingsThemeApple":{},
+    "settingsThemeSpotify": "Spotify Style",
+    "@settingsThemeSpotify":{},
+    "settingsThemeUnknown": "Unknown Theme",
+    "@settingsThemeUnknown":{}
 }

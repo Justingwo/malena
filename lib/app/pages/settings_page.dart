@@ -38,7 +38,7 @@ class SettingsPage extends HookConsumerWidget {
           const _Sources(),
           _SectionHeader(l.settingsNetworkName),
           const _Network(),
-          const _SectionHeader(l.settingsPersonalizationName), // 建议移入 l10n
+          _SectionHeader(l.settingsPersonalizationName), // 建议移入 l10n
           const _Section(
             children: [
               _ThemeSelector(),
