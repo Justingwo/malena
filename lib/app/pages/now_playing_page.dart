@@ -28,14 +28,11 @@ class NowPlayingPage extends HookConsumerWidget {
     final itemData = ref.watch(mediaItemDataProvider);
     final theme = Theme.of(context); 
 
+    // ✨ 精简：删掉了内部硬编码的 systemNavigationBarColor 和透明属性
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: (theme.brightness == Brightness.light 
+      value: theme.brightness == Brightness.light 
           ? SystemUiOverlayStyle.dark 
-          : SystemUiOverlayStyle.light).copyWith(
-        statusBarColor: Colors.transparent,
-        systemNavigationBarColor: Colors.transparent,
-        systemNavigationBarDividerColor: Colors.transparent,
-      ),
+          : SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: theme.colorScheme.surface, // 自动继承全局主题色，如 Apple 的白、Spotify 的黑
         appBar: AppBar(
@@ -72,7 +69,7 @@ class NowPlayingPage extends HookConsumerWidget {
                     child: _TrackInfo(),
                   ),
                   SizedBox(height: 8),
-                  _Progress(),
+                  _Progress(), // 内部颜色需要在下方一并清洗
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16),
                     child: _Controls(),
@@ -207,10 +204,13 @@ class _Progress extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = ref.watch(mediaItemThemeProvider).valueOrNull;
+    // ❌ 删掉了这一行引致颜色乱跳的 mediaItemThemeProvider 监听：
+    // final colors = ref.watch(mediaItemThemeProvider).valueOrNull;
+    
     final position = ref.watch(positionProvider);
     final duration = ref.watch(durationProvider);
     final audio = ref.watch(audioControlProvider);
+    final theme = Theme.of(context); // ✨ 引入全局主题
 
     final changeValue = useState(position.toDouble());
     final changing = useState(false);
@@ -221,9 +221,12 @@ class _Progress extends HookConsumerWidget {
           value: changing.value ? changeValue.value : position.toDouble(),
           min: 0,
           max: max(duration.toDouble(), position.toDouble()),
-          thumbColor: colors?.theme.colorScheme.onBackground,
-          activeColor: colors?.theme.colorScheme.onBackground,
-          inactiveColor: colors?.theme.colorScheme.surface,
+
+          thumbColor: theme.colorScheme.primary,
+          activeColor: theme.colorScheme.primary,
+          // 没走到的进度部分，使用主题中标准的非活跃表面色
+          inactiveColor: theme.colorScheme.surfaceVariant ?? theme.colorScheme.secondaryContainer,
+          
           onChanged: (value) {
             changeValue.value = value;
           },

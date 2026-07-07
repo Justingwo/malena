@@ -51,7 +51,7 @@ class BottomNavTabsPage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final observer = ref.watch(bottomTabObserverProvider);
     const navElevation = 3.0;
-    final theme = Theme.of(context); // ✨ 直接继承全局主题
+    final theme = Theme.of(context); // 直接继承全局主题
 
     return AutoTabsRouter(
       lazyLoad: false,
@@ -64,18 +64,11 @@ class BottomNavTabsPage extends HookConsumerWidget {
         SettingsRouter(),
       ],
       builder: (context, child) {
-        // ✨ App 角度的标准解法 2：用 AnnotatedRegion 传递“状态声明”，而不是传递“颜色硬编码”
         return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: (theme.brightness == Brightness.light 
-              ? SystemUiOverlayStyle.dark // 亮色主题，通知系统将三键/状态栏图标变黑
-              : SystemUiOverlayStyle.light // 暗色主题，通知系统将三键/状态栏图标变白
-          ).copyWith(
-            statusBarColor: Colors.transparent,
-            systemNavigationBarColor: Colors.transparent, // 纯透明声明，交由系统高版本自动消費
-            systemNavigationBarDividerColor: Colors.transparent,
-          ),
+          value: theme.brightness == Brightness.light 
+              ? SystemUiOverlayStyle.dark // 亮色主题：三键和状态栏图标自动变黑
+              : SystemUiOverlayStyle.light, // 暗色主题：三键和状态栏图标自动变白
           child: Scaffold(
-            // ✨ 重点：通过 Scaffold 的默认行为或 SafeArea，让内容既能沉浸，又不会被三键遮挡关键按钮
             body: Stack(
               alignment: AlignmentDirectional.bottomStart,
               children: [
