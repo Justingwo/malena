@@ -14,7 +14,7 @@ android {
         minSdkVersion flutter.minSdkVersion
         targetSdk 36
         versionCode 12
-        versionName "2.0.1-alpha"
+        versionName "2.0.2-alpha"
     }
 
     compileOptions {
@@ -48,4 +48,5 @@ flutter {
 dependencies {
     implementation "androidx.annotation:annotation:1.7.1"
     releaseImplementation "io.flutter:flutter_embedding_release:1.0.0-4c525dac5ebe5971c5708ef73558ed8edcf4a362"
+    implementation 'com.google.android.material:material:1.12.0'
 }
