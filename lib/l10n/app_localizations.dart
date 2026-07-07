@@ -761,6 +761,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm'**
   String get dialogActionsConfirm;
+
+  /// No description provided for @genrePop.
+  ///
+  /// In en, this message translates to:
+  /// **'Pop'**
+  String get genrePop;
+
+  /// No description provided for @genreCPop.
+  ///
+  /// In en, this message translates to:
+  /// **'C-Pop'**
+  String get genreCPop;
+
+  /// No description provided for @genreJPop.
+  ///
+  /// In en, this message translates to:
+  /// **'J-Pop'**
+  String get genreJPop;
+
+  /// No description provided for @genreKPop.
+  ///
+  /// In en, this message translates to:
+  /// **'K-Pop'**
+  String get genreKPop;
+
+  /// No description provided for @genreRock.
+  ///
+  /// In en, this message translates to:
+  /// **'Rock'**
+  String get genreRock;
+
+  /// No description provided for @genreMetal.
+  ///
+  /// In en, this message translates to:
+  /// **'Metal'**
+  String get genreMetal;
+
+  /// No description provided for @genreAlternative.
+  ///
+  /// In en, this message translates to:
+  /// **'Alternative'**
+  String get genreAlternative;
+
+  /// No description provided for @genreElectronic.
+  ///
+  /// In en, this message translates to:
+  /// **'Electronic'**
+  String get genreElectronic;
+
+  /// No description provided for @genreDance.
+  ///
+  /// In en, this message translates to:
+  /// **'Dance'**
+  String get genreDance;
+
+  /// No description provided for @genreHipHop.
+  ///
+  /// In en, this message translates to:
+  /// **'Hip-Hop'**
+  String get genreHipHop;
+
+  /// No description provided for @genreRap.
+  ///
+  /// In en, this message translates to:
+  /// **'Rap'**
+  String get genreRap;
+
+  /// No description provided for @genreRB.
+  ///
+  /// In en, this message translates to:
+  /// **'R&B'**
+  String get genreRB;
+
+  /// No description provided for @genreSoul.
+  ///
+  /// In en, this message translates to:
+  /// **'Soul'**
+  String get genreSoul;
+
+  /// No description provided for @genreJazz.
+  ///
+  /// In en, this message translates to:
+  /// **'Jazz'**
+  String get genreJazz;
+
+  /// No description provided for @genreBlues.
+  ///
+  /// In en, this message translates to:
+  /// **'Blues'**
+  String get genreBlues;
+
+  /// No description provided for @genreClassical.
+  ///
+  /// In en, this message translates to:
+  /// **'Classical'**
+  String get genreClassical;
+
+  /// No description provided for @genreSoundtrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Soundtrack'**
+  String get genreSoundtrack;
+
+  /// No description provided for @genreAnime.
+  ///
+  /// In en, this message translates to:
+  /// **'Anime'**
+  String get genreAnime;
+
+  /// No description provided for @genreACG.
+  ///
+  /// In en, this message translates to:
+  /// **'ACG'**
+  String get genreACG;
+
+  /// No description provided for @genreGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Game Music'**
+  String get genreGame;
+
+  /// No description provided for @genreNewAge.
+  ///
+  /// In en, this message translates to:
+  /// **'New Age'**
+  String get genreNewAge;
+
+  /// No description provided for @genreFolk.
+  ///
+  /// In en, this message translates to:
+  /// **'Folk'**
+  String get genreFolk;
+
+  /// No description provided for @genreIndie.
+  ///
+  /// In en, this message translates to:
+  /// **'Indie'**
+  String get genreIndie;
+
+  /// No description provided for @genreVocaloid.
+  ///
+  /// In en, this message translates to:
+  /// **'Vocaloid'**
+  String get genreVocaloid;
+
+  /// No description provided for @genreUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown Genre'**
+  String get genreUnknown;
 }
 
 class _AppLocalizationsDelegate

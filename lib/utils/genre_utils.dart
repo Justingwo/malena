@@ -57,7 +57,7 @@ extension GenreTranslationExtension on AppLocalizations {
       case 'genreRap': return genreRap;
       case 'genreRB': return genreRB;
       case 'genreSoul': return genreSoul;
-      case 'genreJazz': return jazz; // 提示：如果多语言自带了标准库可以直接对齐，或者用你加的 genreJazz
+      case 'genreJazz': return genreJazz;
       case 'genreBlues': return genreBlues;
       case 'genreClassical': return genreClassical;
       case 'genreSoundtrack': return genreSoundtrack;

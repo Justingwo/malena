@@ -423,4 +423,79 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get dialogActionsConfirm => 'Confirm';
+
+  @override
+  String get genrePop => 'Pop';
+
+  @override
+  String get genreCPop => 'C-Pop';
+
+  @override
+  String get genreJPop => 'J-Pop';
+
+  @override
+  String get genreKPop => 'K-Pop';
+
+  @override
+  String get genreRock => 'Rock';
+
+  @override
+  String get genreMetal => 'Metal';
+
+  @override
+  String get genreAlternative => 'Alternative';
+
+  @override
+  String get genreElectronic => 'Electronic';
+
+  @override
+  String get genreDance => 'Dance';
+
+  @override
+  String get genreHipHop => 'Hip-Hop';
+
+  @override
+  String get genreRap => 'Rap';
+
+  @override
+  String get genreRB => 'R&B';
+
+  @override
+  String get genreSoul => 'Soul';
+
+  @override
+  String get genreJazz => 'Jazz';
+
+  @override
+  String get genreBlues => 'Blues';
+
+  @override
+  String get genreClassical => 'Classical';
+
+  @override
+  String get genreSoundtrack => 'Soundtrack';
+
+  @override
+  String get genreAnime => 'Anime';
+
+  @override
+  String get genreACG => 'ACG';
+
+  @override
+  String get genreGame => 'Game Music';
+
+  @override
+  String get genreNewAge => 'New Age';
+
+  @override
+  String get genreFolk => 'Folk';
+
+  @override
+  String get genreIndie => 'Indie';
+
+  @override
+  String get genreVocaloid => 'Vocaloid';
+
+  @override
+  String get genreUnknown => 'Unknown Genre';
 }

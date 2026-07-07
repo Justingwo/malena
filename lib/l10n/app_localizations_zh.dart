@@ -403,4 +403,79 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dialogActionsConfirm => '确定';
+
+  @override
+  String get genrePop => '流行';
+
+  @override
+  String get genreCPop => '华语流行';
+
+  @override
+  String get genreJPop => '日本流行';
+
+  @override
+  String get genreKPop => '韩国流行';
+
+  @override
+  String get genreRock => '摇滚';
+
+  @override
+  String get genreMetal => '金属';
+
+  @override
+  String get genreAlternative => '另类';
+
+  @override
+  String get genreElectronic => '电子';
+
+  @override
+  String get genreDance => '舞曲';
+
+  @override
+  String get genreHipHop => '嘻哈';
+
+  @override
+  String get genreRap => '说唱';
+
+  @override
+  String get genreRB => '节奏布鲁斯';
+
+  @override
+  String get genreSoul => '灵魂乐';
+
+  @override
+  String get genreJazz => '爵士';
+
+  @override
+  String get genreBlues => '蓝调';
+
+  @override
+  String get genreClassical => '古典';
+
+  @override
+  String get genreSoundtrack => '原声带';
+
+  @override
+  String get genreAnime => '动漫';
+
+  @override
+  String get genreACG => '二次元';
+
+  @override
+  String get genreGame => '游戏音乐';
+
+  @override
+  String get genreNewAge => '新世纪';
+
+  @override
+  String get genreFolk => '民谣';
+
+  @override
+  String get genreIndie => '独立音乐';
+
+  @override
+  String get genreVocaloid => '虚拟歌手';
+
+  @override
+  String get genreUnknown => '未知流派';
 }
