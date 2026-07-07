@@ -19,6 +19,7 @@ import '../../state/settings.dart';
 import '../app_router.dart';
 import '../items.dart';
 import 'songs_page.dart';
+import '../../utils/genre_utils.dart';
 
 part 'search_page.g.dart';
 
@@ -298,6 +299,7 @@ class _GenresSection extends HookConsumerWidget {
               final genre = genres[index];
               return InkWell(
                 onTap: () {
+                  // 💡 注意：传给下级路由查询数据库的，依然是原生的服务器 dirty string（例如 'Pop'）
                   context.navigateTo(GenreSongsRoute(genre: genre));
                 },
                 child: Container(
@@ -308,7 +310,8 @@ class _GenresSection extends HookConsumerWidget {
                     borderRadius: BorderRadius.zero,
                   ),
                   child: Text(
-                    genre,
+                    // ✨ 2. 核心大招：在这里直接用多语言点出刚扩展的流派翻译扩展！
+                    l.translateGenre(genre),
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
