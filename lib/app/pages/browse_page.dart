@@ -100,28 +100,26 @@ class BrowsePage extends HookConsumerWidget {
         blendMode: BlendMode.dstIn,
         child: CustomScrollView(
           slivers: [
-            // ✨ 删掉原来的 SliverSafeArea，换成这个 Padding：
-          SliverPadding(padding: EdgeInsets.only(top: topPadding + 8)),
-            
-          // ✨ 已经移除了这里的 _GenreCategory 组件调用
-          _AlbumCategory(
-            title: l.resourcesSortByFrequentlyPlayed,
-            items: frequent ?? [],
-          ),
-          _AlbumCategory(
-            title: l.resourcesSortByRecentlyPlayed,
-            items: recent ?? [],
-          ),
-          _AlbumCategory(
-            title: l.resourcesFilterStarred,
-            items: starred ?? [],
-          ),
-          _AlbumCategory(
-            title: l.resourcesSortByRandom,
-            items: random ?? [],
-          ),
-          const SliverToBoxAdapter(child: FabPadding()),
-        ],
+            SliverPadding(padding: EdgeInsets.only(top: topPadding + 8)),
+            _AlbumCategory(
+              title: l.resourcesSortByFrequentlyPlayed,
+              items: frequent ?? [],
+            ),
+            _AlbumCategory(
+              title: l.resourcesSortByRecentlyPlayed,
+              items: recent ?? [],
+            ),
+            _AlbumCategory(
+              title: l.resourcesFilterStarred,
+              items: starred ?? [],
+            ),
+            _AlbumCategory(
+              title: l.resourcesSortByRandom,
+              items: random ?? [],
+            ),
+            const SliverToBoxAdapter(child: FabPadding()),
+          ],
+        ),
       ),
     );
   }
@@ -203,5 +201,3 @@ class _Category extends HookConsumerWidget {
     );
   }
 }
-
-
