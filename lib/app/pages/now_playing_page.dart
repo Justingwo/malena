@@ -25,18 +25,28 @@ class NowPlayingPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = ref.watch(mediaItemThemeProvider).valueOrNull;
     final itemData = ref.watch(mediaItemDataProvider);
-
-    final theme = Theme.of(context);
+    final theme = Theme.of(context); // ✨ 提取全局主题
 
     final scaffold = AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(
-        systemNavigationBarColor: colors?.gradientLow,
+      // ✨ 动态适配状态栏与导航栏图标的明暗（暗色主题用白图标，亮色主题用黑图标）
+      value: (theme.brightness == Brightness.light 
+          ? SystemUiOverlayStyle.dark 
+          : SystemUiOverlayStyle.light).copyWith(
         statusBarColor: Colors.transparent,
+        
+        // ✨ 核心修改：让播放页底部的系统导航栏也完全透明，直接露出下方的页面背景
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarDividerColor: Colors.transparent,
+        systemNavigationBarIconBrightness: theme.brightness == Brightness.light 
+            ? Brightness.dark 
+            : Brightness.light,
       ),
       child: Scaffold(
+        // ✨ 让 Scaffold 的背景色老老实实继承你选定的主题
+        backgroundColor: theme.colorScheme.surface,
         appBar: AppBar(
+          forceMaterialTransparency: true, // 保持 AppBar 原生沉浸式透明
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -47,18 +57,12 @@ class NowPlayingPage extends HookConsumerWidget {
                 softWrap: false,
                 overflow: TextOverflow.fade,
               ),
-              // Text(
-              //   itemData?.contextTitle ?? '',
-              //   style: theme.textTheme.titleMedium,
-              //   maxLines: 1,
-              //   softWrap: false,
-              //   overflow: TextOverflow.fade,
-              // ),
             ],
           ),
         ),
         body: Stack(
           children: [
+            // ✨ 如果你之前把 MediaItemGradient 也删了，这里它会自动显示主题兜底色
             const MediaItemGradient(),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
@@ -90,11 +94,9 @@ class NowPlayingPage extends HookConsumerWidget {
       ),
     );
 
-    if (colors != null) {
-      return Theme(data: colors.theme, child: scaffold);
-    } else {
-      return scaffold;
-    }
+    // ✨ 终极重构：彻底删除 if (colors != null) 返回动态 Theme 的过时逻辑！
+    // 强制直接返回这个干净、纯粹、继承全局主题的 scaffold
+    return scaffold;
   }
 }
 
