@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:auto_route/auto_route.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:auto_route/auto_route.dart';
@@ -40,7 +41,7 @@ class BrowsePage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-
+    final topPadding = MediaQuery.paddingOf(context).top;
     final frequent = ref
         .watch(albumsCategoryListProvider(const ListQuery(
           page: Pagination(limit: 20),
@@ -89,11 +90,19 @@ class BrowsePage extends HookConsumerWidget {
               );
         },
       ),
-      body: CustomScrollView(
-        slivers: [
-          const SliverSafeArea(
-            sliver: SliverPadding(padding: EdgeInsets.only(top: 8)),
-          ),
+      body: ShaderMask(
+        shaderCallback: (bounds) => LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: const [Colors.transparent, Colors.white],
+          stops: [0.0, (topPadding + 16) / max(bounds.height, 1)],
+        ).createShader(bounds),
+        blendMode: BlendMode.dstIn,
+        child: CustomScrollView(
+          slivers: [
+            // ✨ 删掉原来的 SliverSafeArea，换成这个 Padding：
+          SliverPadding(padding: EdgeInsets.only(top: topPadding + 8)),
+            
           // ✨ 已经移除了这里的 _GenreCategory 组件调用
           _AlbumCategory(
             title: l.resourcesSortByFrequentlyPlayed,

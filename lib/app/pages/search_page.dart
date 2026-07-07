@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:auto_route/auto_route.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:auto_route/auto_route.dart';
@@ -67,26 +68,46 @@ class SearchPage extends HookConsumerWidget {
           limit: 20,
         )))
         .valueOrNull;
-    // ✨ 1. 监听搜索框的内容，判断当前是否正在搜索
+    
+    // ✨ 监听搜索框的内容，判断当前是否正在搜索
     final query = ref.watch(searchQueryProvider);
     final isSearching = query != null && query.isNotEmpty;
+    
+    // ✨ 获取真实状态栏高度，用于处理沉浸式效果
+    final topPadding = MediaQuery.paddingOf(context).top;
+
     return KeyboardDismissOnTap(
       dismissOnCapturedTaps: true,
       child: Scaffold(
-        body: SafeArea(
+        // ✨ 使用 ShaderMask 实现状态栏区域的内容渐隐效果
+        body: ShaderMask(
+          shaderCallback: (bounds) => LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: const [Colors.transparent, Colors.white],
+            // 渐变范围：从 0 到 状态栏高度+16，实现平滑消融
+            stops: [0.0, (topPadding + 16) / max(bounds.height, 1)],
+          ).createShader(bounds),
+          blendMode: BlendMode.dstIn,
           child: CustomScrollView(
-            // 移除了 reverse: true，使布局从上到下排列
             slivers: [
+              // ✨ 添加 Padding 给搜索框留出状态栏顶部空间
+              SliverPadding(padding: EdgeInsets.only(top: topPadding)),
               const SliverToBoxAdapter(child: _SearchBar()),
+              
               // ✨ 2. 如果没有搜索内容，则显示流派网格
               if (!isSearching && genres != null && genres.isNotEmpty)
                 SliverToBoxAdapter(child: _GenresSection(genres: genres.toList())),
+              
               if (results != null && results.songs.isNotEmpty)
                 _SongsSection(songs: results.songs),
+              
               if (results != null && results.albums.isNotEmpty)
                 _AlbumsSection(albums: results.albums),
+              
               if (results != null && results.artists.isNotEmpty)
                 _ArtistsSection(artists: results.artists),
+              
               if (results != null)
                 // 将原有的顶部 Padding 改为底部 Padding 以留出导航栏空间
                 const SliverPadding(padding: EdgeInsets.only(bottom: 96)) 
