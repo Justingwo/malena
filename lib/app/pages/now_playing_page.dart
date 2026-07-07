@@ -26,27 +26,20 @@ class NowPlayingPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final itemData = ref.watch(mediaItemDataProvider);
-    final theme = Theme.of(context); // ✨ 提取全局主题
+    final theme = Theme.of(context); 
 
-    final scaffold = AnnotatedRegion<SystemUiOverlayStyle>(
-      // ✨ 动态适配状态栏与导航栏图标的明暗（暗色主题用白图标，亮色主题用黑图标）
+    return AnnotatedRegion<SystemUiOverlayStyle>(
       value: (theme.brightness == Brightness.light 
           ? SystemUiOverlayStyle.dark 
           : SystemUiOverlayStyle.light).copyWith(
         statusBarColor: Colors.transparent,
-        
-        // ✨ 核心修改：让播放页底部的系统导航栏也完全透明，直接露出下方的页面背景
         systemNavigationBarColor: Colors.transparent,
         systemNavigationBarDividerColor: Colors.transparent,
-        systemNavigationBarIconBrightness: theme.brightness == Brightness.light 
-            ? Brightness.dark 
-            : Brightness.light,
       ),
       child: Scaffold(
-        // ✨ 让 Scaffold 的背景色老老实实继承你选定的主题
-        backgroundColor: theme.colorScheme.surface,
+        backgroundColor: theme.colorScheme.surface, // 自动继承全局主题色，如 Apple 的白、Spotify 的黑
         appBar: AppBar(
-          forceMaterialTransparency: true, // 保持 AppBar 原生沉浸式透明
+          forceMaterialTransparency: true,
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -62,7 +55,6 @@ class NowPlayingPage extends HookConsumerWidget {
         ),
         body: Stack(
           children: [
-            // ✨ 如果你之前把 MediaItemGradient 也删了，这里它会自动显示主题兜底色
             const MediaItemGradient(),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
@@ -93,10 +85,6 @@ class NowPlayingPage extends HookConsumerWidget {
         ),
       ),
     );
-
-    // ✨ 终极重构：彻底删除 if (colors != null) 返回动态 Theme 的过时逻辑！
-    // 强制直接返回这个干净、纯粹、继承全局主题的 scaffold
-    return scaffold;
   }
 }
 

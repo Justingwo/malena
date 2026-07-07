@@ -24,14 +24,10 @@ void main() async {
   // ✨ 2. 开启边缘到边缘布局
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
 
-  // ✨ 3. 补齐这一步：显式强制系统导航栏透明，并让图标自动反转颜色
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    // 强制底部三键/手持指示条背景完全透明
+    statusBarColor: Colors.transparent,
     systemNavigationBarColor: Colors.transparent,
-    // 强制底部导航栏分割线透明（部分机型适用）
     systemNavigationBarDividerColor: Colors.transparent,
-    // 设置为 light 会让系统自动根据页面底色去适配虚拟按键的明暗（暗底白字，亮底黑字）
-    systemNavigationBarIconBrightness: Brightness.light,
   ));
 
   runApp(const ProviderScope(child: MyApp()));

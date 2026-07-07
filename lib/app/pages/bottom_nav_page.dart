@@ -51,7 +51,7 @@ class BottomNavTabsPage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final observer = ref.watch(bottomTabObserverProvider);
     const navElevation = 3.0;
-    final theme = Theme.of(context); // ✨ 提取当前主题
+    final theme = Theme.of(context); // ✨ 直接继承全局主题
 
     return AutoTabsRouter(
       lazyLoad: false,
@@ -64,23 +64,18 @@ class BottomNavTabsPage extends HookConsumerWidget {
         SettingsRouter(),
       ],
       builder: (context, child) {
+        // ✨ App 角度的标准解法 2：用 AnnotatedRegion 传递“状态声明”，而不是传递“颜色硬编码”
         return AnnotatedRegion<SystemUiOverlayStyle>(
-          // ✨ 将 .light 改为根据当前主题动态判断，防止亮色模式下状态栏和三键图标看不清
           value: (theme.brightness == Brightness.light 
-              ? SystemUiOverlayStyle.dark 
-              : SystemUiOverlayStyle.light).copyWith(
-            statusBarColor: Colors.transparent, // 状态栏保持透明
-            
-            // ✨ 核心修改：打碎实体背景，强制将底部系统三键导航栏设为完全透明
-            systemNavigationBarColor: Colors.transparent,
+              ? SystemUiOverlayStyle.dark // 亮色主题，通知系统将三键/状态栏图标变黑
+              : SystemUiOverlayStyle.light // 暗色主题，通知系统将三键/状态栏图标变白
+          ).copyWith(
+            statusBarColor: Colors.transparent,
+            systemNavigationBarColor: Colors.transparent, // 纯透明声明，交由系统高版本自动消費
             systemNavigationBarDividerColor: Colors.transparent,
-            
-            // ✨ 自动适配：亮色主题（如 Apple）用深色三键图标，暗色主题（如 Spotify）用白色三键图标
-            systemNavigationBarIconBrightness: theme.brightness == Brightness.light 
-                ? Brightness.dark 
-                : Brightness.light,
           ),
           child: Scaffold(
+            // ✨ 重点：通过 Scaffold 的默认行为或 SafeArea，让内容既能沉浸，又不会被三键遮挡关键按钮
             body: Stack(
               alignment: AlignmentDirectional.bottomStart,
               children: [
