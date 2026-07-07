@@ -24,8 +24,8 @@ class AppThemes {
   // 从原 theme.dart 中提炼出的默认主题 (紫黑风格)
   static ThemeData get material3 => ThemeData(
         useMaterial3: true,
-        colorSchemeSeed: Colors.purple[800],
-        brightness: Brightness.dark,
+        colorSchemeSeed: Colors.blue,
+        brightness: Brightness.light,
         cardTheme: CardThemeData(
           clipBehavior: Clip.antiAlias,
           shape: RoundedRectangleBorder(
@@ -151,8 +151,13 @@ ColorTheme _colorTheme(_ColorThemeRef ref, Palette palette) {
   ]);
 
   final colorScheme = ColorScheme.fromSeed(
-    brightness: Brightness.dark,
-    seedColor: background?.color ?? Colors.purple[800]!,
+    // ✨ 1. 不要写死暗色，让它跟随当前的基础主题明暗模式
+    brightness: base.theme.brightness, 
+    
+    // ✨ 2. 完美适配：如果封面没提取到颜色，直接使用当前主题的主题色兜底！
+    // 这样如果你在 Apple 模式下，没封面的歌就会泛红；Spotify 模式下就会泛绿；默认模式泛蓝。
+    seedColor: background?.color ?? base.theme.colorScheme.primary,
+    
     surface: background?.color,
     primaryContainer: primary?.color,
     onPrimaryContainer: primary?.bodyTextColor,
