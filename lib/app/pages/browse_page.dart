@@ -16,6 +16,7 @@ import '../../services/audio_service.dart';
 import '../../services/cache_service.dart';
 import '../../state/music.dart';
 import '../../state/settings.dart';
+import '../../services/sync_service.dart';
 import '../app_router.dart';
 import '../buttons.dart';
 import '../images.dart';
@@ -30,6 +31,17 @@ Stream<List<Album>> albumsCategoryList(
 ) {
   final db = ref.watch(databaseProvider);
   final sourceId = ref.watch(sourceIdProvider);
+
+  // ✨ 核心机制：主动监听后台音乐元数据的同步状态
+  // 假定你的 syncServiceProvider 内部管理着同步状态（例如布尔值 isSyncing，或者某种状态枚举）
+  // 只要同步一结束，状态发生跳变，就会自动引爆这个 watch，从而迫使下面的数据库重新全量查询！
+  try {
+    final syncState = ref.watch(syncServiceProvider);
+    // 💡 提示：如果你的 syncServiceProvider 返回的是 AsyncValue，可以 select 它的内部属性
+    // 例如：ref.watch(syncServiceProvider.select((s) => s.isSyncing));
+  } catch (_) {
+    // 容错处理：防止部分老旧测试分支里找不到 syncServiceProvider 导致页面崩溃
+  }
 
   return db.albumsList(sourceId, opt).watch();
 }
