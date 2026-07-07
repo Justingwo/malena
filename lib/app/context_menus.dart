@@ -13,6 +13,9 @@ import '../state/theme.dart';
 import 'app_router.dart';
 import 'hooks/use_download_actions.dart';
 import 'images.dart';
+import '../app/pages/browse_page.dart';
+import '../app/pages/library_page.dart';
+import '../database/database.dart';
 
 enum MenuSize {
   small,
@@ -93,7 +96,7 @@ class AlbumContextMenu extends HookConsumerWidget {
       children: [
         _AlbumHeader(album: album),
         const SizedBox(height: 8),
-        const _Star(),
+        _Star(id: album.id, isStarred: album.starred != null, type: 'album'),
         if (album.artistId != null) _ViewArtist(id: album.artistId!),
         for (var action in downloadActions)
           _DownloadAction(key: ValueKey(action.type), downloadAction: action),
@@ -116,7 +119,7 @@ class SongContextMenu extends HookConsumerWidget {
       children: [
         _SongHeader(song: song),
         const SizedBox(height: 8),
-        const _Star(),
+        _Star(id: song.id, isStarred: song.starred != null, type: 'song'),
         if (song.artistId != null) _ViewArtist(id: song.artistId!),
         if (song.albumId != null) _ViewAlbum(id: song.albumId!),
         // const _DownloadAction(),
@@ -139,7 +142,7 @@ class ArtistContextMenu extends HookConsumerWidget {
       children: [
         _ArtistHeader(artist: artist),
         const SizedBox(height: 8),
-        const _Star(),
+        _Star(id: artist.id, isStarred: artist.starred != null, type: 'artist'),
         // const _Download(),
       ],
     );
@@ -293,15 +296,45 @@ class _Header extends HookConsumerWidget {
 }
 
 class _Star extends HookConsumerWidget {
-  const _Star();
+  final String id;
+  final bool isStarred;
+  final String type; // 'song', 'album', 'artist'
+
+  const _Star({
+    required this.id,
+    required this.isStarred,
+    required this.type,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+
     return _MenuItem(
-      title: l.actionsStar,
-      icon: const Icon(Icons.star_outline_rounded),
-      onTap: () {},
+      // 如果已星标，文字可以动态切换（如：取消收藏），这里保持图标高亮
+      title: isStarred ? '取消收藏' : l.actionsStar,
+      icon: Icon(
+        isStarred ? Icons.star_rounded : Icons.star_outline_rounded,
+        color: isStarred ? theme.colorScheme.primary : null,
+      ),
+      onTap: () async {
+        final db = ref.read(databaseProvider);
+        
+        // 🚪 1. 关闭底部的长按菜单弹窗
+        await Navigator.of(context).pop();
+
+        // 🗄️ 2. 调取你底层本地数据库或 musicSource 的 toggleStar 方法（根据你底层具体命名调整）
+        // 伪代码参考：
+        // if (type == 'song') await db.toggleSongStar(id, !isStarred);
+        // else if (type == 'album') await db.toggleAlbumStar(id, !isStarred);
+
+        // 💣 3. 终极爆破：让前台数据流和分页器全自动刷新
+        ref.invalidate(albumsCategoryListProvider); // 刷主页
+        ref.invalidate(libraryListQueryProvider(0)); // 刷媒体库-歌曲
+        ref.invalidate(libraryListQueryProvider(1)); // 刷媒体库-专辑
+        ref.invalidate(libraryListQueryProvider(3)); // 刷媒体库-艺术家
+      },
     );
   }
 }
