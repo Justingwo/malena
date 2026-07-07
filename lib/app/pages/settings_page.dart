@@ -40,8 +40,6 @@ class SettingsPage extends HookConsumerWidget {
           const _Sources(),
           _SectionHeader(l.settingsNetworkName),
           const _Network(),
-          _SectionHeader(l.settingsAboutName),
-          _About(),
           const _SectionHeader('个性化'), // 建议移入 l10n
           const _Section(
             children: [
@@ -129,7 +127,7 @@ class _About extends HookConsumerWidget {
   _About();
 
   final _homepage = Uri.parse('https://gitlab.com/guomengyao/subtracks');
-  final _donate = Uri.parse('https://ko-fi.com/austinried');
+  final _donate = Uri.parse('https://guomengyao.site');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
