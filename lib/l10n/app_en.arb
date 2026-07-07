@@ -290,5 +290,13 @@
     "settingsThemeSpotify": "Spotify Style",
     "@settingsThemeSpotify":{},
     "settingsThemeUnknown": "Unknown Theme",
-    "@settingsThemeUnknown":{}
+    "@settingsThemeUnknown":{},
+    "settingsServersActionsLogout": "Logout this Account",
+    "@settingsServersActionsLogout":{},
+    "settingsServersDialogDisconnectConfirm": "Are you sure disconnect current server?",
+    "@settingsServersDialogDisconnectConfirm":{},
+    "dialogActionsCancel": "Cancel",
+    "@dialogActionsCancel":{},
+    "dialogActionsConfirm": "Confirm",
+    "@dialogActionsConfirm":{}
 }

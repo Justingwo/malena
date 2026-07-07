@@ -401,4 +401,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsThemeUnknown => 'Unknown Theme';
+
+  @override
+  String get settingsServersActionsLogout => 'Logout this Account';
+
+  @override
+  String get settingsServersDialogDisconnectConfirm =>
+      'Are you sure disconnect current server?';
+
+  @override
+  String get dialogActionsCancel => 'Cancel';
+
+  @override
+  String get dialogActionsConfirm => 'Confirm';
 }

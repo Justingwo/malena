@@ -391,4 +391,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsThemeUnknown => '未知主题';
+
+  @override
+  String get settingsServersActionsLogout => '退出当前账户';
+
+  @override
+  String get settingsServersDialogDisconnectConfirm => '确定要断开与当前服务器的连接吗？';
+
+  @override
+  String get dialogActionsCancel => '取消';
+
+  @override
+  String get dialogActionsConfirm => '确定';
 }

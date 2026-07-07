@@ -737,6 +737,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unknown Theme'**
   String get settingsThemeUnknown;
+
+  /// No description provided for @settingsServersActionsLogout.
+  ///
+  /// In en, this message translates to:
+  /// **'Logout this Account'**
+  String get settingsServersActionsLogout;
+
+  /// No description provided for @settingsServersDialogDisconnectConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure disconnect current server?'**
+  String get settingsServersDialogDisconnectConfirm;
+
+  /// No description provided for @dialogActionsCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get dialogActionsCancel;
+
+  /// No description provided for @dialogActionsConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get dialogActionsConfirm;
 }
 
 class _AppLocalizationsDelegate

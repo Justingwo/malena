@@ -36,7 +36,11 @@
     "settingsThemeMaterial3",
     "settingsThemeApple",
     "settingsThemeSpotify",
-    "settingsThemeUnknown"
+    "settingsThemeUnknown",
+    "settingsServersActionsLogout",
+    "settingsServersDialogDisconnectConfirm",
+    "dialogActionsCancel",
+    "dialogActionsConfirm"
   ],
 
   "ca": [
@@ -76,7 +80,11 @@
     "settingsThemeMaterial3",
     "settingsThemeApple",
     "settingsThemeSpotify",
-    "settingsThemeUnknown"
+    "settingsThemeUnknown",
+    "settingsServersActionsLogout",
+    "settingsServersDialogDisconnectConfirm",
+    "dialogActionsCancel",
+    "dialogActionsConfirm"
   ],
 
   "cs": [
@@ -101,7 +109,11 @@
     "settingsThemeMaterial3",
     "settingsThemeApple",
     "settingsThemeSpotify",
-    "settingsThemeUnknown"
+    "settingsThemeUnknown",
+    "settingsServersActionsLogout",
+    "settingsServersDialogDisconnectConfirm",
+    "dialogActionsCancel",
+    "dialogActionsConfirm"
   ],
 
   "da": [
@@ -151,7 +163,11 @@
     "settingsThemeMaterial3",
     "settingsThemeApple",
     "settingsThemeSpotify",
-    "settingsThemeUnknown"
+    "settingsThemeUnknown",
+    "settingsServersActionsLogout",
+    "settingsServersDialogDisconnectConfirm",
+    "dialogActionsCancel",
+    "dialogActionsConfirm"
   ],
 
   "de": [
@@ -163,7 +179,11 @@
     "settingsThemeMaterial3",
     "settingsThemeApple",
     "settingsThemeSpotify",
-    "settingsThemeUnknown"
+    "settingsThemeUnknown",
+    "settingsServersActionsLogout",
+    "settingsServersDialogDisconnectConfirm",
+    "dialogActionsCancel",
+    "dialogActionsConfirm"
   ],
 
   "es": [
@@ -196,7 +216,11 @@
     "settingsThemeMaterial3",
     "settingsThemeApple",
     "settingsThemeSpotify",
-    "settingsThemeUnknown"
+    "settingsThemeUnknown",
+    "settingsServersActionsLogout",
+    "settingsServersDialogDisconnectConfirm",
+    "dialogActionsCancel",
+    "dialogActionsConfirm"
   ],
 
   "fr": [
@@ -236,7 +260,11 @@
     "settingsThemeMaterial3",
     "settingsThemeApple",
     "settingsThemeSpotify",
-    "settingsThemeUnknown"
+    "settingsThemeUnknown",
+    "settingsServersActionsLogout",
+    "settingsServersDialogDisconnectConfirm",
+    "dialogActionsCancel",
+    "dialogActionsConfirm"
   ],
 
   "gl": [
@@ -246,7 +274,11 @@
     "settingsThemeMaterial3",
     "settingsThemeApple",
     "settingsThemeSpotify",
-    "settingsThemeUnknown"
+    "settingsThemeUnknown",
+    "settingsServersActionsLogout",
+    "settingsServersDialogDisconnectConfirm",
+    "dialogActionsCancel",
+    "dialogActionsConfirm"
   ],
 
   "it": [
@@ -286,7 +318,11 @@
     "settingsThemeMaterial3",
     "settingsThemeApple",
     "settingsThemeSpotify",
-    "settingsThemeUnknown"
+    "settingsThemeUnknown",
+    "settingsServersActionsLogout",
+    "settingsServersDialogDisconnectConfirm",
+    "dialogActionsCancel",
+    "dialogActionsConfirm"
   ],
 
   "ja": [
@@ -371,7 +407,11 @@
     "settingsThemeMaterial3",
     "settingsThemeApple",
     "settingsThemeSpotify",
-    "settingsThemeUnknown"
+    "settingsThemeUnknown",
+    "settingsServersActionsLogout",
+    "settingsServersDialogDisconnectConfirm",
+    "dialogActionsCancel",
+    "dialogActionsConfirm"
   ],
 
   "nb": [
@@ -411,7 +451,11 @@
     "settingsThemeMaterial3",
     "settingsThemeApple",
     "settingsThemeSpotify",
-    "settingsThemeUnknown"
+    "settingsThemeUnknown",
+    "settingsServersActionsLogout",
+    "settingsServersDialogDisconnectConfirm",
+    "dialogActionsCancel",
+    "dialogActionsConfirm"
   ],
 
   "pa": [
@@ -451,7 +495,11 @@
     "settingsThemeMaterial3",
     "settingsThemeApple",
     "settingsThemeSpotify",
-    "settingsThemeUnknown"
+    "settingsThemeUnknown",
+    "settingsServersActionsLogout",
+    "settingsServersDialogDisconnectConfirm",
+    "dialogActionsCancel",
+    "dialogActionsConfirm"
   ],
 
   "pl": [
@@ -491,7 +539,11 @@
     "settingsThemeMaterial3",
     "settingsThemeApple",
     "settingsThemeSpotify",
-    "settingsThemeUnknown"
+    "settingsThemeUnknown",
+    "settingsServersActionsLogout",
+    "settingsServersDialogDisconnectConfirm",
+    "dialogActionsCancel",
+    "dialogActionsConfirm"
   ],
 
   "pt": [
@@ -514,7 +566,11 @@
     "settingsThemeMaterial3",
     "settingsThemeApple",
     "settingsThemeSpotify",
-    "settingsThemeUnknown"
+    "settingsThemeUnknown",
+    "settingsServersActionsLogout",
+    "settingsServersDialogDisconnectConfirm",
+    "dialogActionsCancel",
+    "dialogActionsConfirm"
   ],
 
   "ru": [
@@ -524,7 +580,11 @@
     "settingsThemeMaterial3",
     "settingsThemeApple",
     "settingsThemeSpotify",
-    "settingsThemeUnknown"
+    "settingsThemeUnknown",
+    "settingsServersActionsLogout",
+    "settingsServersDialogDisconnectConfirm",
+    "dialogActionsCancel",
+    "dialogActionsConfirm"
   ],
 
   "tr": [
@@ -564,7 +624,11 @@
     "settingsThemeMaterial3",
     "settingsThemeApple",
     "settingsThemeSpotify",
-    "settingsThemeUnknown"
+    "settingsThemeUnknown",
+    "settingsServersActionsLogout",
+    "settingsServersDialogDisconnectConfirm",
+    "dialogActionsCancel",
+    "dialogActionsConfirm"
   ],
 
   "vi": [
@@ -604,7 +668,11 @@
     "settingsThemeMaterial3",
     "settingsThemeApple",
     "settingsThemeSpotify",
-    "settingsThemeUnknown"
+    "settingsThemeUnknown",
+    "settingsServersActionsLogout",
+    "settingsServersDialogDisconnectConfirm",
+    "dialogActionsCancel",
+    "dialogActionsConfirm"
   ],
 
   "zh": [

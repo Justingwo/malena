@@ -28,7 +28,7 @@ class SettingsPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    
+    final activeSource = ref.watch(settingsServiceProvider.select((value) => value.activeSource));
     return Scaffold(
       appBar: AppBar(
         title: Text(l.navigationTabsSettings),
