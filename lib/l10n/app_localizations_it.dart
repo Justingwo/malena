@@ -523,4 +523,28 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sourcePageFieldLanAddressHint => 'e.g., 192.168.1.100';
+
+  @override
+  String get serverInfoTitle => 'Server Information';
+
+  @override
+  String get serverInfoConnectionMode => 'Connection Mode';
+
+  @override
+  String get serverInfoAddress => 'Public Address';
+
+  @override
+  String get serverInfoLanAddress => 'LAN Address';
+
+  @override
+  String get serverInfoUsername => 'Username';
+
+  @override
+  String get serverInfoModeLan => 'LAN';
+
+  @override
+  String get serverInfoModePublic => 'Public';
+
+  @override
+  String get serverInfoModeHybrid => 'Public + LAN';
 }

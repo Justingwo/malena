@@ -505,4 +505,28 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sourcePageFieldLanAddressHint => '例如: 192.168.1.100';
+
+  @override
+  String get serverInfoTitle => '服务器信息';
+
+  @override
+  String get serverInfoConnectionMode => '连接模式';
+
+  @override
+  String get serverInfoAddress => '公网地址';
+
+  @override
+  String get serverInfoLanAddress => '局域网地址';
+
+  @override
+  String get serverInfoUsername => '用户名';
+
+  @override
+  String get serverInfoModeLan => '局域网';
+
+  @override
+  String get serverInfoModePublic => '公网';
+
+  @override
+  String get serverInfoModeHybrid => '公网 + 局域网';
 }

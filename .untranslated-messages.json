@@ -74,7 +74,15 @@
     "sourcePageFieldLanAddress",
     "sourcePageFieldPort",
     "sourcePageFieldPortHint",
-    "sourcePageFieldLanAddressHint"
+    "sourcePageFieldLanAddressHint",
+    "serverInfoTitle",
+    "serverInfoConnectionMode",
+    "serverInfoAddress",
+    "serverInfoLanAddress",
+    "serverInfoUsername",
+    "serverInfoModeLan",
+    "serverInfoModePublic",
+    "serverInfoModeHybrid"
   ],
 
   "ca": [
@@ -152,7 +160,15 @@
     "sourcePageFieldLanAddress",
     "sourcePageFieldPort",
     "sourcePageFieldPortHint",
-    "sourcePageFieldLanAddressHint"
+    "sourcePageFieldLanAddressHint",
+    "serverInfoTitle",
+    "serverInfoConnectionMode",
+    "serverInfoAddress",
+    "serverInfoLanAddress",
+    "serverInfoUsername",
+    "serverInfoModeLan",
+    "serverInfoModePublic",
+    "serverInfoModeHybrid"
   ],
 
   "cs": [
@@ -215,7 +231,15 @@
     "sourcePageFieldLanAddress",
     "sourcePageFieldPort",
     "sourcePageFieldPortHint",
-    "sourcePageFieldLanAddressHint"
+    "sourcePageFieldLanAddressHint",
+    "serverInfoTitle",
+    "serverInfoConnectionMode",
+    "serverInfoAddress",
+    "serverInfoLanAddress",
+    "serverInfoUsername",
+    "serverInfoModeLan",
+    "serverInfoModePublic",
+    "serverInfoModeHybrid"
   ],
 
   "da": [
@@ -303,7 +327,15 @@
     "sourcePageFieldLanAddress",
     "sourcePageFieldPort",
     "sourcePageFieldPortHint",
-    "sourcePageFieldLanAddressHint"
+    "sourcePageFieldLanAddressHint",
+    "serverInfoTitle",
+    "serverInfoConnectionMode",
+    "serverInfoAddress",
+    "serverInfoLanAddress",
+    "serverInfoUsername",
+    "serverInfoModeLan",
+    "serverInfoModePublic",
+    "serverInfoModeHybrid"
   ],
 
   "de": [
@@ -353,7 +385,15 @@
     "sourcePageFieldLanAddress",
     "sourcePageFieldPort",
     "sourcePageFieldPortHint",
-    "sourcePageFieldLanAddressHint"
+    "sourcePageFieldLanAddressHint",
+    "serverInfoTitle",
+    "serverInfoConnectionMode",
+    "serverInfoAddress",
+    "serverInfoLanAddress",
+    "serverInfoUsername",
+    "serverInfoModeLan",
+    "serverInfoModePublic",
+    "serverInfoModeHybrid"
   ],
 
   "es": [
@@ -424,7 +464,15 @@
     "sourcePageFieldLanAddress",
     "sourcePageFieldPort",
     "sourcePageFieldPortHint",
-    "sourcePageFieldLanAddressHint"
+    "sourcePageFieldLanAddressHint",
+    "serverInfoTitle",
+    "serverInfoConnectionMode",
+    "serverInfoAddress",
+    "serverInfoLanAddress",
+    "serverInfoUsername",
+    "serverInfoModeLan",
+    "serverInfoModePublic",
+    "serverInfoModeHybrid"
   ],
 
   "fr": [
@@ -502,7 +550,15 @@
     "sourcePageFieldLanAddress",
     "sourcePageFieldPort",
     "sourcePageFieldPortHint",
-    "sourcePageFieldLanAddressHint"
+    "sourcePageFieldLanAddressHint",
+    "serverInfoTitle",
+    "serverInfoConnectionMode",
+    "serverInfoAddress",
+    "serverInfoLanAddress",
+    "serverInfoUsername",
+    "serverInfoModeLan",
+    "serverInfoModePublic",
+    "serverInfoModeHybrid"
   ],
 
   "gl": [
@@ -550,7 +606,15 @@
     "sourcePageFieldLanAddress",
     "sourcePageFieldPort",
     "sourcePageFieldPortHint",
-    "sourcePageFieldLanAddressHint"
+    "sourcePageFieldLanAddressHint",
+    "serverInfoTitle",
+    "serverInfoConnectionMode",
+    "serverInfoAddress",
+    "serverInfoLanAddress",
+    "serverInfoUsername",
+    "serverInfoModeLan",
+    "serverInfoModePublic",
+    "serverInfoModeHybrid"
   ],
 
   "it": [
@@ -628,7 +692,15 @@
     "sourcePageFieldLanAddress",
     "sourcePageFieldPort",
     "sourcePageFieldPortHint",
-    "sourcePageFieldLanAddressHint"
+    "sourcePageFieldLanAddressHint",
+    "serverInfoTitle",
+    "serverInfoConnectionMode",
+    "serverInfoAddress",
+    "serverInfoLanAddress",
+    "serverInfoUsername",
+    "serverInfoModeLan",
+    "serverInfoModePublic",
+    "serverInfoModeHybrid"
   ],
 
   "ja": [
@@ -751,7 +823,15 @@
     "sourcePageFieldLanAddress",
     "sourcePageFieldPort",
     "sourcePageFieldPortHint",
-    "sourcePageFieldLanAddressHint"
+    "sourcePageFieldLanAddressHint",
+    "serverInfoTitle",
+    "serverInfoConnectionMode",
+    "serverInfoAddress",
+    "serverInfoLanAddress",
+    "serverInfoUsername",
+    "serverInfoModeLan",
+    "serverInfoModePublic",
+    "serverInfoModeHybrid"
   ],
 
   "nb": [
@@ -829,7 +909,15 @@
     "sourcePageFieldLanAddress",
     "sourcePageFieldPort",
     "sourcePageFieldPortHint",
-    "sourcePageFieldLanAddressHint"
+    "sourcePageFieldLanAddressHint",
+    "serverInfoTitle",
+    "serverInfoConnectionMode",
+    "serverInfoAddress",
+    "serverInfoLanAddress",
+    "serverInfoUsername",
+    "serverInfoModeLan",
+    "serverInfoModePublic",
+    "serverInfoModeHybrid"
   ],
 
   "pa": [
@@ -907,7 +995,15 @@
     "sourcePageFieldLanAddress",
     "sourcePageFieldPort",
     "sourcePageFieldPortHint",
-    "sourcePageFieldLanAddressHint"
+    "sourcePageFieldLanAddressHint",
+    "serverInfoTitle",
+    "serverInfoConnectionMode",
+    "serverInfoAddress",
+    "serverInfoLanAddress",
+    "serverInfoUsername",
+    "serverInfoModeLan",
+    "serverInfoModePublic",
+    "serverInfoModeHybrid"
   ],
 
   "pl": [
@@ -985,7 +1081,15 @@
     "sourcePageFieldLanAddress",
     "sourcePageFieldPort",
     "sourcePageFieldPortHint",
-    "sourcePageFieldLanAddressHint"
+    "sourcePageFieldLanAddressHint",
+    "serverInfoTitle",
+    "serverInfoConnectionMode",
+    "serverInfoAddress",
+    "serverInfoLanAddress",
+    "serverInfoUsername",
+    "serverInfoModeLan",
+    "serverInfoModePublic",
+    "serverInfoModeHybrid"
   ],
 
   "pt": [
@@ -1046,7 +1150,15 @@
     "sourcePageFieldLanAddress",
     "sourcePageFieldPort",
     "sourcePageFieldPortHint",
-    "sourcePageFieldLanAddressHint"
+    "sourcePageFieldLanAddressHint",
+    "serverInfoTitle",
+    "serverInfoConnectionMode",
+    "serverInfoAddress",
+    "serverInfoLanAddress",
+    "serverInfoUsername",
+    "serverInfoModeLan",
+    "serverInfoModePublic",
+    "serverInfoModeHybrid"
   ],
 
   "ru": [
@@ -1094,7 +1206,15 @@
     "sourcePageFieldLanAddress",
     "sourcePageFieldPort",
     "sourcePageFieldPortHint",
-    "sourcePageFieldLanAddressHint"
+    "sourcePageFieldLanAddressHint",
+    "serverInfoTitle",
+    "serverInfoConnectionMode",
+    "serverInfoAddress",
+    "serverInfoLanAddress",
+    "serverInfoUsername",
+    "serverInfoModeLan",
+    "serverInfoModePublic",
+    "serverInfoModeHybrid"
   ],
 
   "tr": [
@@ -1172,7 +1292,15 @@
     "sourcePageFieldLanAddress",
     "sourcePageFieldPort",
     "sourcePageFieldPortHint",
-    "sourcePageFieldLanAddressHint"
+    "sourcePageFieldLanAddressHint",
+    "serverInfoTitle",
+    "serverInfoConnectionMode",
+    "serverInfoAddress",
+    "serverInfoLanAddress",
+    "serverInfoUsername",
+    "serverInfoModeLan",
+    "serverInfoModePublic",
+    "serverInfoModeHybrid"
   ],
 
   "vi": [
@@ -1250,7 +1378,15 @@
     "sourcePageFieldLanAddress",
     "sourcePageFieldPort",
     "sourcePageFieldPortHint",
-    "sourcePageFieldLanAddressHint"
+    "sourcePageFieldLanAddressHint",
+    "serverInfoTitle",
+    "serverInfoConnectionMode",
+    "serverInfoAddress",
+    "serverInfoLanAddress",
+    "serverInfoUsername",
+    "serverInfoModeLan",
+    "serverInfoModePublic",
+    "serverInfoModeHybrid"
   ],
 
   "zh": [

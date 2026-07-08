@@ -965,6 +965,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'e.g., 192.168.1.100'**
   String get sourcePageFieldLanAddressHint;
+
+  /// No description provided for @serverInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Server Information'**
+  String get serverInfoTitle;
+
+  /// No description provided for @serverInfoConnectionMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection Mode'**
+  String get serverInfoConnectionMode;
+
+  /// No description provided for @serverInfoAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Public Address'**
+  String get serverInfoAddress;
+
+  /// No description provided for @serverInfoLanAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'LAN Address'**
+  String get serverInfoLanAddress;
+
+  /// No description provided for @serverInfoUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get serverInfoUsername;
+
+  /// No description provided for @serverInfoModeLan.
+  ///
+  /// In en, this message translates to:
+  /// **'LAN'**
+  String get serverInfoModeLan;
+
+  /// No description provided for @serverInfoModePublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Public'**
+  String get serverInfoModePublic;
+
+  /// No description provided for @serverInfoModeHybrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Public + LAN'**
+  String get serverInfoModeHybrid;
 }
 
 class _AppLocalizationsDelegate

@@ -600,9 +600,9 @@ class _LogoutButton extends HookConsumerWidget {
 /// ✨ 彻底清除硬编码后的多语言自适应服务器信息面板
 void _showServerInfoBottomSheet(BuildContext context, SubsonicSettings source) {
   final theme = Theme.of(context);
-  final l = AppLocalizations.of(context); // 👈 完美调用多语言实例
+  final l = AppLocalizations.of(context); // 完美调用多语言实例
 
-  // 🧠 逻辑清洗与国际化语言绑定
+  // 逻辑清洗与国际化语言绑定
   String modeText = l.serverInfoModePublic;
   String finalAddress = source.address.toString();
 
@@ -642,7 +642,7 @@ void _showServerInfoBottomSheet(BuildContext context, SubsonicSettings source) {
             ),
             const SizedBox(height: 24),
             Text(
-              l.serverInfoTitle, // 👈 动态多语言：服务器信息
+              l.serverInfoTitle, // 动态多语言：服务器信息
               style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
@@ -671,4 +671,48 @@ void _showServerInfoBottomSheet(BuildContext context, SubsonicSettings source) {
       );
     },
   );
+}
+
+class _InfoTile extends StatelessWidget {
+  final String label;
+  final String value;
+  final IconData icon;
+
+  const _InfoTile({
+    required this.label, 
+    required this.value, 
+    required this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Container(
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surfaceContainerHighest.withOpacity(0.3),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: ListTile(
+          leading: Icon(icon, color: theme.colorScheme.primary),
+          title: Text(
+            label,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              value,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
