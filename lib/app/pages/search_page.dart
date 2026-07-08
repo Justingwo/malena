@@ -73,30 +73,31 @@ class SearchPage extends HookConsumerWidget {
       dismissOnCapturedTaps: true,
       child: Scaffold(
         appBar: AppBar(
-          // ✨ AppBar 现在只负责显示搜索标题，字体会自动适配
           title: Text(l.navigationTabsSearch),
           forceMaterialTransparency: true,
         ),
-        body: CustomScrollView(
-          slivers: [
-            // ✨ 搜索框从 AppBar 移出，直接作为第一个 Sliver
-            const SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-                child: _SearchBar(),
+        body: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+              child: _SearchBar(),
+            ),
+            Expanded(
+              child: CustomScrollView(
+                slivers: [
+                  if (!isSearching && genres != null && genres.isNotEmpty)
+                    SliverToBoxAdapter(child: _GenresSection(genres: genres.toList())),
+                  if (results != null && results.songs.isNotEmpty)
+                    _SongsSection(songs: results.songs),
+                  if (results != null && results.albums.isNotEmpty)
+                    _AlbumsSection(albums: results.albums),
+                  if (results != null && results.artists.isNotEmpty)
+                    _ArtistsSection(artists: results.artists),
+                  if (results != null)
+                    const SliverPadding(padding: EdgeInsets.only(bottom: 96))
+                ],
               ),
             ),
-            
-            if (!isSearching && genres != null && genres.isNotEmpty)
-              SliverToBoxAdapter(child: _GenresSection(genres: genres.toList())),
-            if (results != null && results.songs.isNotEmpty)
-              _SongsSection(songs: results.songs),
-            if (results != null && results.albums.isNotEmpty)
-              _AlbumsSection(albums: results.albums),
-            if (results != null && results.artists.isNotEmpty)
-              _ArtistsSection(artists: results.artists),
-            if (results != null)
-              const SliverPadding(padding: EdgeInsets.only(bottom: 96))
           ],
         ),
       ),
@@ -117,7 +118,6 @@ class _SearchBar extends HookConsumerWidget {
       height: 48,
       child: TextFormField(
         controller: controller,
-        // ✨ 强制指定为 bodyMedium，这是正常的输入框字体大小
         style: theme.textTheme.bodyMedium, 
         decoration: InputDecoration(
           hintText: l.searchInputPlaceholder,
