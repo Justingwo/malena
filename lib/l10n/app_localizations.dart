@@ -911,6 +911,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unknown Genre'**
   String get genreUnknown;
+
+  /// No description provided for @sourcePageConnectionModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection Mode'**
+  String get sourcePageConnectionModeTitle;
+
+  /// No description provided for @sourcePageConnectionModePublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Public Mode'**
+  String get sourcePageConnectionModePublic;
+
+  /// No description provided for @sourcePageConnectionModeLan.
+  ///
+  /// In en, this message translates to:
+  /// **'LAN Mode'**
+  String get sourcePageConnectionModeLan;
+
+  /// No description provided for @sourcePageConnectionModeHybrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Public + LAN'**
+  String get sourcePageConnectionModeHybrid;
+
+  /// No description provided for @sourcePageServerConfigTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Server Configuration'**
+  String get sourcePageServerConfigTitle;
+
+  /// No description provided for @sourcePageFieldLanAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'LAN Address'**
+  String get sourcePageFieldLanAddress;
+
+  /// No description provided for @sourcePageFieldPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Port'**
+  String get sourcePageFieldPort;
+
+  /// No description provided for @sourcePageFieldPortHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Navidrome Default: 4533'**
+  String get sourcePageFieldPortHint;
+
+  /// No description provided for @sourcePageFieldLanAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., 192.168.1.100'**
+  String get sourcePageFieldLanAddressHint;
 }
 
 class _AppLocalizationsDelegate

@@ -217,17 +217,17 @@ class SourcePage extends HookConsumerWidget {
                   ),
                 ),
 
-                // ─── ✨ 5. 表单配置大标题 ───
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, top: 4),
-                  child: Text(
-                    l.sourcePageServerConfigTitle, // ✨ 国际化：'服务器配置'
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: theme.colorScheme.primary,
-                    ),
-                  ),
-                ),
+                // ✨ 修正后的代码：
+Padding(
+  padding: const EdgeInsets.only(left: 16, right: 16, top: 4),
+  child: Text(
+    l.sourcePageServerConfigTitle,
+    style: theme.textTheme.titleMedium?.copyWith(
+      fontWeight: FontWeight.bold,
+      color: theme.colorScheme.primary,
+    ),
+  ),
+),
 
                 // 📥 框 1: 服务名称 (全模式通用)
                 _LabeledFormInput(

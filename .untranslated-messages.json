@@ -65,7 +65,16 @@
     "genreFolk",
     "genreIndie",
     "genreVocaloid",
-    "genreUnknown"
+    "genreUnknown",
+    "sourcePageConnectionModeTitle",
+    "sourcePageConnectionModePublic",
+    "sourcePageConnectionModeLan",
+    "sourcePageConnectionModeHybrid",
+    "sourcePageServerConfigTitle",
+    "sourcePageFieldLanAddress",
+    "sourcePageFieldPort",
+    "sourcePageFieldPortHint",
+    "sourcePageFieldLanAddressHint"
   ],
 
   "ca": [
@@ -134,7 +143,16 @@
     "genreFolk",
     "genreIndie",
     "genreVocaloid",
-    "genreUnknown"
+    "genreUnknown",
+    "sourcePageConnectionModeTitle",
+    "sourcePageConnectionModePublic",
+    "sourcePageConnectionModeLan",
+    "sourcePageConnectionModeHybrid",
+    "sourcePageServerConfigTitle",
+    "sourcePageFieldLanAddress",
+    "sourcePageFieldPort",
+    "sourcePageFieldPortHint",
+    "sourcePageFieldLanAddressHint"
   ],
 
   "cs": [
@@ -188,7 +206,16 @@
     "genreFolk",
     "genreIndie",
     "genreVocaloid",
-    "genreUnknown"
+    "genreUnknown",
+    "sourcePageConnectionModeTitle",
+    "sourcePageConnectionModePublic",
+    "sourcePageConnectionModeLan",
+    "sourcePageConnectionModeHybrid",
+    "sourcePageServerConfigTitle",
+    "sourcePageFieldLanAddress",
+    "sourcePageFieldPort",
+    "sourcePageFieldPortHint",
+    "sourcePageFieldLanAddressHint"
   ],
 
   "da": [
@@ -267,7 +294,16 @@
     "genreFolk",
     "genreIndie",
     "genreVocaloid",
-    "genreUnknown"
+    "genreUnknown",
+    "sourcePageConnectionModeTitle",
+    "sourcePageConnectionModePublic",
+    "sourcePageConnectionModeLan",
+    "sourcePageConnectionModeHybrid",
+    "sourcePageServerConfigTitle",
+    "sourcePageFieldLanAddress",
+    "sourcePageFieldPort",
+    "sourcePageFieldPortHint",
+    "sourcePageFieldLanAddressHint"
   ],
 
   "de": [
@@ -308,7 +344,16 @@
     "genreFolk",
     "genreIndie",
     "genreVocaloid",
-    "genreUnknown"
+    "genreUnknown",
+    "sourcePageConnectionModeTitle",
+    "sourcePageConnectionModePublic",
+    "sourcePageConnectionModeLan",
+    "sourcePageConnectionModeHybrid",
+    "sourcePageServerConfigTitle",
+    "sourcePageFieldLanAddress",
+    "sourcePageFieldPort",
+    "sourcePageFieldPortHint",
+    "sourcePageFieldLanAddressHint"
   ],
 
   "es": [
@@ -370,7 +415,16 @@
     "genreFolk",
     "genreIndie",
     "genreVocaloid",
-    "genreUnknown"
+    "genreUnknown",
+    "sourcePageConnectionModeTitle",
+    "sourcePageConnectionModePublic",
+    "sourcePageConnectionModeLan",
+    "sourcePageConnectionModeHybrid",
+    "sourcePageServerConfigTitle",
+    "sourcePageFieldLanAddress",
+    "sourcePageFieldPort",
+    "sourcePageFieldPortHint",
+    "sourcePageFieldLanAddressHint"
   ],
 
   "fr": [
@@ -439,7 +493,16 @@
     "genreFolk",
     "genreIndie",
     "genreVocaloid",
-    "genreUnknown"
+    "genreUnknown",
+    "sourcePageConnectionModeTitle",
+    "sourcePageConnectionModePublic",
+    "sourcePageConnectionModeLan",
+    "sourcePageConnectionModeHybrid",
+    "sourcePageServerConfigTitle",
+    "sourcePageFieldLanAddress",
+    "sourcePageFieldPort",
+    "sourcePageFieldPortHint",
+    "sourcePageFieldLanAddressHint"
   ],
 
   "gl": [
@@ -478,7 +541,16 @@
     "genreFolk",
     "genreIndie",
     "genreVocaloid",
-    "genreUnknown"
+    "genreUnknown",
+    "sourcePageConnectionModeTitle",
+    "sourcePageConnectionModePublic",
+    "sourcePageConnectionModeLan",
+    "sourcePageConnectionModeHybrid",
+    "sourcePageServerConfigTitle",
+    "sourcePageFieldLanAddress",
+    "sourcePageFieldPort",
+    "sourcePageFieldPortHint",
+    "sourcePageFieldLanAddressHint"
   ],
 
   "it": [
@@ -547,7 +619,16 @@
     "genreFolk",
     "genreIndie",
     "genreVocaloid",
-    "genreUnknown"
+    "genreUnknown",
+    "sourcePageConnectionModeTitle",
+    "sourcePageConnectionModePublic",
+    "sourcePageConnectionModeLan",
+    "sourcePageConnectionModeHybrid",
+    "sourcePageServerConfigTitle",
+    "sourcePageFieldLanAddress",
+    "sourcePageFieldPort",
+    "sourcePageFieldPortHint",
+    "sourcePageFieldLanAddressHint"
   ],
 
   "ja": [
@@ -661,7 +742,16 @@
     "genreFolk",
     "genreIndie",
     "genreVocaloid",
-    "genreUnknown"
+    "genreUnknown",
+    "sourcePageConnectionModeTitle",
+    "sourcePageConnectionModePublic",
+    "sourcePageConnectionModeLan",
+    "sourcePageConnectionModeHybrid",
+    "sourcePageServerConfigTitle",
+    "sourcePageFieldLanAddress",
+    "sourcePageFieldPort",
+    "sourcePageFieldPortHint",
+    "sourcePageFieldLanAddressHint"
   ],
 
   "nb": [
@@ -730,7 +820,16 @@
     "genreFolk",
     "genreIndie",
     "genreVocaloid",
-    "genreUnknown"
+    "genreUnknown",
+    "sourcePageConnectionModeTitle",
+    "sourcePageConnectionModePublic",
+    "sourcePageConnectionModeLan",
+    "sourcePageConnectionModeHybrid",
+    "sourcePageServerConfigTitle",
+    "sourcePageFieldLanAddress",
+    "sourcePageFieldPort",
+    "sourcePageFieldPortHint",
+    "sourcePageFieldLanAddressHint"
   ],
 
   "pa": [
@@ -799,7 +898,16 @@
     "genreFolk",
     "genreIndie",
     "genreVocaloid",
-    "genreUnknown"
+    "genreUnknown",
+    "sourcePageConnectionModeTitle",
+    "sourcePageConnectionModePublic",
+    "sourcePageConnectionModeLan",
+    "sourcePageConnectionModeHybrid",
+    "sourcePageServerConfigTitle",
+    "sourcePageFieldLanAddress",
+    "sourcePageFieldPort",
+    "sourcePageFieldPortHint",
+    "sourcePageFieldLanAddressHint"
   ],
 
   "pl": [
@@ -868,7 +976,16 @@
     "genreFolk",
     "genreIndie",
     "genreVocaloid",
-    "genreUnknown"
+    "genreUnknown",
+    "sourcePageConnectionModeTitle",
+    "sourcePageConnectionModePublic",
+    "sourcePageConnectionModeLan",
+    "sourcePageConnectionModeHybrid",
+    "sourcePageServerConfigTitle",
+    "sourcePageFieldLanAddress",
+    "sourcePageFieldPort",
+    "sourcePageFieldPortHint",
+    "sourcePageFieldLanAddressHint"
   ],
 
   "pt": [
@@ -920,7 +1037,16 @@
     "genreFolk",
     "genreIndie",
     "genreVocaloid",
-    "genreUnknown"
+    "genreUnknown",
+    "sourcePageConnectionModeTitle",
+    "sourcePageConnectionModePublic",
+    "sourcePageConnectionModeLan",
+    "sourcePageConnectionModeHybrid",
+    "sourcePageServerConfigTitle",
+    "sourcePageFieldLanAddress",
+    "sourcePageFieldPort",
+    "sourcePageFieldPortHint",
+    "sourcePageFieldLanAddressHint"
   ],
 
   "ru": [
@@ -959,7 +1085,16 @@
     "genreFolk",
     "genreIndie",
     "genreVocaloid",
-    "genreUnknown"
+    "genreUnknown",
+    "sourcePageConnectionModeTitle",
+    "sourcePageConnectionModePublic",
+    "sourcePageConnectionModeLan",
+    "sourcePageConnectionModeHybrid",
+    "sourcePageServerConfigTitle",
+    "sourcePageFieldLanAddress",
+    "sourcePageFieldPort",
+    "sourcePageFieldPortHint",
+    "sourcePageFieldLanAddressHint"
   ],
 
   "tr": [
@@ -1028,7 +1163,16 @@
     "genreFolk",
     "genreIndie",
     "genreVocaloid",
-    "genreUnknown"
+    "genreUnknown",
+    "sourcePageConnectionModeTitle",
+    "sourcePageConnectionModePublic",
+    "sourcePageConnectionModeLan",
+    "sourcePageConnectionModeHybrid",
+    "sourcePageServerConfigTitle",
+    "sourcePageFieldLanAddress",
+    "sourcePageFieldPort",
+    "sourcePageFieldPortHint",
+    "sourcePageFieldLanAddressHint"
   ],
 
   "vi": [
@@ -1097,7 +1241,16 @@
     "genreFolk",
     "genreIndie",
     "genreVocaloid",
-    "genreUnknown"
+    "genreUnknown",
+    "sourcePageConnectionModeTitle",
+    "sourcePageConnectionModePublic",
+    "sourcePageConnectionModeLan",
+    "sourcePageConnectionModeHybrid",
+    "sourcePageServerConfigTitle",
+    "sourcePageFieldLanAddress",
+    "sourcePageFieldPort",
+    "sourcePageFieldPortHint",
+    "sourcePageFieldLanAddressHint"
   ],
 
   "zh": [

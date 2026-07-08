@@ -494,4 +494,31 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get genreUnknown => 'Unknown Genre';
+
+  @override
+  String get sourcePageConnectionModeTitle => 'Connection Mode';
+
+  @override
+  String get sourcePageConnectionModePublic => 'Public Mode';
+
+  @override
+  String get sourcePageConnectionModeLan => 'LAN Mode';
+
+  @override
+  String get sourcePageConnectionModeHybrid => 'Public + LAN';
+
+  @override
+  String get sourcePageServerConfigTitle => 'Server Configuration';
+
+  @override
+  String get sourcePageFieldLanAddress => 'LAN Address';
+
+  @override
+  String get sourcePageFieldPort => 'Port';
+
+  @override
+  String get sourcePageFieldPortHint => 'Navidrome Default: 4533';
+
+  @override
+  String get sourcePageFieldLanAddressHint => 'e.g., 192.168.1.100';
 }

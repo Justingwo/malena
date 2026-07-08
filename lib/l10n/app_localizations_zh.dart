@@ -478,4 +478,31 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get genreUnknown => '未知流派';
+
+  @override
+  String get sourcePageConnectionModeTitle => '连接模式';
+
+  @override
+  String get sourcePageConnectionModePublic => '公网模式';
+
+  @override
+  String get sourcePageConnectionModeLan => '局域网模式';
+
+  @override
+  String get sourcePageConnectionModeHybrid => '公网+局域网';
+
+  @override
+  String get sourcePageServerConfigTitle => '服务器配置';
+
+  @override
+  String get sourcePageFieldLanAddress => '局域网地址';
+
+  @override
+  String get sourcePageFieldPort => '端口';
+
+  @override
+  String get sourcePageFieldPortHint => 'Navidrome 默认: 4533';
+
+  @override
+  String get sourcePageFieldLanAddressHint => '例如: 192.168.1.100';
 }
