@@ -12,6 +12,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../log.dart';
 import '../../models/support.dart';
+import '../../models/settings.dart';
 import '../../services/settings_service.dart';
 import '../../state/init.dart';
 import '../../state/settings.dart';
@@ -28,7 +29,8 @@ class SettingsPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final activeSource = ref.watch(settingsServiceProvider.select((value) => value.activeSource));
+    final activeSource = ref
+        .watch(settingsServiceProvider.select((value) => value.activeSource));
     return Scaffold(
       appBar: AppBar(
         title: Text(l.navigationTabsSettings),
@@ -72,10 +74,9 @@ class _Section extends StatelessWidget {
         const SizedBox(height: 8),
         // ✨ 一个部分完了直接一个横贯的分割线
         Divider(
-          height: 1, 
-          thickness: 1, 
-          color: theme.colorScheme.outlineVariant.withOpacity(0.4)
-        ),
+            height: 1,
+            thickness: 1,
+            color: theme.colorScheme.outlineVariant.withOpacity(0.4)),
       ],
     );
   }
@@ -146,32 +147,38 @@ class _About extends HookConsumerWidget {
                 style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
               ),
               const SizedBox(width: 4),
-              const Icon(Icons.chevron_right_rounded, size: 20, color: Colors.grey),
+              const Icon(Icons.chevron_right_rounded,
+                  size: 20, color: Colors.grey),
             ],
           ),
         ),
         ListTile(
           leading: const Icon(Icons.gavel_rounded),
           title: Text(l.settingsAboutActionsLicenses),
-          trailing: const Icon(Icons.chevron_right_rounded, size: 20, color: Colors.grey),
+          trailing: const Icon(Icons.chevron_right_rounded,
+              size: 20, color: Colors.grey),
           onTap: () {},
         ),
         ListTile(
           leading: const Icon(Icons.home_rounded),
           title: Text(l.settingsAboutActionsProjectHomepage),
-          trailing: const Icon(Icons.open_in_new_rounded, size: 20, color: Colors.grey),
-          onTap: () => launchUrl(_homepage, mode: LaunchMode.externalApplication),
+          trailing: const Icon(Icons.open_in_new_rounded,
+              size: 20, color: Colors.grey),
+          onTap: () =>
+              launchUrl(_homepage, mode: LaunchMode.externalApplication),
         ),
         ListTile(
           leading: const Icon(Icons.favorite_outline_rounded),
           title: Text(l.settingsAboutActionsSupport),
-          trailing: const Icon(Icons.open_in_new_rounded, size: 20, color: Colors.grey),
+          trailing: const Icon(Icons.open_in_new_rounded,
+              size: 20, color: Colors.grey),
           onTap: () => launchUrl(_donate, mode: LaunchMode.externalApplication),
         ),
         ListTile(
           leading: const Icon(Icons.share_rounded),
           title: Text(l.settingsAboutShareLogs),
-          trailing: const Icon(Icons.chevron_right_rounded, size: 20, color: Colors.grey),
+          trailing: const Icon(Icons.chevron_right_rounded,
+              size: 20, color: Colors.grey),
           onTap: () async {
             final files = await logFiles();
             if (files.isEmpty) return;
@@ -280,7 +287,8 @@ class _MaxBitrateOption extends HookConsumerWidget {
         children: [
           Text(
             _bitrateText(l, bitrate),
-            style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 14),
+            style: TextStyle(
+                color: theme.colorScheme.onSurfaceVariant, fontSize: 14),
           ),
           const SizedBox(width: 4),
           const Icon(Icons.unfold_more_rounded, size: 20, color: Colors.grey),
@@ -330,7 +338,8 @@ class _StreamFormat extends HookConsumerWidget {
         children: [
           Text(
             streamFormat ?? l.settingsNetworkOptionsStreamFormatServerDefault,
-            style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 14),
+            style: TextStyle(
+                color: theme.colorScheme.onSurfaceVariant, fontSize: 14),
           ),
           const SizedBox(width: 4),
           const Icon(Icons.unfold_more_rounded, size: 20, color: Colors.grey),
@@ -370,10 +379,10 @@ class _ThemeSelector extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final currentTheme = ref.watch(themeModeProvider);
     final theme = Theme.of(context);
-    
+
     // ✨ 修复 1：必须先获取多语言实例，下面才能调用 l.xxx
     final l = AppLocalizations.of(context);
-    
+
     String getThemeName(AppThemeMode mode) {
       switch (mode) {
         case AppThemeMode.material3:
@@ -396,7 +405,8 @@ class _ThemeSelector extends HookConsumerWidget {
         children: [
           Text(
             getThemeName(currentTheme),
-            style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 14),
+            style: TextStyle(
+                color: theme.colorScheme.onSurfaceVariant, fontSize: 14),
           ),
           const SizedBox(width: 4),
           const Icon(Icons.unfold_more_rounded, size: 20, color: Colors.grey),
@@ -412,14 +422,15 @@ class _ThemeSelector extends HookConsumerWidget {
             options: AppThemeMode.values
                 .map((opt) => MultiChoiceOption.string(
                       title: getThemeName(opt),
-                      option: opt.name, 
+                      option: opt.name,
                     ))
                 .toIList(),
           ),
         );
 
         if (value != null) {
-          ref.read(themeModeProvider.notifier).state = AppThemeMode.values.byName(value);
+          ref.read(themeModeProvider.notifier).state =
+              AppThemeMode.values.byName(value);
         }
       },
     );
@@ -474,24 +485,35 @@ class _Sources extends HookConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
-                  icon: const Icon(Icons.edit_rounded, size: 20, color: Colors.grey),
-                  onPressed: () => context.pushRoute(SourceRoute(id: source.id)),
+                  icon: const Icon(Icons.info_outline_rounded,
+                      size: 20, color: Colors.grey),
+                  onPressed: () {
+                    // 强制转换为 SubsonicSettings 强类型以提取局域网扩展字段
+                    if (source is SubsonicSettings) {
+                      _showServerInfoBottomSheet(context, source);
+                    }
+                  },
                 ),
                 Radio<int>(
                   value: source.id,
                   groupValue: activeSource?.id,
                   onChanged: (value) {
-                    ref.read(settingsServiceProvider.notifier).setActiveSource(source.id);
+                    ref
+                        .read(settingsServiceProvider.notifier)
+                        .setActiveSource(source.id);
                   },
                 ),
               ],
             ),
-            onTap: () => ref.read(settingsServiceProvider.notifier).setActiveSource(source.id),
+            onTap: () => ref
+                .read(settingsServiceProvider.notifier)
+                .setActiveSource(source.id),
           ),
         ListTile(
           leading: const Icon(Icons.add_circle_outline_rounded),
           title: Text(l.settingsServersActionsAdd),
-          trailing: const Icon(Icons.chevron_right_rounded, size: 20, color: Colors.grey),
+          trailing: const Icon(Icons.chevron_right_rounded,
+              size: 20, color: Colors.grey),
           onTap: () {
             context.pushRoute(SourceRoute());
           },
@@ -500,7 +522,8 @@ class _Sources extends HookConsumerWidget {
           ListTile(
             leading: const Icon(Icons.bug_report_rounded),
             title: const Text('Add TEST'),
-            trailing: const Icon(Icons.chevron_right_rounded, size: 20, color: Colors.grey),
+            trailing: const Icon(Icons.chevron_right_rounded,
+                size: 20, color: Colors.grey),
             onTap: () {
               ref.read(settingsServiceProvider.notifier).addTestSource('TEST');
             },
@@ -543,7 +566,7 @@ class _LogoutButton extends HookConsumerWidget {
                 // 2. 弹窗标题[cite: 1]
                 title: Text(l.settingsServersActionsLogout),
                 // 3. 弹窗内容提示[cite: 1]
-                content: Text(l.settingsServersDialogDisconnectConfirm), 
+                content: Text(l.settingsServersDialogDisconnectConfirm),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(false),
@@ -554,7 +577,7 @@ class _LogoutButton extends HookConsumerWidget {
                     onPressed: () => Navigator.of(context).pop(true),
                     // 5. 通用确认[cite: 1]
                     child: Text(
-                      l.dialogActionsConfirm, 
+                      l.dialogActionsConfirm,
                       style: TextStyle(color: theme.colorScheme.primary),
                     ),
                   ),
@@ -563,11 +586,89 @@ class _LogoutButton extends HookConsumerWidget {
             );
 
             if (confirm == true) {
-              ref.read(settingsServiceProvider.notifier).setActiveSource(0); //[cite: 1]
+              ref
+                  .read(settingsServiceProvider.notifier)
+                  .setActiveSource(0); //[cite: 1]
             }
           },
         ),
       ),
     );
   }
+}
+
+/// ✨ 彻底清除硬编码后的多语言自适应服务器信息面板
+void _showServerInfoBottomSheet(BuildContext context, SubsonicSettings source) {
+  final theme = Theme.of(context);
+  final l = AppLocalizations.of(context); // 👈 完美调用多语言实例
+
+  // 🧠 逻辑清洗与国际化语言绑定
+  String modeText = l.serverInfoModePublic;
+  String finalAddress = source.address.toString();
+
+  if (source.lanAddress != null && source.lanAddress!.isNotEmpty) {
+    if (source.address.toString().contains(source.lanAddress!)) {
+      modeText = l.serverInfoModeLan;
+      finalAddress = '${source.lanAddress}:${source.lanPort ?? "4533"}';
+    } else {
+      modeText = l.serverInfoModeHybrid;
+    }
+  }
+
+  showModalBottomSheet(
+    context: context,
+    useSafeArea: true,
+    isScrollControlled: true,
+    backgroundColor: theme.colorScheme.surface,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    builder: (context) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.onSurfaceVariant.withOpacity(0.4),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              l.serverInfoTitle, // 👈 动态多语言：服务器信息
+              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            
+            // 1. 连接模式条目
+            _InfoTile(label: l.serverInfoConnectionMode, value: modeText, icon: Icons.lan_rounded),
+            
+            // 2. 动态主地址条目
+            _InfoTile(label: l.serverInfoAddress, value: finalAddress, icon: Icons.cloud_queue_rounded),
+            
+            // 3. 局域网专属地址条目
+            if (modeText == l.serverInfoModeHybrid)
+              _InfoTile(
+                label: l.serverInfoLanAddress, 
+                value: '${source.lanAddress}:${source.lanPort ?? "4533"}', 
+                icon: Icons.router_rounded
+              ),
+              
+            // 4. 用户名条目
+            _InfoTile(label: l.serverInfoUsername, value: source.username, icon: Icons.person_outline_rounded),
+            
+            const SizedBox(height: 16),
+          ],
+        ),
+      );
+    },
+  );
 }

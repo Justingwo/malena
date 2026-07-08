@@ -332,5 +332,21 @@
   "sourcePageFieldPortHint": "Navidrome 默认: 4533",
   "@sourcePageFieldPortHint": {},
   "sourcePageFieldLanAddressHint": "例如: 192.168.1.100",
-  "@sourcePageFieldLanAddressHint": {}
+  "@sourcePageFieldLanAddressHint": {},
+  "serverInfoTitle": "服务器信息",
+  "@serverInfoTitle":{},
+  "serverInfoConnectionMode": "连接模式",
+  "@serverInfoConnectionMode":{},
+  "serverInfoAddress": "公网地址",
+  "@serverInfoAddress":{},
+  "serverInfoLanAddress": "局域网地址",
+  "@serverInfoLanAddress":{},
+  "serverInfoUsername": "用户名",
+  "@serverInfoUsername":{},
+  "serverInfoModeLan": "局域网",
+  "@serverInfoModeLan":{},
+  "serverInfoModePublic": "公网",
+  "@serverInfoModePublic":{},
+  "serverInfoModeHybrid": "公网 + 局域网",
+  "@serverInfoModeHybrid":{}
 }

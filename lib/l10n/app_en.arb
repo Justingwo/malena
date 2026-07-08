@@ -366,5 +366,21 @@
   "sourcePageFieldPortHint": "Navidrome Default: 4533",
   "@sourcePageFieldPortHint": {},
   "sourcePageFieldLanAddressHint": "e.g., 192.168.1.100",
-  "@sourcePageFieldLanAddressHint": {}
+  "@sourcePageFieldLanAddressHint": {},
+  "serverInfoTitle": "Server Information",
+  "@serverInfoTitle":{},
+  "serverInfoConnectionMode": "Connection Mode",
+  "@serverInfoConnectionMode":{},
+  "serverInfoAddress": "Public Address",
+  "@serverInfoAddress":{},
+  "serverInfoLanAddress": "LAN Address",
+  "@serverInfoLanAddress":{},
+  "serverInfoUsername": "Username",
+  "@serverInfoUsername":{},
+  "serverInfoModeLan": "LAN",
+  "@serverInfoModeLan":{},
+  "serverInfoModePublic": "Public",
+  "@serverInfoModePublic":{},
+  "serverInfoModeHybrid": "Public + LAN",
+  "@serverInfoModeHybrid":{}
 }
