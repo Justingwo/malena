@@ -921,19 +921,19 @@ abstract class AppLocalizations {
   /// No description provided for @sourcePageConnectionModePublic.
   ///
   /// In en, this message translates to:
-  /// **'Public Mode'**
+  /// **'Public'**
   String get sourcePageConnectionModePublic;
 
   /// No description provided for @sourcePageConnectionModeLan.
   ///
   /// In en, this message translates to:
-  /// **'LAN Mode'**
+  /// **'LAN'**
   String get sourcePageConnectionModeLan;
 
   /// No description provided for @sourcePageConnectionModeHybrid.
   ///
   /// In en, this message translates to:
-  /// **'Public + LAN'**
+  /// **'Public+LAN'**
   String get sourcePageConnectionModeHybrid;
 
   /// No description provided for @sourcePageServerConfigTitle.

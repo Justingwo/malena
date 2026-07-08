@@ -483,10 +483,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sourcePageConnectionModeTitle => '连接模式';
 
   @override
-  String get sourcePageConnectionModePublic => '公网模式';
+  String get sourcePageConnectionModePublic => '公网';
 
   @override
-  String get sourcePageConnectionModeLan => '局域网模式';
+  String get sourcePageConnectionModeLan => '局域网';
 
   @override
   String get sourcePageConnectionModeHybrid => '公网+局域网';

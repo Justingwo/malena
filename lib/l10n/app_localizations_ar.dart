@@ -510,13 +510,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sourcePageConnectionModeTitle => 'Connection Mode';
 
   @override
-  String get sourcePageConnectionModePublic => 'Public Mode';
+  String get sourcePageConnectionModePublic => 'Public';
 
   @override
-  String get sourcePageConnectionModeLan => 'LAN Mode';
+  String get sourcePageConnectionModeLan => 'LAN';
 
   @override
-  String get sourcePageConnectionModeHybrid => 'Public + LAN';
+  String get sourcePageConnectionModeHybrid => 'Public+LAN';
 
   @override
   String get sourcePageServerConfigTitle => 'Server Configuration';
