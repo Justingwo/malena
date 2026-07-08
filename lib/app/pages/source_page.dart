@@ -34,21 +34,19 @@ class SourcePage extends HookConsumerWidget {
     ));
     final form = useState(GlobalKey<FormState>()).value;
     final theme = Theme.of(context);
-    final l = AppLocalizations.of(context);
+    final l = AppLocalizations.of(context); // ✨ 完美的全局本地化依赖
     final isSaving = useState(false);
     final isDeleting = useState(false);
 
-    // ✨ 2. 初始化连接模式状态，如果原有的地址包含内网特殊特征可自行在此判定，默认初始化为公网
+    // ✨ 2. 初始化连接模式状态
     final connectionMode = useState<ConnectionMode>(ConnectionMode.public);
 
-    // ✨ 3. 将六个全量输入框的 TextEditingController 提升到页面根部
-    // 原有的 4 个通用字段直接读取 initialValue
+    // ✨ 3. 输入框控制器初始化，完全保留原有数据的 initialValue 回填
     final nameController = useTextEditingController(text: source?.name);
     final addressController = useTextEditingController(text: source?.address.toString());
     final usernameController = useTextEditingController(text: source?.username);
     final passwordController = useTextEditingController(text: source?.password);
     
-    // 新增的 2 个内网穿透与多节点扩展字段
     final lanAddressController = useTextEditingController();
     final portController = useTextEditingController();
 
@@ -123,8 +121,7 @@ class SourcePage extends HookConsumerWidget {
                       try {
                         isSaving.value = true;
                         
-                        // 🧪 提示：你在这里可以根据 connectionMode.value 的不同，
-                        // 来有条件地组装 addressController.text 和端口等发给下游数据库。
+                        // 🧪 提示：下游的底层数据库持久化保存时，你可以根据连接模式动态裁剪组合字符串
                         final finalAddressStr = addressController.text.trim();
 
                         if (source != null) {
@@ -188,14 +185,14 @@ class SourcePage extends HookConsumerWidget {
                   ),
                 ),
                 
-                // ─── ✨ 4. 插入全新设计的模式选择器 (SegmentedButton) ───
+                // ─── ✨ 4. 插入完全国际化的分段连接模式选择器 ───
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '连接模式',
+                        l.sourcePageConnectionModeTitle, // ✨ 国际化：'连接模式'
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: theme.colorScheme.primary,
@@ -205,10 +202,10 @@ class SourcePage extends HookConsumerWidget {
                       SizedBox(
                         width: double.infinity,
                         child: SegmentedButton<ConnectionMode>(
-                          segments: const [
-                            ButtonSegment(value: ConnectionMode.public, label: Text('公网模式')),
-                            ButtonSegment(value: ConnectionMode.lan, label: Text('局域网模式')),
-                            ButtonSegment(value: ConnectionMode.hybrid, label: Text('公网+局域网')),
+                          segments: [
+                            ButtonSegment(value: ConnectionMode.public, label: Text(l.sourcePageConnectionModePublic)), // ✨ '公网模式'
+                            ButtonSegment(value: ConnectionMode.lan, label: Text(l.sourcePageConnectionModeLan)),       // ✨ '局域网模式'
+                            ButtonSegment(value: ConnectionMode.hybrid, label: Text(l.sourcePageConnectionModeHybrid)), // ✨ '公网+局域网'
                           ],
                           selected: {connectionMode.value},
                           onSelectionChanged: (newSelection) {
@@ -220,6 +217,18 @@ class SourcePage extends HookConsumerWidget {
                   ),
                 ),
 
+                // ─── ✨ 5. 表单配置大标题 ───
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, top: 4),
+                  child: Text(
+                    l.sourcePageServerConfigTitle, // ✨ 国际化：'服务器配置'
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                ),
+
                 // 📥 框 1: 服务名称 (全模式通用)
                 _LabeledFormInput(
                   controller: nameController,
@@ -227,12 +236,12 @@ class SourcePage extends HookConsumerWidget {
                   required: true,
                 ),
 
-                // 📥 框 2: 地址框 (全模式通用，但文案自适应联动变化)
+                // 📥 框 2: 地址输入框 (全模式通用，但标签文本会自适应跟着连接模式做智能联动)
                 _LabeledFormInput(
                   controller: addressController,
                   label: connectionMode.value == ConnectionMode.lan 
-                      ? '局域网地址' 
-                      : l.settingsServersFieldsAddress,
+                      ? l.sourcePageFieldLanAddress           // ✨ 局域网模式下变为 '局域网地址'
+                      : l.settingsServersFieldsAddress,       // 公网/双模下为标准 '地址'
                   keyboardType: TextInputType.url,
                   autofillHints: const [AutofillHints.url],
                   required: true,
@@ -244,11 +253,12 @@ class SourcePage extends HookConsumerWidget {
                   },
                 ),
 
-                // 📥 框 3: 局域网地址 (🛡️ 仅在 [公网+局域网] 混合双模下弹射显示)
+                // 📥 框 3: 局域网地址 (🛡️ 仅在 [公网+局域网] 混合双模下，动态弹射展示)
                 if (connectionMode.value == ConnectionMode.hybrid)
                   _LabeledFormInput(
                     controller: lanAddressController,
-                    label: '局域网地址',
+                    label: l.sourcePageFieldLanAddress, // ✨ 国际化：'局域网地址'
+                    hint: l.sourcePageFieldLanAddressHint, // ✨ 提示：'例如: 192.168.1.100'
                     required: true,
                     keyboardType: TextInputType.url,
                     validator: (value, label) {
@@ -259,12 +269,13 @@ class SourcePage extends HookConsumerWidget {
                     },
                   ),
 
-                // 📥 框 4: 端口框 (🛡️ 在 [局域网模式] 或 [公网+局域网] 混合双模下显示)
+                // 📥 框 4: 端口框 (🛡️ 在 [局域网模式] 或 [公网+局域网] 混合双模下，弹射显示)
                 if (connectionMode.value == ConnectionMode.lan ||
                     connectionMode.value == ConnectionMode.hybrid)
                   _LabeledFormInput(
                     controller: portController,
-                    label: '端口',
+                    label: l.sourcePageFieldPort, // ✨ 国际化：'端口'
+                    hint: l.sourcePageFieldPortHint, // ✨ 提示：'Navidrome 默认: 4533'
                     required: true,
                     keyboardType: TextInputType.number,
                   ),
@@ -298,10 +309,11 @@ class SourcePage extends HookConsumerWidget {
   }
 }
 
-/// 💡 5. 重构局部高级输入框组件，摆脱传统的固化实例锁死限制
+/// 💡 规范化内聚输入框，完美保留原作者表单验证链条
 class _LabeledFormInput extends StatelessWidget {
   final TextEditingController controller;
   final String label;
+  final String? hint; // ✨ 允许传入国际化 Hint 占位提示符
   final bool obscureText;
   final bool required;
   final TextInputType? keyboardType;
@@ -311,6 +323,7 @@ class _LabeledFormInput extends StatelessWidget {
   const _LabeledFormInput({
     required this.controller,
     required this.label,
+    this.hint,
     this.obscureText = false,
     this.required = false,
     this.keyboardType,
@@ -342,7 +355,13 @@ class _LabeledFormInput extends StatelessWidget {
             obscureText: obscureText,
             keyboardType: keyboardType,
             autofillHints: autofillHints,
-            style: theme.textTheme.bodyMedium, // 贴合我们之前修复过的输入框常规字体规范
+            style: theme.textTheme.bodyMedium, // 遵循全局输入框 bodyMedium 常规字体大小规范
+            decoration: hint != null ? InputDecoration(
+              hintText: hint,
+              hintStyle: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant.withOpacity(0.6),
+              ),
+            ) : null,
             validator: (value) {
               String? error;
               if (required) {
