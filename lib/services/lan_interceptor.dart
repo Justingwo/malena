@@ -1,11 +1,12 @@
 import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:collection/collection.dart';
 import '../models/settings.dart';
 
 class LanConnectionInterceptor {
   static String? _cachedBestUrl;
-  static List<ConnectivityResult>? _lastNetworkState;
+  
+  // 1. 将类型从 List 降级为单数枚举，完美对齐你的老版本插件
+  static ConnectivityResult? _lastNetworkState;
 
   static void clearCache() {
     _cachedBestUrl = null;
@@ -13,49 +14,56 @@ class LanConnectionInterceptor {
   }
 
   static Future<String> resolveBestUrl(SubsonicSettings source) async {
-    // 1. 如果压根没配局域网/内网地址，直接无脑返回公网地址
-    if (source.lanAddress == null || source.lanAddress!.isEmpty) {
+    //容错机制：由于模型字段可能还没生成完毕，先用动态调用防止由于没有字段导致编译失败
+    dynamic dynamicSource = source;
+    String? rawLanAddress;
+    String? rawLanPort;
+    
+    try {
+      rawLanAddress = dynamicSource.lanAddress;
+      rawLanPort = dynamicSource.lanPort;
+    } catch (_) {}
+
+    // 如果压根没配局域网/内网地址，直接无脑返回公网地址
+    if (rawLanAddress == null || rawLanAddress.isEmpty) {
       return source.address.toString();
     }
 
-    // 获取当前手机的网络状态 (Wi-Fi, Mobile, None)
+    // 获取当前手机的网络状态
     final currentConnectivity = await Connectivity().checkConnectivity();
 
-    // ─── ✨ 核心配置 1：如果是完全没有网络，直接返回原公网地址（让底层自行抛出断网异常） ───
-    if (currentConnectivity.contains(ConnectivityResult.none)) {
+    // 2. 修改为老版本的单数判断逻辑
+    if (currentConnectivity == ConnectivityResult.none) {
       return source.address.toString();
     }
-    // 如果网络环境（比如一直是 5G，或者一直连着这个 Wi-Fi）没有变，直接用上一次探测好的结果，0延迟
-    if (_cachedBestUrl != null && _lastNetworkState != null) {
-      if (const ListEquality().equals(_lastNetworkState, currentConnectivity)) {
-        return _cachedBestUrl!;
-      }
+
+    // 3. 0延迟环境缓存
+    if (_cachedBestUrl != null && _lastNetworkState == currentConnectivity) {
+      return _cachedBestUrl!;
     }
 
     _lastNetworkState = currentConnectivity;
-    // 不管此时是 Wi-Fi 还是 5G，只要你有内网地址，我们就直接通过 TCP 握手去探它！
+
+    // 4. 智能极速探测
     try {
-      final uri = Uri.parse(source.lanAddress!);
+      final uri = Uri.parse(rawLanAddress);
       final host = uri.host;
-      final port = int.tryParse(source.lanPort ?? '4533') ?? 4533;
-      // 如果你在家里连真实 Wi-Fi，或者在外面开着 Tailscale 异地组网，TCP 握手一般在 10ms - 150ms 内肯定能回包
-      // 如果你没开 Tailscale 且在外面，这个内网 IP 根本路由不过去，350ms 就会超时直接掐断，不会让用户感觉到卡顿
+      final port = int.tryParse(rawLanPort ?? '4533') ?? 4533;
+
       final socket = await Socket.connect(
         host, 
         port, 
         timeout: const Duration(milliseconds: 350), 
       );
-      socket.destroy(); // 探测成功，立即释放
+      socket.destroy();
 
-      // 探测成功！说明无论是家里真内网，还是在外开着异地组网虚拟内网，现在都是通的！
-      final cleanAddr = source.lanAddress!.endsWith('/') 
-          ? source.lanAddress!.substring(0, source.lanAddress!.length - 1) 
-          : source.lanAddress!;
+      final cleanAddr = rawLanAddress.endsWith('/') 
+          ? rawLanAddress.substring(0, rawLanAddress.length - 1) 
+          : rawLanAddress;
           
       _cachedBestUrl = '$cleanAddr:$port';
       return _cachedBestUrl!;
     } catch (_) {
-      // 350ms 内没探通，说明异地组网没开/或者内网不在，降级无缝走公网域名
       _cachedBestUrl = source.address.toString();
       return _cachedBestUrl!;
     }

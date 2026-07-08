@@ -76,6 +76,10 @@ class SubsonicSettings with _$SubsonicSettings implements SourceSettings {
     required String username,
     required String password,
     @Default(true) bool useTokenAuth,
+    
+    // 核心功能扩容：让 Freezed 自动生成不可变的局域网直连字段 ───
+    String? lanAddress,
+    String? lanPort,
   }) = _SubsonicSettings;
 
   SourcesCompanion toSourceInsertable() {
@@ -87,6 +91,7 @@ class SubsonicSettings with _$SubsonicSettings implements SourceSettings {
     );
   }
 
+  //  在这里将前台丢进来的新数据，绑定并映射到底层数据库 companion 中
   SubsonicSourcesCompanion toSubsonicInsertable() {
     return SubsonicSourcesCompanion(
       sourceId: Value(id),
@@ -94,6 +99,8 @@ class SubsonicSettings with _$SubsonicSettings implements SourceSettings {
       username: Value(username),
       password: Value(password),
       useTokenAuth: Value(useTokenAuth),
+      lanAddress: Value(lanAddress), 
+      lanPort: Value(lanPort),  
     );
   }
 }
@@ -118,4 +125,3 @@ enum NetworkMode {
   @override
   String toString() => value;
 }
-
