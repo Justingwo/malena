@@ -15,14 +15,12 @@ import 'audio.dart';
 import 'music.dart';
 
 part 'theme.g.dart';
+
 final themeModeProvider = StateProvider<AppThemeMode>((ref) => AppThemeMode.material3);
 
-// ✨ 1. 合并进来的主题枚举
 enum AppThemeMode { material3, apple, spotify }
 
-// ✨ 2. 合并进来的主题管理类
 class AppThemes {
-  // 从原 theme.dart 中提炼出的默认主题 (紫黑风格)
   static ThemeData get material3 => ThemeData(
         useMaterial3: true,
         colorSchemeSeed: Colors.blue,
@@ -35,43 +33,41 @@ class AppThemes {
         ),
       );
 
-  // 类 Apple (白底，黑字，红点缀)
   static ThemeData get apple => ThemeData(
         useMaterial3: true,
         brightness: Brightness.light,
-        scaffoldBackgroundColor: const Color(0xFFF2F2F7), // 苹果经典的浅灰背景色
+        scaffoldBackgroundColor: const Color(0xFFF2F2F7), 
         colorScheme: const ColorScheme.light(
-          primary: Color(0xFFFF3B30), // 苹果红
+          primary: Color(0xFFFF3B30), 
           secondary: Color(0xFFFF3B30),
-          surface: Colors.white, // 纯白卡片/顶部背景
-          onSurface: Colors.black, // 纯黑字体
-          surfaceVariant: Colors.white,
-          onSurfaceVariant: Color(0xFF8E8E93), // 次要灰色文字
-          outlineVariant: Color(0xFFC6C6C8), // 苹果风格的浅色分割线
+          surface: Colors.white, 
+          onSurface: Colors.black, 
+          surfaceVariant: Color(0xFFE5E5EA),
+          onSurfaceVariant: Color(0xFF8E8E93), 
+          outlineVariant: Color(0xFFC6C6C8), 
         ),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.white,
+          backgroundColor: Colors.transparent,
           foregroundColor: Colors.black,
           elevation: 0,
         ),
       );
 
-  // 类 Spotify (黑底，白字，绿点缀)
   static ThemeData get spotify => ThemeData(
         useMaterial3: true,
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: Colors.black, // Spotify 纯黑背景
+        scaffoldBackgroundColor: Colors.black, 
         colorScheme: const ColorScheme.dark(
-          primary: Color(0xFF1DB954), // Spotify 绿
+          primary: Color(0xFF1DB954), 
           secondary: Color(0xFF1DB954),
-          surface: Color(0xFF121212), // Spotify 略微发灰的表面色
-          onSurface: Colors.white, // 纯白文字
-          surfaceVariant: Color(0xFF282828), // 选中或悬浮时的颜色
-          onSurfaceVariant: Color(0xFFB3B3B3), // 次要灰色文字
-          outlineVariant: Color(0xFF282828), // 深色分割线
+          surface: Color(0xFF121212), 
+          onSurface: Colors.white, 
+          surfaceVariant: Color(0xFF282828), 
+          onSurfaceVariant: Color(0xFFB3B3B3), 
+          outlineVariant: Color(0xFF282828), 
         ),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.black,
+          backgroundColor: Colors.transparent,
           foregroundColor: Colors.white,
           elevation: 0,
         ),
@@ -79,7 +75,7 @@ class AppThemes {
 }
 
 // ==========================================
-// 以下为原 theme.dart 的动态调色板与 Riverpod 逻辑
+// 核心重构：动态色彩主题融合
 // ==========================================
 
 const kDarkBackgroundValue = 0.28;
@@ -92,31 +88,19 @@ PaletteColor? _rankedByLuminance(
   double maxLuminance = 1.0,
 ]) {
   for (var color in colors) {
-    if (color == null) {
-      continue;
-    }
-
+    if (color == null) continue;
     final luminance = color.color.computeLuminance();
-    if (luminance >= minLuminance && luminance <= maxLuminance) {
-      return color;
-    }
+    if (luminance >= minLuminance && luminance <= maxLuminance) return color;
   }
-
   return null;
 }
 
 PaletteColor? _rankedWithValue(double value, List<PaletteColor?> colors) {
   for (var color in colors) {
-    if (color == null) {
-      continue;
-    }
-
+    if (color == null) continue;
     final hsv = HSVColor.fromColor(color.color);
-    if (hsv.value > value) {
-      return PaletteColor(hsv.withValue(value).toColor(), 0);
-    }
+    if (hsv.value > value) return PaletteColor(hsv.withValue(value).toColor(), 0);
   }
-
   return null;
 }
 
@@ -130,11 +114,13 @@ ColorTheme _colorTheme(_ColorThemeRef ref, Palette palette) {
     palette.mutedColor,
     palette.darkVibrantColor,
   ], 0.2);
+  
   final vibrant = _rankedByLuminance([
     palette.vibrantColor,
     palette.darkVibrantColor,
     palette.dominantColor,
   ], 0.05);
+  
   final secondary = _rankedByLuminance([
     palette.lightMutedColor,
     palette.mutedColor,
@@ -151,44 +137,58 @@ ColorTheme _colorTheme(_ColorThemeRef ref, Palette palette) {
     palette.lightMutedColor,
   ]);
 
+  // ✨ 1. 核心改良：不要让封面色污染基础底座的全局背景和字体亮度
+  final isDark = base.theme.brightness == Brightness.dark;
+
   final colorScheme = ColorScheme.fromSeed(
-    // ✨ 1. 不要写死暗色，让它跟随当前的基础主题明暗模式
     brightness: base.theme.brightness, 
-    
-    // ✨ 2. 完美适配：如果封面没提取到颜色，直接使用当前主题的主题色兜底！
-    // 这样如果你在 Apple 模式下，没封面的歌就会泛红；Spotify 模式下就会泛绿；默认模式泛蓝。
     seedColor: background?.color ?? base.theme.colorScheme.primary,
-    
-    surface: background?.color,
-    primaryContainer: primary?.color,
-    onPrimaryContainer: primary?.bodyTextColor,
-    secondaryContainer: secondary?.color,
-    onSecondaryContainer: secondary?.bodyTextColor,
+    // 💡 优雅平替：保留全局主题的背景底色与文字前景色，防止白底黑字变成黑底黑字死锁
+    surface: base.theme.colorScheme.surface,
+    onSurface: base.theme.colorScheme.onSurface,
+    primaryContainer: primary?.color ?? base.theme.colorScheme.primaryContainer,
+    onPrimaryContainer: primary?.bodyTextColor ?? base.theme.colorScheme.onPrimaryContainer,
+    secondaryContainer: secondary?.color ?? base.theme.colorScheme.secondaryContainer,
+    onSecondaryContainer: secondary?.bodyTextColor ?? base.theme.colorScheme.onSecondaryContainer,
     surfaceTint: vibrant?.color,
   );
 
-  final hsv = HSVColor.fromColor(colorScheme.surface);
-  final hsl = HSLColor.fromColor(colorScheme.surface);
+  // 用封面色浸润渐变层，而不是硬砸在底色上
+  final gradientTarget = background?.color ?? colorScheme.surface;
+  final hsv = HSVColor.fromColor(gradientTarget);
+  final hsl = HSLColor.fromColor(gradientTarget);
 
   return base.copyWith(
-    theme: ThemeData(
+    theme: base.theme.copyWith(
       colorScheme: colorScheme,
-      useMaterial3: base.theme.useMaterial3,
-      brightness: base.theme.brightness,
-      cardTheme: base.theme.cardTheme,
     ),
-    gradientHigh: colorScheme.surface,
-    darkBackground: hsv.withValue(kDarkBackgroundValue).toColor(),
-    darkerBackground: hsl.withLightness(kDarkerBackgroundLightness).toColor(),
-    onDarkerBackground:
-        hsl.withLightness(kOnDarkerBackgroundLightness).toColor(),
+    // 渐变高位使用浸润后的颜色，低位沉淀回基础底座的纯深纯浅
+    gradientHigh: isDark ? gradientTarget.withOpacity(0.35) : gradientTarget.withOpacity(0.15),
+    gradientLow: base.theme.scaffoldBackgroundColor,
+    darkBackground: isDark ? hsv.withValue(kDarkBackgroundValue).toColor() : const Color(0xFFF2F2F7),
+    darkerBackground: isDark ? hsl.withLightness(kDarkerBackgroundLightness).toColor() : const Color(0xFFE5E5EA),
+    onDarkerBackground: isDark ? hsl.withLightness(kOnDarkerBackgroundLightness).toColor() : const Color(0xFF8E8E93),
   );
 }
 
 @riverpod
 ColorTheme baseTheme(BaseThemeRef ref) {
-  // ✨ 3. 核心修改：直接调用刚刚在顶部提炼出来的 material3 默认主题
-  final theme = AppThemes.material3;
+  // ✨ 2. 核心大招：让基础底座响应式 watch 用户的皮肤设定
+  final mode = ref.watch(themeModeProvider);
+  
+  ThemeData theme;
+  switch (mode) {
+    case AppThemeMode.apple:
+      theme = AppThemes.apple;
+      break;
+    case AppThemeMode.spotify:
+      theme = AppThemes.spotify;
+      break;
+    case AppThemeMode.material3:
+    default:
+      theme = AppThemes.material3;
+      break;
+  }
 
   final hsv = HSVColor.fromColor(theme.colorScheme.surface);
   final hsl = HSLColor.fromColor(theme.colorScheme.surface);
@@ -196,31 +196,26 @@ ColorTheme baseTheme(BaseThemeRef ref) {
   return ColorTheme(
     theme: theme,
     gradientHigh: theme.colorScheme.surface,
-    gradientLow: HSLColor.fromColor(theme.colorScheme.surface)
-        .withLightness(0.06)
-        .toColor(),
+    gradientLow: theme.scaffoldBackgroundColor,
     darkBackground: hsv.withValue(kDarkBackgroundValue).toColor(),
     darkerBackground: hsl.withLightness(kDarkerBackgroundLightness).toColor(),
-    onDarkerBackground:
-        hsl.withLightness(kOnDarkerBackgroundLightness).toColor(),
+    onDarkerBackground: hsl.withLightness(kOnDarkerBackgroundLightness).toColor(),
   );
 }
 
+// ==========================================
+// 缓存与隔离执行调色板逻辑 (保持完美一致)
+// ==========================================
+
 @riverpod
-FutureOr<Palette> albumArtPalette(
-  AlbumArtPaletteRef ref,
-  String id,
-) async {
+FutureOr<Palette> albumArtPalette(AlbumArtPaletteRef ref, String id) async {
   final album = await ref.watch(albumProvider(id).future);
   final cache = ref.watch(cacheServiceProvider);
   final info = cache.albumArt(album, thumbnail: true);
-
   return Palette.fromPaletteGenerator(await _generateFromCache(info));
 }
 
-Future<PaletteGenerator> _generateFromCache(
-  UriCacheInfo cacheInfo,
-) async {
+Future<PaletteGenerator> _generateFromCache(UriCacheInfo cacheInfo) async {
   var file = await cacheInfo.cacheManager.getSingleFile(
     cacheInfo.uri.toString(),
     key: cacheInfo.cacheKey,
@@ -231,9 +226,7 @@ Future<PaletteGenerator> _generateFromCache(
     height: 32,
     width: 32,
   );
-  final stream = memoryImage.resolve(const ImageConfiguration(
-    devicePixelRatio: 1.0,
-  ));
+  final stream = memoryImage.resolve(const ImageConfiguration(devicePixelRatio: 1.0));
 
   Completer<ui.Image> imageCompleter = Completer<ui.Image>();
   late ImageStreamListener listener;
@@ -256,26 +249,15 @@ Future<PaletteGenerator> _generateFromCache(
   );
 }
 
-Future<PaletteGenerator> _computePalette(
-  ByteData byteData,
-  int height,
-  int width,
-  TypeSendPort port,
-) async {
-  return await PaletteGenerator.fromByteData(
-    EncodedImage(byteData, height: height, width: width),
-  );
+Future<PaletteGenerator> _computePalette(ByteData byteData, int height, int width, TypeSendPort port) async {
+  return await PaletteGenerator.fromByteData(EncodedImage(byteData, height: height, width: width));
 }
 
 @riverpod
-FutureOr<Palette> playlistArtPalette(
-  PlaylistArtPaletteRef ref,
-  String id,
-) async {
+FutureOr<Palette> playlistArtPalette(PlaylistArtPaletteRef ref, String id) async {
   final playlist = await ref.watch(playlistProvider(id).future);
   final cache = ref.watch(cacheServiceProvider);
   final info = cache.playlistArt(playlist, thumbnail: true);
-
   return Palette.fromPaletteGenerator(await _generateFromCache(info));
 }
 
@@ -311,10 +293,7 @@ FutureOr<ColorTheme> albumArtTheme(AlbumArtThemeRef ref, String id) async {
 }
 
 @riverpod
-FutureOr<ColorTheme> playlistArtTheme(
-  PlaylistArtThemeRef ref,
-  String id,
-) async {
+FutureOr<ColorTheme> playlistArtTheme(PlaylistArtThemeRef ref, String id) async {
   final palette = await ref.watch(playlistArtPaletteProvider(id).future);
   return ref.watch(_colorThemeProvider(palette));
 }
