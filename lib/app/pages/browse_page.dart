@@ -1,7 +1,6 @@
 import 'dart:math';
 import 'package:auto_route/auto_route.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
-import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:subtracks/l10n/app_localizations.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -32,16 +31,9 @@ Stream<List<Album>> albumsCategoryList(
   final db = ref.watch(databaseProvider);
   final sourceId = ref.watch(sourceIdProvider);
 
-  // ✨ 核心机制：主动监听后台音乐元数据的同步状态
-  // 假定你的 syncServiceProvider 内部管理着同步状态（例如布尔值 isSyncing，或者某种状态枚举）
-  // 只要同步一结束，状态发生跳变，就会自动引爆这个 watch，从而迫使下面的数据库重新全量查询！
   try {
-    final syncState = ref.watch(syncServiceProvider);
-    // 💡 提示：如果你的 syncServiceProvider 返回的是 AsyncValue，可以 select 它的内部属性
-    // 例如：ref.watch(syncServiceProvider.select((s) => s.isSyncing));
-  } catch (_) {
-    // 容错处理：防止部分老旧测试分支里找不到 syncServiceProvider 导致页面崩溃
-  }
+    ref.watch(syncServiceProvider);
+  } catch (_) {}
 
   return db.albumsList(sourceId, opt).watch();
 }
@@ -88,10 +80,27 @@ class BrowsePage extends HookConsumerWidget {
       ),
       body: CustomScrollView(
         slivers: [
-          _AlbumCategory(title: l.resourcesSortByFrequentlyPlayed, items: frequent ?? []),
-          _AlbumCategory(title: l.resourcesSortByRecentlyPlayed, items: recent ?? []),
-          _AlbumCategory(title: l.resourcesFilterStarred, items: starred ?? []),
-          _AlbumCategory(title: l.resourcesSortByRandom, items: random ?? []),
+          // ✨ 1. 移除了 iconColor 属性，只保留纯粹的 Icon 样式
+          _AlbumCategory(
+            title: l.resourcesSortByFrequentlyPlayed, 
+            icon: Icons.local_fire_department_rounded, 
+            items: frequent ?? [],
+          ),
+          _AlbumCategory(
+            title: l.resourcesSortByRecentlyPlayed, 
+            icon: Icons.history_rounded, 
+            items: recent ?? [],
+          ),
+          _AlbumCategory(
+            title: l.resourcesFilterStarred, 
+            icon: Icons.star_rounded, 
+            items: starred ?? [],
+          ),
+          _AlbumCategory(
+            title: l.resourcesSortByRandom, 
+            icon: Icons.casino_rounded, 
+            items: random ?? [],
+          ),
           const SliverToBoxAdapter(child: FabPadding()),
         ],
       ),
@@ -101,10 +110,12 @@ class BrowsePage extends HookConsumerWidget {
 
 class _AlbumCategory extends HookConsumerWidget {
   final String title;
+  final IconData icon;
   final List<Album> items;
 
   const _AlbumCategory({
     required this.title,
+    required this.icon,
     required this.items,
   });
 
@@ -112,6 +123,7 @@ class _AlbumCategory extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return _Category(
       title: title,
+      icon: icon,
       height: 190,
       itemWidth: 140,
       items: items
@@ -132,12 +144,14 @@ class _AlbumCategory extends HookConsumerWidget {
 
 class _Category extends HookConsumerWidget {
   final String title;
+  final IconData icon;
   final List<Widget> items;
   final double height;
   final double itemWidth;
 
   const _Category({
     required this.title,
+    required this.icon,
     required this.items,
     required this.height,
     required this.itemWidth,
@@ -145,14 +159,33 @@ class _Category extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (items.isEmpty) return const SliverToBoxAdapter();
+    final theme = Theme.of(context);
+
     return MultiSliver(
       children: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            child: Text(
-              title,
-              style: Theme.of(context).textTheme.headlineMedium,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Icon(
+                  icon,
+                  size: 22,
+                  color: theme.colorScheme.onSurfaceVariant, 
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.3,
+                        ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
