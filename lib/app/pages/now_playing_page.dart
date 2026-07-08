@@ -233,6 +233,9 @@ class _Progress extends HookConsumerWidget {
     final changeValue = useState(position.toDouble());
     final changing = useState(false);
 
+    // ✨ 1. 核心改良：动态获取当前主题是亮色（Light）还是暗色（Dark）
+    final isDark = theme.brightness == Brightness.dark;
+
     return Column(
       children: [
         Slider(
@@ -240,9 +243,15 @@ class _Progress extends HookConsumerWidget {
           min: 0,
           max: max(duration.toDouble(), position.toDouble()),
 
+          // 走过的进度与圆点：绝对顺从全局系统主色（如 Apple红、Spotify绿）
           thumbColor: theme.colorScheme.primary,
           activeColor: theme.colorScheme.primary,
-          inactiveColor: theme.colorScheme.surfaceVariant ?? theme.colorScheme.secondaryContainer,
+          
+          // ✨ 2. 核心改良：强制拉开对比度的未活跃底座着色
+          // 亮色主题下用微黑，暗色主题下用微白，确保在纯色背景上绝对能够轻松分辨！
+          inactiveColor: isDark 
+              ? theme.colorScheme.onSurface.withOpacity(0.2)   // 暗色下优雅暗白
+              : theme.colorScheme.onSurface.withOpacity(0.12),  // 亮色下清晰浅灰
           
           onChanged: (value) {
             changeValue.value = value;
