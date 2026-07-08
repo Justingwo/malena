@@ -8,6 +8,7 @@ import 'package:xml/xml.dart';
 
 import '../../log.dart';
 import '../../models/settings.dart';
+import '../../services/lan_interceptor.dart';
 import 'xml.dart';
 
 class SubsonicException implements Exception {
@@ -60,11 +61,23 @@ class SubsonicClient {
     return p;
   }
 
+  // 2. 重构原同步 uri 拼装方法，支持动态传入劫持后的最佳 Base URL
   Uri uri(
     String method, [
     Map<String, String?>? extraParams,
+    String? overrideBaseUrl, // 增加可选参数，用于在运行时覆盖原公网 host
   ]) {
-    final pathSegments = [...opt.address.pathSegments, 'rest', '$method.view'];
+    // 默认回退使用原始公网配置
+    var baseUri = opt.address;
+    
+    // 如果拦截器嗅探出了内网/组网地址，在这里进行动态域名拦截与替换
+    if (overrideBaseUrl != null && overrideBaseUrl.isNotEmpty) {
+      try {
+        baseUri = Uri.parse(overrideBaseUrl);
+      } catch (_) {}
+    }
+
+    final pathSegments = [...baseUri.pathSegments, 'rest', '$method.view'];
 
     _removeIdPrefix(extraParams);
     extraParams?.removeWhere((key, value) => value == null);
@@ -74,19 +87,26 @@ class SubsonicClient {
     };
 
     return Uri(
-      scheme: opt.address.scheme,
-      host: opt.address.host,
-      port: opt.address.hasPort ? opt.address.port : null,
+      scheme: baseUri.scheme,
+      host: baseUri.host,
+      port: baseUri.hasPort ? baseUri.port : null,
       pathSegments: pathSegments,
       queryParameters: queryParameters,
     );
   }
 
+  // 3. 拦截 get 方法（接管所有 API 交互：同步同步媒体库、歌单等网络大盘）
   Future<SubsonicResponse> get(
     String method, [
     Map<String, String?>? extraParams,
   ]) async {
-    final res = await http.get(uri(method, extraParams));
+    // 发送网络请求前一秒，让拦截器在 350ms 内极速嗅探出当前的最佳网络基址（内网/异地组网/公网）
+    final bestBaseUrl = await LanConnectionInterceptor.resolveBestUrl(opt);
+
+    // 将探测出的最佳地址传入 uri 生成器，完成请求劫持
+    final finalUri = uri(method, extraParams, bestBaseUrl);
+
+    final res = await http.get(finalUri);
     final subsonicResponse =
         SubsonicResponse(XmlDocument.parse(utf8.decode(res.bodyBytes)));
     if (subsonicResponse.status == Status.failed) {
@@ -138,4 +158,3 @@ class SubsonicClient {
     }
   }
 }
-

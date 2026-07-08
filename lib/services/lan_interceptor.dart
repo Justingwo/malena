@@ -1,44 +1,63 @@
 import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
-import '../models/settings.dart'; // 引入你的 SubsonicSettings 实体
+import 'package:collection/collection.dart';
+import '../models/settings.dart';
 
 class LanConnectionInterceptor {
-  // 核心智能检测：在发请求前一秒，动态判定是否需要将公网劫持替换为局域网直连
+  static String? _cachedBestUrl;
+  static List<ConnectivityResult>? _lastNetworkState;
+
+  static void clearCache() {
+    _cachedBestUrl = null;
+    _lastNetworkState = null;
+  }
+
   static Future<String> resolveBestUrl(SubsonicSettings source) async {
-    // 1. 如果压根没有配置过局域网直连 IP，无脑走原本的公网 URL
+    // 1. 如果压根没配局域网/内网地址，直接无脑返回公网地址
     if (source.lanAddress == null || source.lanAddress!.isEmpty) {
       return source.address.toString();
     }
 
-    // 2. 判断当前手机有没有连上 Wi-Fi
-    final connectivityResult = await Connectivity().checkConnectivity();
-    if (!connectivityResult.contains(ConnectivityResult.wifi)) {
-      // 没连 Wi-Fi 说明绝对在户外，走公网
+    // 获取当前手机的网络状态 (Wi-Fi, Mobile, None)
+    final currentConnectivity = await Connectivity().checkConnectivity();
+
+    // ─── ✨ 核心配置 1：如果是完全没有网络，直接返回原公网地址（让底层自行抛出断网异常） ───
+    if (currentConnectivity.contains(ConnectivityResult.none)) {
       return source.address.toString();
     }
+    // 如果网络环境（比如一直是 5G，或者一直连着这个 Wi-Fi）没有变，直接用上一次探测好的结果，0延迟
+    if (_cachedBestUrl != null && _lastNetworkState != null) {
+      if (const ListEquality().equals(_lastNetworkState, currentConnectivity)) {
+        return _cachedBestUrl!;
+      }
+    }
 
-    // 3. 连了 Wi-Fi 也不一定是家里的 Wi-Fi。我们需要快速 Ping 一下局域网服务器
+    _lastNetworkState = currentConnectivity;
+    // 不管此时是 Wi-Fi 还是 5G，只要你有内网地址，我们就直接通过 TCP 握手去探它！
     try {
-      // 提取出 IP 地址或者内网域名
       final uri = Uri.parse(source.lanAddress!);
       final host = uri.host;
-      
-      // 发送一个 800 毫秒极速超时的 Socket 连接测试，能连通说明绝对在家里
+      final port = int.tryParse(source.lanPort ?? '4533') ?? 4533;
+      // 如果你在家里连真实 Wi-Fi，或者在外面开着 Tailscale 异地组网，TCP 握手一般在 10ms - 150ms 内肯定能回包
+      // 如果你没开 Tailscale 且在外面，这个内网 IP 根本路由不过去，350ms 就会超时直接掐断，不会让用户感觉到卡顿
       final socket = await Socket.connect(
         host, 
-        int.tryParse(source.lanPort ?? '4533') ?? 4533, 
-        timeout: const Duration(milliseconds: 800),
+        port, 
+        timeout: const Duration(milliseconds: 350), 
       );
-      socket.destroy(); // 连通后立刻销毁
+      socket.destroy(); // 探测成功，立即释放
 
-      // 🎉 完美命中！返回拼接好的至尊内网高速直连基址
+      // 探测成功！说明无论是家里真内网，还是在外开着异地组网虚拟内网，现在都是通的！
       final cleanAddr = source.lanAddress!.endsWith('/') 
           ? source.lanAddress!.substring(0, source.lanAddress!.length - 1) 
           : source.lanAddress!;
-      return '$cleanAddr:${source.lanPort ?? "4533"}';
+          
+      _cachedBestUrl = '$cleanAddr:$port';
+      return _cachedBestUrl!;
     } catch (_) {
-      // 说明在外面蹭别人的 Wi-Fi，或者连着星巴克，内网无法直连，降级安全走公网
-      return source.address.toString();
+      // 350ms 内没探通，说明异地组网没开/或者内网不在，降级无缝走公网域名
+      _cachedBestUrl = source.address.toString();
+      return _cachedBestUrl!;
     }
   }
 }
