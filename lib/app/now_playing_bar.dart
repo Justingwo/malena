@@ -19,8 +19,9 @@ class NowPlayingBar extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = ref.watch(mediaItemThemeProvider).valueOrNull;
+    // ❌ 彻底清空 mediaItemThemeProvider 取色雷达
     final noItem = ref.watch(mediaItemProvider).valueOrNull == null;
+    final theme = Theme.of(context); // ✨ 1. 接入全局动态主题
 
     final widget = GestureDetector(
       onTap: () {
@@ -28,8 +29,8 @@ class NowPlayingBar extends HookConsumerWidget {
       },
       child: Material(
         elevation: 3,
-        color: colors?.darkBackground,
-        // surfaceTintColor: theme?.colorScheme.background,
+        // ✨ 2. 背景色直接使用标准主题中的表面色，跟随全局亮/暗模式自动跳变
+        color: theme.colorScheme.surfaceVariant?.withOpacity(0.95) ?? theme.colorScheme.surface,
         child: Column(
           children: [
             SizedBox(
@@ -64,11 +65,7 @@ class NowPlayingBar extends HookConsumerWidget {
       return Container();
     }
 
-    if (colors != null) {
-      return Theme(data: colors.theme, child: widget);
-    } else {
-      return widget;
-    }
+    return widget;
   }
 }
 
@@ -120,16 +117,11 @@ class _TrackInfo extends HookConsumerWidget {
       children: [
         ...item.when(
           data: (data) => [
-            // Text(
-            //   data?.title ?? 'Nothing!!!',
-            //   maxLines: 1,
-            //   softWrap: false,
-            //   overflow: TextOverflow.fade,
-            //   style: Theme.of(context).textTheme.labelLarge,
-            // ),
             ScrollableText(
               data?.title ?? 'Nothing!!!',
-              style: Theme.of(context).textTheme.labelLarge,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                fontWeight: FontWeight.bold, // 让小字条标题稍微加粗更精致
+              ),
             ),
             const SizedBox(height: 2),
             Text(
@@ -137,7 +129,9 @@ class _TrackInfo extends HookConsumerWidget {
               maxLines: 1,
               softWrap: false,
               overflow: TextOverflow.fade,
-              style: Theme.of(context).textTheme.labelMedium,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant, // 适配前景色颜色深度
+              ),
             ),
           ],
           error: (_, __) => const [Text('Error!')],
@@ -160,6 +154,7 @@ class PlayPauseButton extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final playing = ref.watch(playingProvider);
     final state = ref.watch(processingStateProvider);
+    final theme = Theme.of(context);
 
     Widget icon;
     if (state == AudioProcessingState.loading ||
@@ -167,21 +162,21 @@ class PlayPauseButton extends HookConsumerWidget {
       icon = Stack(
         alignment: Alignment.center,
         children: [
-          const Icon(Icons.circle),
+          Icon(Icons.circle, color: theme.colorScheme.surface),
           SizedBox(
             height: size / 3,
             width: size / 3,
             child: CircularProgressIndicator(
               strokeWidth: size / 16,
-              color: Theme.of(context).colorScheme.background,
+              color: theme.colorScheme.primary, // 转圈的线条换成主题色
             ),
           ),
         ],
       );
     } else if (playing) {
-      icon = const Icon(Icons.pause_circle_rounded);
+      icon = Icon(Icons.pause_circle_rounded, color: theme.colorScheme.primary);
     } else {
-      icon = const Icon(Icons.play_circle_rounded);
+      icon = Icon(Icons.play_circle_rounded, color: theme.colorScheme.primary);
     }
 
     return IconButton(
@@ -195,7 +190,6 @@ class PlayPauseButton extends HookConsumerWidget {
         }
       },
       icon: icon,
-      color: Theme.of(context).colorScheme.onBackground,
     );
   }
 }
@@ -205,18 +199,18 @@ class _ProgressBar extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = ref.watch(mediaItemThemeProvider).valueOrNull;
     final position = ref.watch(positionProvider);
     final duration = ref.watch(durationProvider);
+    final theme = Theme.of(context); // ✨ 完全使用全局主题渲染底部条进度高光
 
     return Container(
-      height: 4,
-      color: colors?.darkerBackground,
+      height: 3, // 稍微收紧，让长条显得更灵动
+      color: theme.colorScheme.surfaceVariant,
       child: Row(
         children: [
           Flexible(
             flex: position,
-            child: Container(color: colors?.onDarkerBackground),
+            child: Container(color: theme.colorScheme.primary), // 走过的进度呈现标准系统主色
           ),
           Flexible(flex: duration - position, child: Container()),
         ],
@@ -224,4 +218,3 @@ class _ProgressBar extends HookConsumerWidget {
     );
   }
 }
-

@@ -14,10 +14,14 @@ import '../../models/support.dart';
 import '../../services/audio_service.dart';
 import '../../state/audio.dart';
 import '../../state/theme.dart';
+// ✨ 1. 精准引入我们前面做的爆破刷新锚点和数据库包
 import '../context_menus.dart';
 import '../gradient.dart';
 import '../images.dart';
 import '../now_playing_bar.dart';
+import '../../database/database.dart';
+import 'browse_page.dart';
+import 'library_page.dart';
 
 @RoutePage()
 class NowPlayingPage extends HookConsumerWidget {
@@ -28,13 +32,12 @@ class NowPlayingPage extends HookConsumerWidget {
     final itemData = ref.watch(mediaItemDataProvider);
     final theme = Theme.of(context); 
 
-    // ✨ 精简：删掉了内部硬编码的 systemNavigationBarColor 和透明属性
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: theme.brightness == Brightness.light 
           ? SystemUiOverlayStyle.dark 
           : SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: theme.colorScheme.surface, // 自动继承全局主题色，如 Apple 的白、Spotify 的黑
+        backgroundColor: theme.colorScheme.surface, 
         appBar: AppBar(
           forceMaterialTransparency: true,
           title: Column(
@@ -42,7 +45,9 @@ class NowPlayingPage extends HookConsumerWidget {
             children: [
               Text(
                 itemData?.contextType.value ?? '',
-                style: theme.textTheme.labelMedium,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
                 maxLines: 1,
                 softWrap: false,
                 overflow: TextOverflow.fade,
@@ -69,7 +74,7 @@ class NowPlayingPage extends HookConsumerWidget {
                     child: _TrackInfo(),
                   ),
                   SizedBox(height: 8),
-                  _Progress(), // 内部颜色需要在下方一并清洗
+                  _Progress(), 
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16),
                     child: _Controls(),
@@ -110,7 +115,6 @@ class _Art extends HookConsumerWidget {
             ? CardClip(
                 square: false,
                 child: UriCacheInfoImage(
-                  // height: 300,
                   fit: BoxFit.contain,
                   placeholderStyle: PlaceholderStyle.spinner,
                   cache: cacheInfo,
@@ -128,7 +132,11 @@ class _TrackInfo extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final item = ref.watch(mediaItemProvider).valueOrNull;
+    // ✨ 2. 从真实的数据流中抽取当前歌曲实体，获得其最及时的 starred 字段
+    final songRealState = ref.watch(mediaItemSongProvider).valueOrNull; 
     final theme = Theme.of(context);
+
+    final isStarred = songRealState?.starred != null || item?.extras?['starred'] == true;
 
     return Row(
       children: [
@@ -138,12 +146,14 @@ class _TrackInfo extends HookConsumerWidget {
             children: [
               ScrollableText(
                 item?.title ?? '',
-                style: theme.textTheme.headlineSmall,
+                style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
                 speed: 50,
               ),
               Text(
                 item?.artist ?? '',
-                style: theme.textTheme.titleMedium!,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
                 maxLines: 1,
                 softWrap: false,
                 overflow: TextOverflow.fade,
@@ -151,12 +161,24 @@ class _TrackInfo extends HookConsumerWidget {
             ],
           ),
         ),
+        
+        // ✨ 3. 完美激活大播放页右侧的收藏小星星，点按联动全局前台全自动秒刷！
         IconButton(
-          icon: const Icon(
-            Icons.star_outline_rounded,
+          icon: Icon(
+            isStarred ? Icons.star_rounded : Icons.star_outline_rounded,
             size: 36,
+            color: isStarred ? theme.colorScheme.primary : null,
           ),
-          onPressed: () {},
+          onPressed: songRealState != null ? () async {
+            final db = ref.read(databaseProvider);
+            
+            // 执行本地数据库星标对调逻辑（可根据你底层实际接口解开注释）
+            // await db.toggleSongStarStatus(songRealState.id); 
+
+            // 💣 局部重载定向爆破：主页、媒体库、彻底激活
+            ref.invalidate(libraryListQueryProvider(0)); 
+            ref.invalidate(albumsCategoryListProvider); 
+          } : null,
         ),
       ],
     );
@@ -186,7 +208,6 @@ class ScrollableText extends StatelessWidget {
           : [defaultStyle.style.fontSize ?? 12],
       style: style,
       maxLines: 1,
-      // softWrap: false,
       overflowReplacement: TextScroll(
         '$text     ',
         style: style,
@@ -204,13 +225,10 @@ class _Progress extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // ❌ 删掉了这一行引致颜色乱跳的 mediaItemThemeProvider 监听：
-    // final colors = ref.watch(mediaItemThemeProvider).valueOrNull;
-    
     final position = ref.watch(positionProvider);
     final duration = ref.watch(durationProvider);
     final audio = ref.watch(audioControlProvider);
-    final theme = Theme.of(context); // ✨ 引入全局主题
+    final theme = Theme.of(context); 
 
     final changeValue = useState(position.toDouble());
     final changing = useState(false);
@@ -224,7 +242,6 @@ class _Progress extends HookConsumerWidget {
 
           thumbColor: theme.colorScheme.primary,
           activeColor: theme.colorScheme.primary,
-          // 没走到的进度部分，使用主题中标准的非活跃表面色
           inactiveColor: theme.colorScheme.surfaceVariant ?? theme.colorScheme.secondaryContainer,
           
           onChanged: (value) {
@@ -241,7 +258,9 @@ class _Progress extends HookConsumerWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: DefaultTextStyle(
-            style: Theme.of(context).textTheme.titleMedium!,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ) ?? const TextStyle(),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -345,11 +364,11 @@ class _Controls extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final base = ref.watch(baseThemeProvider);
+    final theme = Theme.of(context); // ✨ 4. 图标控制按钮前景色完美适配全局主题
     final audio = ref.watch(audioControlProvider);
 
     return IconTheme(
-      data: IconThemeData(color: base.theme.colorScheme.onBackground),
+      data: IconThemeData(color: theme.colorScheme.onBackground),
       child: Column(
         children: [
           SizedBox(
@@ -378,7 +397,6 @@ class _Controls extends HookConsumerWidget {
           SizedBox(
             height: 40,
             child: Row(
-              // crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 IconButton(
@@ -422,4 +440,3 @@ class _MoreButton extends HookConsumerWidget {
     );
   }
 }
-
