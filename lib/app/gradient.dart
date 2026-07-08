@@ -9,8 +9,9 @@ class MediaItemGradient extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = ref.watch(mediaItemThemeProvider).valueOrNull;
-    return BackgroundGradient(colors: colors);
+    // ✂️ 彻底切断大播放页的吸色渐变，直接返回空内容，完美露底！
+    // 这样大播放页（NowPlayingPage）就会展现最纯正的系统原生主题背景色（Apple灰/Spotify黑）
+    return const SizedBox.shrink();
   }
 }
 
@@ -74,4 +75,3 @@ class BackgroundGradient extends HookConsumerWidget {
     );
   }
 }
-
