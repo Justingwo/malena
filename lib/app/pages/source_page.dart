@@ -43,10 +43,11 @@ class SourcePage extends HookConsumerWidget {
 
     // ✨ 3. 输入框控制器初始化，完全保留原有数据的 initialValue 回填
     final nameController = useTextEditingController(text: source?.name);
-    final addressController = useTextEditingController(text: source?.address.toString());
+    final addressController =
+        useTextEditingController(text: source?.address.toString());
     final usernameController = useTextEditingController(text: source?.username);
     final passwordController = useTextEditingController(text: source?.password);
-    
+
     final lanAddressController = useTextEditingController();
     final portController = useTextEditingController();
 
@@ -113,16 +114,34 @@ class SourcePage extends HookConsumerWidget {
               onPressed: !isSaving.value && !isDeleting.value
                   ? () async {
                       final router = context.router;
-                      if (!form.currentState!.validate()) {
-                        return;
-                      }
+                      if (!form.currentState!.validate()) return;
 
                       var error = false;
                       try {
                         isSaving.value = true;
-                        
-                        // 🧪 提示：下游的底层数据库持久化保存时，你可以根据连接模式动态裁剪组合字符串
+
                         final finalAddressStr = addressController.text.trim();
+                        final mode = connectionMode.value;
+
+                        // ─── ✨ 核心功能实现：根据模式有条件地向 Subsonic 实体打包投递 ───
+                        String? lanAddr;
+                        String? lanP;
+
+                        if (mode == ConnectionMode.lan) {
+                          // 局域网模式：主地址就是内网地址，端口直接揉进主 URL 传下去
+                          final rawAddr = addressController.text.trim();
+                          final port = portController.text.trim();
+                          final cleanAddr = rawAddr.endsWith('/')
+                              ? rawAddr.substring(0, rawAddr.length - 1)
+                              : rawAddr;
+
+                          lanAddr = cleanAddr;
+                          lanP = port;
+                        } else if (mode == ConnectionMode.hybrid) {
+                          // 双模模式：主地址放公网域名，内网专属字段存放备用 IP
+                          lanAddr = lanAddressController.text.trim();
+                          lanP = portController.text.trim();
+                        }
 
                         if (source != null) {
                           await ref
@@ -130,10 +149,15 @@ class SourcePage extends HookConsumerWidget {
                               .updateSource(
                                 source.copyWith(
                                   name: nameController.text.trim(),
-                                  address: Uri.parse(finalAddressStr),
+                                  address: Uri.parse(mode == ConnectionMode.lan
+                                      ? '$lanAddr:$lanP'
+                                      : finalAddressStr),
                                   username: usernameController.text.trim(),
                                   password: passwordController.text.trim(),
                                   useTokenAuth: !forcePlaintextPassword.value,
+                                  // ✨ 写入扩容字段
+                                  lanAddress: Value(lanAddr),
+                                  lanPort: Value(lanP),
                                 ),
                               );
                         } else {
@@ -142,7 +166,9 @@ class SourcePage extends HookConsumerWidget {
                               .createSource(
                                 SourcesCompanion.insert(
                                   name: nameController.text.trim(),
-                                  address: Uri.parse(finalAddressStr),
+                                  address: Uri.parse(mode == ConnectionMode.lan
+                                      ? '$lanAddr:$lanP'
+                                      : finalAddressStr),
                                 ),
                                 SubsonicSourcesCompanion.insert(
                                   features: IList(),
@@ -150,6 +176,9 @@ class SourcePage extends HookConsumerWidget {
                                   password: passwordController.text.trim(),
                                   useTokenAuth:
                                       Value(!forcePlaintextPassword.value),
+                                  // ✨ 写入扩容字段
+                                  lanAddress: Value(lanAddr),
+                                  lanPort: Value(lanP),
                                 ),
                               );
                         }
@@ -161,9 +190,7 @@ class SourcePage extends HookConsumerWidget {
                         isSaving.value = false;
                       }
 
-                      if (!error) {
-                        router.pop();
-                      }
+                      if (!error) router.pop();
                     }
                   : null,
             ),
@@ -184,10 +211,11 @@ class SourcePage extends HookConsumerWidget {
                     style: theme.textTheme.displaySmall,
                   ),
                 ),
-                
+
                 // ─── ✨ 4. 插入完全国际化的分段连接模式选择器 ───
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -203,9 +231,18 @@ class SourcePage extends HookConsumerWidget {
                         width: double.infinity,
                         child: SegmentedButton<ConnectionMode>(
                           segments: [
-                            ButtonSegment(value: ConnectionMode.public, label: Text(l.sourcePageConnectionModePublic)), // ✨ '公网模式'
-                            ButtonSegment(value: ConnectionMode.lan, label: Text(l.sourcePageConnectionModeLan)),       // ✨ '局域网模式'
-                            ButtonSegment(value: ConnectionMode.hybrid, label: Text(l.sourcePageConnectionModeHybrid)), // ✨ '公网+局域网'
+                            ButtonSegment(
+                                value: ConnectionMode.public,
+                                label: Text(l
+                                    .sourcePageConnectionModePublic)), // ✨ '公网模式'
+                            ButtonSegment(
+                                value: ConnectionMode.lan,
+                                label: Text(l
+                                    .sourcePageConnectionModeLan)), // ✨ '局域网模式'
+                            ButtonSegment(
+                                value: ConnectionMode.hybrid,
+                                label: Text(l
+                                    .sourcePageConnectionModeHybrid)), // ✨ '公网+局域网'
                           ],
                           selected: {connectionMode.value},
                           onSelectionChanged: (newSelection) {
@@ -218,16 +255,16 @@ class SourcePage extends HookConsumerWidget {
                 ),
 
                 // ✨ 修正后的代码：
-Padding(
-  padding: const EdgeInsets.only(left: 16, right: 16, top: 4),
-  child: Text(
-    l.sourcePageServerConfigTitle,
-    style: theme.textTheme.titleMedium?.copyWith(
-      fontWeight: FontWeight.bold,
-      color: theme.colorScheme.primary,
-    ),
-  ),
-),
+                Padding(
+                  padding: const EdgeInsets.only(left: 16, right: 16, top: 4),
+                  child: Text(
+                    l.sourcePageServerConfigTitle,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                ),
 
                 // 📥 框 1: 服务名称 (全模式通用)
                 _LabeledFormInput(
@@ -239,9 +276,9 @@ Padding(
                 // 📥 框 2: 地址输入框 (全模式通用，但标签文本会自适应跟着连接模式做智能联动)
                 _LabeledFormInput(
                   controller: addressController,
-                  label: connectionMode.value == ConnectionMode.lan 
-                      ? l.sourcePageFieldLanAddress           // ✨ 局域网模式下变为 '局域网地址'
-                      : l.settingsServersFieldsAddress,       // 公网/双模下为标准 '地址'
+                  label: connectionMode.value == ConnectionMode.lan
+                      ? l.sourcePageFieldLanAddress // ✨ 局域网模式下变为 '局域网地址'
+                      : l.settingsServersFieldsAddress, // 公网/双模下为标准 '地址'
                   keyboardType: TextInputType.url,
                   autofillHints: const [AutofillHints.url],
                   required: true,
@@ -258,7 +295,8 @@ Padding(
                   _LabeledFormInput(
                     controller: lanAddressController,
                     label: l.sourcePageFieldLanAddress, // ✨ 国际化：'局域网地址'
-                    hint: l.sourcePageFieldLanAddressHint, // ✨ 提示：'例如: 192.168.1.100'
+                    hint: l
+                        .sourcePageFieldLanAddressHint, // ✨ 提示：'例如: 192.168.1.100'
                     required: true,
                     keyboardType: TextInputType.url,
                     validator: (value, label) {
@@ -275,7 +313,8 @@ Padding(
                   _LabeledFormInput(
                     controller: portController,
                     label: l.sourcePageFieldPort, // ✨ 国际化：'端口'
-                    hint: l.sourcePageFieldPortHint, // ✨ 提示：'Navidrome 默认: 4533'
+                    hint:
+                        l.sourcePageFieldPortHint, // ✨ 提示：'Navidrome 默认: 4533'
                     required: true,
                     keyboardType: TextInputType.number,
                   ),
@@ -356,12 +395,15 @@ class _LabeledFormInput extends StatelessWidget {
             keyboardType: keyboardType,
             autofillHints: autofillHints,
             style: theme.textTheme.bodyMedium, // 遵循全局输入框 bodyMedium 常规字体大小规范
-            decoration: hint != null ? InputDecoration(
-              hintText: hint,
-              hintStyle: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant.withOpacity(0.6),
-              ),
-            ) : null,
+            decoration: hint != null
+                ? InputDecoration(
+                    hintText: hint,
+                    hintStyle: theme.textTheme.bodyMedium?.copyWith(
+                      color:
+                          theme.colorScheme.onSurfaceVariant.withOpacity(0.6),
+                    ),
+                  )
+                : null,
             validator: (value) {
               String? error;
               if (required) {

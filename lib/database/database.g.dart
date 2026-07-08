@@ -1651,9 +1651,30 @@ class SubsonicSources extends Table
       requiredDuringInsert: false,
       $customConstraints: 'NOT NULL DEFAULT 1',
       defaultValue: const CustomExpression('1'));
+  static const VerificationMeta _lanAddressMeta =
+      const VerificationMeta('lanAddress');
+  late final GeneratedColumn<String> lanAddress = GeneratedColumn<String>(
+      'lan_address', aliasedName, true,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      $customConstraints: '');
+  static const VerificationMeta _lanPortMeta =
+      const VerificationMeta('lanPort');
+  late final GeneratedColumn<String> lanPort = GeneratedColumn<String>(
+      'lan_port', aliasedName, true,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      $customConstraints: '');
   @override
-  List<GeneratedColumn> get $columns =>
-      [sourceId, features, username, password, useTokenAuth];
+  List<GeneratedColumn> get $columns => [
+        sourceId,
+        features,
+        username,
+        password,
+        useTokenAuth,
+        lanAddress,
+        lanPort
+      ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1687,6 +1708,16 @@ class SubsonicSources extends Table
           useTokenAuth.isAcceptableOrUnknown(
               data['use_token_auth']!, _useTokenAuthMeta));
     }
+    if (data.containsKey('lan_address')) {
+      context.handle(
+          _lanAddressMeta,
+          lanAddress.isAcceptableOrUnknown(
+              data['lan_address']!, _lanAddressMeta));
+    }
+    if (data.containsKey('lan_port')) {
+      context.handle(_lanPortMeta,
+          lanPort.isAcceptableOrUnknown(data['lan_port']!, _lanPortMeta));
+    }
     return context;
   }
 
@@ -1707,6 +1738,10 @@ class SubsonicSources extends Table
           .read(DriftSqlType.string, data['${effectivePrefix}password'])!,
       useTokenAuth: attachedDatabase.typeMapping
           .read(DriftSqlType.bool, data['${effectivePrefix}use_token_auth'])!,
+      lanAddress: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}lan_address']),
+      lanPort: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}lan_port']),
     );
   }
 
@@ -1730,12 +1765,18 @@ class SubsonicSource extends DataClass implements Insertable<SubsonicSource> {
   final String username;
   final String password;
   final bool useTokenAuth;
+
+  /// ─── ✨ 核心功能扩容：在这里追加局域网直连字段 ───
+  final String? lanAddress;
+  final String? lanPort;
   const SubsonicSource(
       {required this.sourceId,
       required this.features,
       required this.username,
       required this.password,
-      required this.useTokenAuth});
+      required this.useTokenAuth,
+      this.lanAddress,
+      this.lanPort});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -1747,6 +1788,12 @@ class SubsonicSource extends DataClass implements Insertable<SubsonicSource> {
     map['username'] = Variable<String>(username);
     map['password'] = Variable<String>(password);
     map['use_token_auth'] = Variable<bool>(useTokenAuth);
+    if (!nullToAbsent || lanAddress != null) {
+      map['lan_address'] = Variable<String>(lanAddress);
+    }
+    if (!nullToAbsent || lanPort != null) {
+      map['lan_port'] = Variable<String>(lanPort);
+    }
     return map;
   }
 
@@ -1757,6 +1804,12 @@ class SubsonicSource extends DataClass implements Insertable<SubsonicSource> {
       username: Value(username),
       password: Value(password),
       useTokenAuth: Value(useTokenAuth),
+      lanAddress: lanAddress == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lanAddress),
+      lanPort: lanPort == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lanPort),
     );
   }
 
@@ -1769,6 +1822,8 @@ class SubsonicSource extends DataClass implements Insertable<SubsonicSource> {
       username: serializer.fromJson<String>(json['username']),
       password: serializer.fromJson<String>(json['password']),
       useTokenAuth: serializer.fromJson<bool>(json['use_token_auth']),
+      lanAddress: serializer.fromJson<String?>(json['lan_address']),
+      lanPort: serializer.fromJson<String?>(json['lan_port']),
     );
   }
   @override
@@ -1780,6 +1835,8 @@ class SubsonicSource extends DataClass implements Insertable<SubsonicSource> {
       'username': serializer.toJson<String>(username),
       'password': serializer.toJson<String>(password),
       'use_token_auth': serializer.toJson<bool>(useTokenAuth),
+      'lan_address': serializer.toJson<String?>(lanAddress),
+      'lan_port': serializer.toJson<String?>(lanPort),
     };
   }
 
@@ -1788,13 +1845,17 @@ class SubsonicSource extends DataClass implements Insertable<SubsonicSource> {
           IList<SubsonicFeature>? features,
           String? username,
           String? password,
-          bool? useTokenAuth}) =>
+          bool? useTokenAuth,
+          Value<String?> lanAddress = const Value.absent(),
+          Value<String?> lanPort = const Value.absent()}) =>
       SubsonicSource(
         sourceId: sourceId ?? this.sourceId,
         features: features ?? this.features,
         username: username ?? this.username,
         password: password ?? this.password,
         useTokenAuth: useTokenAuth ?? this.useTokenAuth,
+        lanAddress: lanAddress.present ? lanAddress.value : this.lanAddress,
+        lanPort: lanPort.present ? lanPort.value : this.lanPort,
       );
   @override
   String toString() {
@@ -1803,14 +1864,16 @@ class SubsonicSource extends DataClass implements Insertable<SubsonicSource> {
           ..write('features: $features, ')
           ..write('username: $username, ')
           ..write('password: $password, ')
-          ..write('useTokenAuth: $useTokenAuth')
+          ..write('useTokenAuth: $useTokenAuth, ')
+          ..write('lanAddress: $lanAddress, ')
+          ..write('lanPort: $lanPort')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(sourceId, features, username, password, useTokenAuth);
+  int get hashCode => Object.hash(sourceId, features, username, password,
+      useTokenAuth, lanAddress, lanPort);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1819,7 +1882,9 @@ class SubsonicSource extends DataClass implements Insertable<SubsonicSource> {
           other.features == this.features &&
           other.username == this.username &&
           other.password == this.password &&
-          other.useTokenAuth == this.useTokenAuth);
+          other.useTokenAuth == this.useTokenAuth &&
+          other.lanAddress == this.lanAddress &&
+          other.lanPort == this.lanPort);
 }
 
 class SubsonicSourcesCompanion extends UpdateCompanion<SubsonicSource> {
@@ -1828,12 +1893,16 @@ class SubsonicSourcesCompanion extends UpdateCompanion<SubsonicSource> {
   final Value<String> username;
   final Value<String> password;
   final Value<bool> useTokenAuth;
+  final Value<String?> lanAddress;
+  final Value<String?> lanPort;
   const SubsonicSourcesCompanion({
     this.sourceId = const Value.absent(),
     this.features = const Value.absent(),
     this.username = const Value.absent(),
     this.password = const Value.absent(),
     this.useTokenAuth = const Value.absent(),
+    this.lanAddress = const Value.absent(),
+    this.lanPort = const Value.absent(),
   });
   SubsonicSourcesCompanion.insert({
     this.sourceId = const Value.absent(),
@@ -1841,6 +1910,8 @@ class SubsonicSourcesCompanion extends UpdateCompanion<SubsonicSource> {
     required String username,
     required String password,
     this.useTokenAuth = const Value.absent(),
+    this.lanAddress = const Value.absent(),
+    this.lanPort = const Value.absent(),
   })  : features = Value(features),
         username = Value(username),
         password = Value(password);
@@ -1850,6 +1921,8 @@ class SubsonicSourcesCompanion extends UpdateCompanion<SubsonicSource> {
     Expression<String>? username,
     Expression<String>? password,
     Expression<bool>? useTokenAuth,
+    Expression<String>? lanAddress,
+    Expression<String>? lanPort,
   }) {
     return RawValuesInsertable({
       if (sourceId != null) 'source_id': sourceId,
@@ -1857,6 +1930,8 @@ class SubsonicSourcesCompanion extends UpdateCompanion<SubsonicSource> {
       if (username != null) 'username': username,
       if (password != null) 'password': password,
       if (useTokenAuth != null) 'use_token_auth': useTokenAuth,
+      if (lanAddress != null) 'lan_address': lanAddress,
+      if (lanPort != null) 'lan_port': lanPort,
     });
   }
 
@@ -1865,13 +1940,17 @@ class SubsonicSourcesCompanion extends UpdateCompanion<SubsonicSource> {
       Value<IList<SubsonicFeature>>? features,
       Value<String>? username,
       Value<String>? password,
-      Value<bool>? useTokenAuth}) {
+      Value<bool>? useTokenAuth,
+      Value<String?>? lanAddress,
+      Value<String?>? lanPort}) {
     return SubsonicSourcesCompanion(
       sourceId: sourceId ?? this.sourceId,
       features: features ?? this.features,
       username: username ?? this.username,
       password: password ?? this.password,
       useTokenAuth: useTokenAuth ?? this.useTokenAuth,
+      lanAddress: lanAddress ?? this.lanAddress,
+      lanPort: lanPort ?? this.lanPort,
     );
   }
 
@@ -1894,6 +1973,12 @@ class SubsonicSourcesCompanion extends UpdateCompanion<SubsonicSource> {
     if (useTokenAuth.present) {
       map['use_token_auth'] = Variable<bool>(useTokenAuth.value);
     }
+    if (lanAddress.present) {
+      map['lan_address'] = Variable<String>(lanAddress.value);
+    }
+    if (lanPort.present) {
+      map['lan_port'] = Variable<String>(lanPort.value);
+    }
     return map;
   }
 
@@ -1904,7 +1989,9 @@ class SubsonicSourcesCompanion extends UpdateCompanion<SubsonicSource> {
           ..write('features: $features, ')
           ..write('username: $username, ')
           ..write('password: $password, ')
-          ..write('useTokenAuth: $useTokenAuth')
+          ..write('useTokenAuth: $useTokenAuth, ')
+          ..write('lanAddress: $lanAddress, ')
+          ..write('lanPort: $lanPort')
           ..write(')'))
         .toString();
   }
@@ -4637,7 +4724,7 @@ abstract class _$SubtracksDatabase extends GeneratedDatabase {
 
   Selectable<SubsonicSettings> allSubsonicSources() {
     return customSelect(
-        'SELECT sources.id, sources.name, sources.address, sources.is_active, sources.created_at, subsonic_sources.features, subsonic_sources.username, subsonic_sources.password, subsonic_sources.use_token_auth FROM sources JOIN subsonic_sources ON subsonic_sources.source_id = sources.id',
+        'SELECT sources.id, sources.name, sources.address, sources.is_active, sources.created_at, subsonic_sources.features, subsonic_sources.username, subsonic_sources.password, subsonic_sources.use_token_auth, subsonic_sources.lan_address, subsonic_sources.lan_port FROM sources JOIN subsonic_sources ON subsonic_sources.source_id = sources.id',
         variables: [],
         readsFrom: {
           sources,

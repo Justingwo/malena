@@ -7,7 +7,7 @@ part of 'browse_page.dart';
 // **************************************************************************
 
 String _$albumsCategoryListHash() =>
-    r'e0516a585bf39e8140c72c08fd41f33a817c747d';
+    r'c3ab771e56c8a96b3c9feec21ff8f970c9d16acf';
 
 /// Copied from Dart SDK
 class _SystemHash {

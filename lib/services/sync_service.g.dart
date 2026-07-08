@@ -6,7 +6,7 @@ part of 'sync_service.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$syncServiceHash() => r'58ebee4e6f055b64ee6789ae43d63c0e15c679e0';
+String _$syncServiceHash() => r'4fc2e90d3fc330305876d28e779c8b25d5ac67fc';
 
 /// See also [SyncService].
 @ProviderFor(SyncService)

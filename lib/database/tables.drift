@@ -60,6 +60,11 @@ CREATE TABLE subsonic_sources(
   username TEXT NOT NULL,
   password TEXT NOT NULL,
   use_token_auth BOOLEAN NOT NULL DEFAULT 1,
+  
+  -- ─── ✨ 核心功能扩容：在这里追加局域网直连字段 ───
+  lan_address TEXT,
+  lan_port TEXT,
+  
   FOREIGN KEY (source_id) REFERENCES sources (id) ON DELETE CASCADE
 );
 
@@ -148,6 +153,7 @@ CREATE TABLE playlists(
   FOREIGN KEY (source_id) REFERENCES sources (id) ON DELETE CASCADE
 ) WITH Playlist;
 CREATE INDEX playlists_source_id ON playlists (source_id);
+
 CREATE TABLE playlist_songs(
   source_id INT NOT NULL,
   playlist_id TEXT NOT NULL,
@@ -232,6 +238,7 @@ sourcesCount:
   SELECT COUNT(*)
   FROM sources;
 
+-- ✨ 重要修改：将新增的 lan_address 和 lan_port 字段映射进查询映射中，确保模型生成时持有这俩属性
 allSubsonicSources WITH SubsonicSettings:
   SELECT 
     sources.id,
@@ -242,7 +249,9 @@ allSubsonicSources WITH SubsonicSettings:
     subsonic_sources.features,
     subsonic_sources.username,
     subsonic_sources.password,
-    subsonic_sources.use_token_auth
+    subsonic_sources.use_token_auth,
+    subsonic_sources.lan_address,
+    subsonic_sources.lan_port
   FROM sources
   JOIN subsonic_sources ON subsonic_sources.source_id = sources.id;
 
