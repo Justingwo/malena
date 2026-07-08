@@ -2,7 +2,6 @@ import 'package:auto_route/auto_route.dart';
 import 'package:collection/collection.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
-import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:subtracks/l10n/app_localizations.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -14,6 +13,9 @@ import '../../models/settings.dart';
 import '../../services/settings_service.dart';
 import '../items.dart';
 import '../snackbars.dart';
+
+// ✨ 1. 声明连接模式枚举
+enum ConnectionMode { public, lan, hybrid }
 
 @RoutePage()
 class SourcePage extends HookConsumerWidget {
@@ -36,37 +38,19 @@ class SourcePage extends HookConsumerWidget {
     final isSaving = useState(false);
     final isDeleting = useState(false);
 
-    final name = LabeledTextField(
-      label: l.settingsServersFieldsName,
-      initialValue: source?.name,
-      required: true,
-    );
-    final address = LabeledTextField(
-      label: l.settingsServersFieldsAddress,
-      initialValue: source?.address.toString(),
-      keyboardType: TextInputType.url,
-      autofillHints: const [AutofillHints.url],
-      required: true,
-      validator: (value, label) {
-        if (!value!.contains(RegExp(r'https?:\/\/'))) {
-          return '$label must be a valid URL';
-        }
-        return null;
-      },
-    );
-    final username = LabeledTextField(
-      label: l.settingsServersFieldsUsername,
-      initialValue: source?.username,
-      autofillHints: const [AutofillHints.username],
-      required: true,
-    );
-    final password = LabeledTextField(
-      label: l.settingsServersFieldsPassword,
-      initialValue: source?.password,
-      obscureText: true,
-      autofillHints: const [AutofillHints.password],
-      required: true,
-    );
+    // ✨ 2. 初始化连接模式状态，如果原有的地址包含内网特殊特征可自行在此判定，默认初始化为公网
+    final connectionMode = useState<ConnectionMode>(ConnectionMode.public);
+
+    // ✨ 3. 将六个全量输入框的 TextEditingController 提升到页面根部
+    // 原有的 4 个通用字段直接读取 initialValue
+    final nameController = useTextEditingController(text: source?.name);
+    final addressController = useTextEditingController(text: source?.address.toString());
+    final usernameController = useTextEditingController(text: source?.username);
+    final passwordController = useTextEditingController(text: source?.password);
+    
+    // 新增的 2 个内网穿透与多节点扩展字段
+    final lanAddressController = useTextEditingController();
+    final portController = useTextEditingController();
 
     final forcePlaintextPassword = useState(!(source?.useTokenAuth ?? true));
     final forcePlaintextSwitch = SwitchListTile(
@@ -81,7 +65,9 @@ class SourcePage extends HookConsumerWidget {
     return WillPopScope(
       onWillPop: () async => !isSaving.value && !isDeleting.value,
       child: Scaffold(
-        appBar: AppBar(),
+        appBar: AppBar(
+          forceMaterialTransparency: true,
+        ),
         floatingActionButton: Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
@@ -136,15 +122,20 @@ class SourcePage extends HookConsumerWidget {
                       var error = false;
                       try {
                         isSaving.value = true;
+                        
+                        // 🧪 提示：你在这里可以根据 connectionMode.value 的不同，
+                        // 来有条件地组装 addressController.text 和端口等发给下游数据库。
+                        final finalAddressStr = addressController.text.trim();
+
                         if (source != null) {
                           await ref
                               .read(settingsServiceProvider.notifier)
                               .updateSource(
                                 source.copyWith(
-                                  name: name.value,
-                                  address: Uri.parse(address.value),
-                                  username: username.value,
-                                  password: password.value,
+                                  name: nameController.text.trim(),
+                                  address: Uri.parse(finalAddressStr),
+                                  username: usernameController.text.trim(),
+                                  password: passwordController.text.trim(),
                                   useTokenAuth: !forcePlaintextPassword.value,
                                 ),
                               );
@@ -153,13 +144,13 @@ class SourcePage extends HookConsumerWidget {
                               .read(settingsServiceProvider.notifier)
                               .createSource(
                                 SourcesCompanion.insert(
-                                  name: name.value,
-                                  address: Uri.parse(address.value),
+                                  name: nameController.text.trim(),
+                                  address: Uri.parse(finalAddressStr),
                                 ),
                                 SubsonicSourcesCompanion.insert(
                                   features: IList(),
-                                  username: username.value,
-                                  password: password.value,
+                                  username: usernameController.text.trim(),
+                                  password: passwordController.text.trim(),
                                   useTokenAuth:
                                       Value(!forcePlaintextPassword.value),
                                 ),
@@ -186,7 +177,7 @@ class SourcePage extends HookConsumerWidget {
           child: AutofillGroup(
             child: ListView(
               children: [
-                const SizedBox(height: 96 - kToolbarHeight),
+                const SizedBox(height: 32 - kToolbarHeight),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Text(
@@ -196,10 +187,105 @@ class SourcePage extends HookConsumerWidget {
                     style: theme.textTheme.displaySmall,
                   ),
                 ),
-                name,
-                address,
-                username,
-                password,
+                
+                // ─── ✨ 4. 插入全新设计的模式选择器 (SegmentedButton) ───
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '连接模式',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<ConnectionMode>(
+                          segments: const [
+                            ButtonSegment(value: ConnectionMode.public, label: Text('公网模式')),
+                            ButtonSegment(value: ConnectionMode.lan, label: Text('局域网模式')),
+                            ButtonSegment(value: ConnectionMode.hybrid, label: Text('公网+局域网')),
+                          ],
+                          selected: {connectionMode.value},
+                          onSelectionChanged: (newSelection) {
+                            connectionMode.value = newSelection.first;
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // 📥 框 1: 服务名称 (全模式通用)
+                _LabeledFormInput(
+                  controller: nameController,
+                  label: l.settingsServersFieldsName,
+                  required: true,
+                ),
+
+                // 📥 框 2: 地址框 (全模式通用，但文案自适应联动变化)
+                _LabeledFormInput(
+                  controller: addressController,
+                  label: connectionMode.value == ConnectionMode.lan 
+                      ? '局域网地址' 
+                      : l.settingsServersFieldsAddress,
+                  keyboardType: TextInputType.url,
+                  autofillHints: const [AutofillHints.url],
+                  required: true,
+                  validator: (value, label) {
+                    if (!value!.contains(RegExp(r'https?:\/\/'))) {
+                      return '$label must be a valid URL';
+                    }
+                    return null;
+                  },
+                ),
+
+                // 📥 框 3: 局域网地址 (🛡️ 仅在 [公网+局域网] 混合双模下弹射显示)
+                if (connectionMode.value == ConnectionMode.hybrid)
+                  _LabeledFormInput(
+                    controller: lanAddressController,
+                    label: '局域网地址',
+                    required: true,
+                    keyboardType: TextInputType.url,
+                    validator: (value, label) {
+                      if (!value!.contains(RegExp(r'https?:\/\/'))) {
+                        return '$label must be a valid URL';
+                      }
+                      return null;
+                    },
+                  ),
+
+                // 📥 框 4: 端口框 (🛡️ 在 [局域网模式] 或 [公网+局域网] 混合双模下显示)
+                if (connectionMode.value == ConnectionMode.lan ||
+                    connectionMode.value == ConnectionMode.hybrid)
+                  _LabeledFormInput(
+                    controller: portController,
+                    label: '端口',
+                    required: true,
+                    keyboardType: TextInputType.number,
+                  ),
+
+                // 📥 框 5: 用户名 (全模式通用)
+                _LabeledFormInput(
+                  controller: usernameController,
+                  label: l.settingsServersFieldsUsername,
+                  autofillHints: const [AutofillHints.username],
+                  required: true,
+                ),
+
+                // 📥 框 6: 密码 (全模式通用)
+                _LabeledFormInput(
+                  controller: passwordController,
+                  label: l.settingsServersFieldsPassword,
+                  obscureText: true,
+                  autofillHints: const [AutofillHints.password],
+                  required: true,
+                ),
+
                 const SizedBox(height: 24),
                 forcePlaintextSwitch,
                 const FabPadding(),
@@ -212,66 +298,59 @@ class SourcePage extends HookConsumerWidget {
   }
 }
 
-class LabeledTextField extends HookConsumerWidget {
+/// 💡 5. 重构局部高级输入框组件，摆脱传统的固化实例锁死限制
+class _LabeledFormInput extends StatelessWidget {
+  final TextEditingController controller;
   final String label;
-  final String? initialValue;
   final bool obscureText;
   final bool required;
   final TextInputType? keyboardType;
   final Iterable<String>? autofillHints;
   final String? Function(String? value, String label)? validator;
 
-  // ignore: prefer_const_constructors_in_immutables
-  LabeledTextField({
-    super.key,
+  const _LabeledFormInput({
+    required this.controller,
     required this.label,
-    this.initialValue,
     this.obscureText = false,
-    this.keyboardType,
-    this.validator,
-    this.autofillHints,
     this.required = false,
+    this.keyboardType,
+    this.autofillHints,
+    this.validator,
   });
-
-  late final TextEditingController _controller;
-
-  String get value => _controller.text;
 
   String? _requiredValidator(String? value) {
     if (value == null || value.isEmpty) {
       return '$label is required';
     }
-
     return null;
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    _controller = useTextEditingController(text: initialValue);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           Text(label, style: theme.textTheme.titleMedium),
+          const SizedBox(height: 6),
           TextFormField(
-            controller: _controller,
+            controller: controller,
             obscureText: obscureText,
             keyboardType: keyboardType,
             autofillHints: autofillHints,
+            style: theme.textTheme.bodyMedium, // 贴合我们之前修复过的输入框常规字体规范
             validator: (value) {
               String? error;
-
               if (required) {
                 error = _requiredValidator(value);
                 if (error != null) {
                   return error;
                 }
               }
-
               if (validator != null) {
                 return validator!(value, label);
               }
@@ -283,5 +362,3 @@ class LabeledTextField extends HookConsumerWidget {
     );
   }
 }
-
-
