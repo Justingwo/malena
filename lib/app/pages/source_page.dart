@@ -155,9 +155,8 @@ class SourcePage extends HookConsumerWidget {
                                   username: usernameController.text.trim(),
                                   password: passwordController.text.trim(),
                                   useTokenAuth: !forcePlaintextPassword.value,
-                                  // ✨ 写入扩容字段
-                                  lanAddress: Value(lanAddr),
-                                  lanPort: Value(lanP),
+                                  lanAddress: lanAddr, 
+                                  lanPort: lanP, 
                                 ),
                               );
                         } else {

@@ -365,7 +365,10 @@ mixin _$SubsonicSettings {
   DateTime get createdAt => throw _privateConstructorUsedError;
   String get username => throw _privateConstructorUsedError;
   String get password => throw _privateConstructorUsedError;
-  bool get useTokenAuth => throw _privateConstructorUsedError;
+  bool get useTokenAuth =>
+      throw _privateConstructorUsedError; // 核心功能扩容：让 Freezed 自动生成不可变的局域网直连字段 ───
+  String? get lanAddress => throw _privateConstructorUsedError;
+  String? get lanPort => throw _privateConstructorUsedError;
 
   @JsonKey(ignore: true)
   $SubsonicSettingsCopyWith<SubsonicSettings> get copyWith =>
@@ -387,7 +390,9 @@ abstract class $SubsonicSettingsCopyWith<$Res> {
       DateTime createdAt,
       String username,
       String password,
-      bool useTokenAuth});
+      bool useTokenAuth,
+      String? lanAddress,
+      String? lanPort});
 }
 
 /// @nodoc
@@ -412,6 +417,8 @@ class _$SubsonicSettingsCopyWithImpl<$Res, $Val extends SubsonicSettings>
     Object? username = null,
     Object? password = null,
     Object? useTokenAuth = null,
+    Object? lanAddress = freezed,
+    Object? lanPort = freezed,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -450,6 +457,14 @@ class _$SubsonicSettingsCopyWithImpl<$Res, $Val extends SubsonicSettings>
           ? _value.useTokenAuth
           : useTokenAuth // ignore: cast_nullable_to_non_nullable
               as bool,
+      lanAddress: freezed == lanAddress
+          ? _value.lanAddress
+          : lanAddress // ignore: cast_nullable_to_non_nullable
+              as String?,
+      lanPort: freezed == lanPort
+          ? _value.lanPort
+          : lanPort // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -471,7 +486,9 @@ abstract class _$$SubsonicSettingsImplCopyWith<$Res>
       DateTime createdAt,
       String username,
       String password,
-      bool useTokenAuth});
+      bool useTokenAuth,
+      String? lanAddress,
+      String? lanPort});
 }
 
 /// @nodoc
@@ -494,6 +511,8 @@ class __$$SubsonicSettingsImplCopyWithImpl<$Res>
     Object? username = null,
     Object? password = null,
     Object? useTokenAuth = null,
+    Object? lanAddress = freezed,
+    Object? lanPort = freezed,
   }) {
     return _then(_$SubsonicSettingsImpl(
       id: null == id
@@ -532,6 +551,14 @@ class __$$SubsonicSettingsImplCopyWithImpl<$Res>
           ? _value.useTokenAuth
           : useTokenAuth // ignore: cast_nullable_to_non_nullable
               as bool,
+      lanAddress: freezed == lanAddress
+          ? _value.lanAddress
+          : lanAddress // ignore: cast_nullable_to_non_nullable
+              as String?,
+      lanPort: freezed == lanPort
+          ? _value.lanPort
+          : lanPort // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -548,7 +575,9 @@ class _$SubsonicSettingsImpl extends _SubsonicSettings {
       required this.createdAt,
       required this.username,
       required this.password,
-      this.useTokenAuth = true})
+      this.useTokenAuth = true,
+      this.lanAddress,
+      this.lanPort})
       : super._();
 
   @override
@@ -571,10 +600,15 @@ class _$SubsonicSettingsImpl extends _SubsonicSettings {
   @override
   @JsonKey()
   final bool useTokenAuth;
+// 核心功能扩容：让 Freezed 自动生成不可变的局域网直连字段 ───
+  @override
+  final String? lanAddress;
+  @override
+  final String? lanPort;
 
   @override
   String toString() {
-    return 'SubsonicSettings(id: $id, features: $features, name: $name, address: $address, isActive: $isActive, createdAt: $createdAt, username: $username, password: $password, useTokenAuth: $useTokenAuth)';
+    return 'SubsonicSettings(id: $id, features: $features, name: $name, address: $address, isActive: $isActive, createdAt: $createdAt, username: $username, password: $password, useTokenAuth: $useTokenAuth, lanAddress: $lanAddress, lanPort: $lanPort)';
   }
 
   @override
@@ -595,7 +629,10 @@ class _$SubsonicSettingsImpl extends _SubsonicSettings {
             (identical(other.password, password) ||
                 other.password == password) &&
             (identical(other.useTokenAuth, useTokenAuth) ||
-                other.useTokenAuth == useTokenAuth));
+                other.useTokenAuth == useTokenAuth) &&
+            (identical(other.lanAddress, lanAddress) ||
+                other.lanAddress == lanAddress) &&
+            (identical(other.lanPort, lanPort) || other.lanPort == lanPort));
   }
 
   @override
@@ -609,7 +646,9 @@ class _$SubsonicSettingsImpl extends _SubsonicSettings {
       createdAt,
       username,
       password,
-      useTokenAuth);
+      useTokenAuth,
+      lanAddress,
+      lanPort);
 
   @JsonKey(ignore: true)
   @override
@@ -629,7 +668,9 @@ abstract class _SubsonicSettings extends SubsonicSettings {
       required final DateTime createdAt,
       required final String username,
       required final String password,
-      final bool useTokenAuth}) = _$SubsonicSettingsImpl;
+      final bool useTokenAuth,
+      final String? lanAddress,
+      final String? lanPort}) = _$SubsonicSettingsImpl;
   const _SubsonicSettings._() : super._();
 
   @override
@@ -650,6 +691,10 @@ abstract class _SubsonicSettings extends SubsonicSettings {
   String get password;
   @override
   bool get useTokenAuth;
+  @override // 核心功能扩容：让 Freezed 自动生成不可变的局域网直连字段 ───
+  String? get lanAddress;
+  @override
+  String? get lanPort;
   @override
   @JsonKey(ignore: true)
   _$$SubsonicSettingsImplCopyWith<_$SubsonicSettingsImpl> get copyWith =>

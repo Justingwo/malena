@@ -7,6 +7,9 @@ class LanConnectionInterceptor {
   
   // 1. 将类型从 List 降级为单数枚举，完美对齐你的老版本插件
   static ConnectivityResult? _lastNetworkState;
+  static String? getCurrentlyCachedUrl() {
+    return _cachedBestUrl;
+  }
 
   static void clearCache() {
     _cachedBestUrl = null;

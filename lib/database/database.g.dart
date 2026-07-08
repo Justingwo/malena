@@ -4741,6 +4741,8 @@ abstract class _$SubtracksDatabase extends GeneratedDatabase {
           username: row.read<String>('username'),
           password: row.read<String>('password'),
           useTokenAuth: row.read<bool>('use_token_auth'),
+          lanAddress: row.readNullable<String>('lan_address'),
+          lanPort: row.readNullable<String>('lan_port'),
         ));
   }
 

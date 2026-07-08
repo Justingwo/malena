@@ -9,6 +9,7 @@ import '../../database/database.dart';
 import '../../database/util.dart';
 import '../../models/settings.dart';
 import '../music_source.dart';
+import '../../services/lan_interceptor.dart'; 
 import 'client.dart';
 
 class SubsonicSource implements MusicSource {
@@ -114,19 +115,30 @@ class SubsonicSource implements MusicSource {
     }
   }
 
+  // ─── 核心功能魔改：让同步资源请求也全部实现内网/组网拦截劫持 ───
+
   @override
   Uri streamUri(String songId) {
+    // 2. 提取当前拦截器中的缓存 BaseUrl。如果没有，就先降级使用默认公网
+    final bestUrl = LanConnectionInterceptor.getCurrentlyCachedUrl() ?? opt.address.toString();
+    
+    //  顺便在后台悄悄触发一下异步探测，确保下一次切歌时缓存肯定是最新的
+    LanConnectionInterceptor.resolveBestUrl(opt);
+
     return client.uri('stream', {
       'id': songId,
       'estimateContentLength': true.toString(),
       'maxBitRate': maxBitrate.toString(),
       'format': streamFormat?.toString(),
-    });
+    }, bestUrl); // 3. 将最佳网络基础域名强行注入
   }
 
   @override
   Uri downloadUri(String songId) {
-    return client.uri('download', {'id': songId});
+    final bestUrl = LanConnectionInterceptor.getCurrentlyCachedUrl() ?? opt.address.toString();
+    LanConnectionInterceptor.resolveBestUrl(opt);
+    
+    return client.uri('download', {'id': songId}, bestUrl); // 将最佳网络基础域名强行注入
   }
 
   @override
@@ -135,11 +147,16 @@ class SubsonicSource implements MusicSource {
     if (thumbnail) {
       opts['size'] = 256.toString();
     }
-    return client.uri('getCoverArt', opts);
+    
+    final bestUrl = LanConnectionInterceptor.getCurrentlyCachedUrl() ?? opt.address.toString();
+    // 注意：因为加载图片请求极其密集，此处不需要频繁调用 resolveBestUrl，静静读取 get 存下的缓存即可
+    
+    return client.uri('getCoverArt', opts, bestUrl); // 将最佳网络基础域名强行注入
   }
 
   @override
   Future<Uri?> artistArtUri(String artistId, {bool thumbnail = true}) async {
+    // 因为这里本来就是异步方法，直接走原作者的 client.get 流程，它会 100% 自动被我们的网络层拦截
     final res = await client.get('getArtistInfo2', {'id': artistId});
     return Uri.tryParse(res.xml
             .getElement('artistInfo2')
@@ -271,7 +288,7 @@ class SubsonicSource implements MusicSource {
           : const Value(null),
       starred: Value(DateTimeExt.tryParseUtc(e.getAttribute('starred'))),
       genre: Value(e.getAttribute('genre')),
-      format: Value(e.getAttribute('suffix')), // 根据你后端的实际 key 替换 'suffix'
+      format: Value(e.getAttribute('suffix')), 
       bitRate: e.getAttribute('bitRate') != null
           ? Value(int.parse(e.getAttribute('bitRate')!))
           : const Value(null),
@@ -287,4 +304,3 @@ class SubsonicSource implements MusicSource {
     );
   }
 }
-
