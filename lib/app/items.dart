@@ -91,6 +91,8 @@ class ImageCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      elevation: 0,
+      color: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       margin: const EdgeInsets.all(0),
       child: Stack(
@@ -291,7 +293,7 @@ class SongListTile extends HookConsumerWidget {
         leading: image ? SongAlbumArt(song: song) : null,
         trailing: IconButton(
           icon: Icon(
-            // 💡 判断条件：如果 song.starred 不为 null（或者为 true），说明已被收藏
+            // 判断条件：如果 song.starred 不为 null（或者为 true），说明已被收藏
             song.starred != null ? Icons.star_rounded : Icons.star_outline_rounded,
             size: 28,
             color: song.starred != null ? Theme.of(context).colorScheme.primary : null,
@@ -299,10 +301,10 @@ class SongListTile extends HookConsumerWidget {
           onPressed: () async {
             final db = ref.read(databaseProvider);
     
-            // 🗄️ 1. 触发你底层的数据库更新，改变这首歌的 starred 字段
+            //  1. 触发你底层的数据库更新，改变这首歌的 starred 字段
             // await db.toggleSongStarStatus(song.id); 
 
-            // 💣 2. 核心大招：在本地落盘完成后，立刻定向炸碎对应页面的数据缓存
+            //  2. 核心大招：在本地落盘完成后，立刻定向炸碎对应页面的数据缓存
             // 这会让前台 useLibraryPagingController 里的拦截机制被彻底绕过，强行发起重新查询！
             ref.invalidate(libraryListQueryProvider(0)); // 强行拉活“媒体库-歌曲页”
             ref.invalidate(albumsCategoryListProvider); // 如果你希望主页的推荐也同步联动，一并加上
@@ -377,7 +379,7 @@ class _SongSubtitle extends HookConsumerWidget {
       children: [
         if (downloadIndicator != null) downloadIndicator,
         
-        // ✨ 动态判断：只有当这首歌真的有 format 信息时，才显示音质标签
+        // 动态判断：只有当这首歌真的有 format 信息时，才显示音质标签
         if (song.format != null && song.format!.isNotEmpty)
           AudioQualityBadge(
             format: song.format!, 

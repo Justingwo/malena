@@ -80,7 +80,7 @@ class BrowsePage extends HookConsumerWidget {
       ),
       body: CustomScrollView(
         slivers: [
-          // ✨ 1. 移除了 iconColor 属性，只保留纯粹的 Icon 样式
+          // 1. 移除了 iconColor 属性，只保留纯粹的 Icon 样式
           _AlbumCategory(
             title: l.resourcesSortByFrequentlyPlayed, 
             icon: Icons.local_fire_department_rounded, 
