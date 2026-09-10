@@ -35,6 +35,16 @@ class ArtistPage extends HookConsumerWidget {
     final albums = ref.watch(albumsByArtistIdProvider(id));
 
     return Scaffold(
+      extendBodyBehindAppBar: true, 
+      
+      // 2. 增加一个透明的 AppBar，仅用于承载返回按钮
+      appBar: AppBar(
+        backgroundColor: Colors.transparent, // 纯透明背景
+        elevation: 0, // 移除阴影
+        forceMaterialTransparency: true, // 强制透明（如果是 Flutter 3.x）
+        leading: const AutoLeadingButton(), // auto_route 提供的智能返回按钮
+      ),
+      
       floatingActionButton: RadioPlayFab(
         onPressed: () => artist.hasValue
             ? ref.read(audioControlProvider).playRadio(

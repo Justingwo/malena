@@ -137,13 +137,13 @@ ColorTheme _colorTheme(_ColorThemeRef ref, Palette palette) {
     palette.lightMutedColor,
   ]);
 
-  // ✨ 1. 核心改良：不要让封面色污染基础底座的全局背景和字体亮度
+  //  1. 核心改良：不要让封面色污染基础底座的全局背景和字体亮度
   final isDark = base.theme.brightness == Brightness.dark;
 
   final colorScheme = ColorScheme.fromSeed(
     brightness: base.theme.brightness, 
     seedColor: background?.color ?? base.theme.colorScheme.primary,
-    // 💡 优雅平替：保留全局主题的背景底色与文字前景色，防止白底黑字变成黑底黑字死锁
+    // 优雅平替：保留全局主题的背景底色与文字前景色，防止白底黑字变成黑底黑字死锁
     surface: base.theme.colorScheme.surface,
     onSurface: base.theme.colorScheme.onSurface,
     primaryContainer: primary?.color ?? base.theme.colorScheme.primaryContainer,
@@ -173,7 +173,7 @@ ColorTheme _colorTheme(_ColorThemeRef ref, Palette palette) {
 
 @riverpod
 ColorTheme baseTheme(BaseThemeRef ref) {
-  // ✨ 2. 核心大招：让基础底座响应式 watch 用户的皮肤设定
+  //  2. 核心大招：让基础底座响应式 watch 用户的皮肤设定
   final mode = ref.watch(themeModeProvider);
   
   ThemeData theme;

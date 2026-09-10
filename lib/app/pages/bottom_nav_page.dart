@@ -58,14 +58,14 @@ class BottomNavTabsPage extends HookConsumerWidget {
       inheritNavigatorObservers: false,
       navigatorObservers: () => [observer],
       routes: const [
-        BrowseRouter(),  
+        BrowseRouter(),
         LibraryRouter(),
         SearchRouter(),
         SettingsRouter(),
       ],
       builder: (context, child) {
         return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: theme.brightness == Brightness.light 
+          value: theme.brightness == Brightness.light
               ? SystemUiOverlayStyle.dark // 亮色主题：三键和状态栏图标自动变黑
               : SystemUiOverlayStyle.light, // 暗色主题：三键和状态栏图标自动变白
           child: Scaffold(
@@ -169,24 +169,24 @@ class _BottomNavBar extends HookConsumerWidget {
             iconTheme: MaterialStateProperty.resolveWith((states) {
               if (states.contains(MaterialState.selected)) {
                 // 选中状态：使用当前主题的主强调色 (primary)
-                return IconThemeData(color: theme.colorScheme.primary); 
+                return IconThemeData(color: theme.colorScheme.primary);
               }
               // 未选中状态：使用主题的次要灰色
-              return IconThemeData(color: theme.colorScheme.onSurfaceVariant); 
+              return IconThemeData(color: theme.colorScheme.onSurfaceVariant);
             }),
             // 控制文字颜色和样式
             labelTextStyle: MaterialStateProperty.resolveWith((states) {
               if (states.contains(MaterialState.selected)) {
                 // 选中状态：使用主题色，并稍微加粗
                 return TextStyle(
-                  color: theme.colorScheme.primary, 
-                  fontSize: 12, 
+                  color: theme.colorScheme.primary,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                 );
               }
               // 未选中状态：常规灰色
               return TextStyle(
-                color: theme.colorScheme.onSurfaceVariant, 
+                color: theme.colorScheme.onSurfaceVariant,
                 fontSize: 12,
               );
             }),
@@ -201,33 +201,44 @@ class _BottomNavBar extends HookConsumerWidget {
               final hasActiveSource = ref.read(settingsServiceProvider.select(
                 (value) => value.activeSource != null,
               ));
-
               if (!hasActiveSource) {
                 tabsRouter.setActiveIndex(3);
               } else {
-                tabsRouter.setActiveIndex(index);
+                if (tabsRouter.activeIndex == index) {
+                  final innerRouter =
+                      tabsRouter.innerRouterOf(tabsRouter.current.name);
+                  if (innerRouter is StackRouter) {
+                    innerRouter.popUntilRoot();
+                  }
+                } else {
+                  tabsRouter.setActiveIndex(index);
+                }
               }
             },
             destinations: [
               NavigationDestination(
                 icon: const ImageIcon(AssetImage('assets/home.png')),
-                selectedIcon: const ImageIcon(AssetImage('assets/home-fill.png')),
-                label: l.navigationTabsHome, 
+                selectedIcon:
+                    const ImageIcon(AssetImage('assets/home-fill.png')),
+                label: l.navigationTabsHome,
               ),
               NavigationDestination(
                 icon: const ImageIcon(AssetImage('assets/library.png')),
-                selectedIcon: const ImageIcon(AssetImage('assets/library-fill.png')),
-                label: l.navigationTabsLibrary, 
+                selectedIcon:
+                    const ImageIcon(AssetImage('assets/library-fill.png')),
+                label: l.navigationTabsLibrary,
               ),
               NavigationDestination(
                 icon: const ImageIcon(AssetImage('assets/search.png')),
-                selectedIcon: const ImageIcon(AssetImage('assets/search-fill.png')),
-                label: l.navigationTabsSearch, 
+                selectedIcon:
+                    const ImageIcon(AssetImage('assets/search-fill.png')),
+                label: l.navigationTabsSearch,
               ),
               NavigationDestination(
                 icon: const ImageIcon(AssetImage('assets/settings.png')),
-                selectedIcon: const ImageIcon(AssetImage('assets/settings-fill.png')),
-                label: l.navigationTabsSettings, 
+                selectedIcon:
+                    const ImageIcon(AssetImage('assets/settings-fill.png')),
+                label: l.navigationTabsSettings,
               ),
             ],
           ),
@@ -236,4 +247,3 @@ class _BottomNavBar extends HookConsumerWidget {
     );
   }
 }
-
