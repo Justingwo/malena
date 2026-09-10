@@ -90,7 +90,7 @@ class ArtistPage extends HookConsumerWidget {
                     return AlbumCard(
                       album: album,
                       subtitle: AlbumSubtitle.year,
-                      onTap: () => context.navigateTo(AlbumSongsRoute(
+                      onTap: () => context.pushRoute(AlbumSongsRoute(
                         id: album.id,
                       )),
                     );

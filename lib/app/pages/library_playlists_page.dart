@@ -34,7 +34,7 @@ class LibraryPlaylistsPage extends HookConsumerWidget {
       refreshSyncAll: true,
       itemBuilder: (context, item, index) => PlaylistListTile(
         playlist: item,
-        onTap: () => context.navigateTo(PlaylistSongsRoute(id: item.id)),
+        onTap: () => context.pushRoute(PlaylistSongsRoute(id: item.id)),
       ),
     );
   }

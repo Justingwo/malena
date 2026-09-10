@@ -130,7 +130,7 @@ class _AlbumCategory extends HookConsumerWidget {
           .map(
             (album) => AlbumCard(
               album: album,
-              onTap: () => context.navigateTo(
+              onTap: () => context.pushRoute(
                 AlbumSongsRoute(
                   id: album.id,
                 ),

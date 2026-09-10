@@ -80,6 +80,11 @@ dart run build_runner build --delete-conflicting-outputs
 
 # 3. 正式打包
 flutter build apk --release --no-pub --no-version-check --no-tree-shake-icons --target-platform android-arm64
+
+# 4.上述的打包找不到路径，使用原生路径
+cd android
+
+.\gradlew assembleRelease
 ```
 
 ### ⚠️ 已知问题：Flutter 工具报"找不到 APK 文件"

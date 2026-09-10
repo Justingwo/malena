@@ -234,7 +234,7 @@ class _AlbumsSection extends HookConsumerWidget {
       children: (albums ?? <Album>[]).map(
         (album) => AlbumListTile(
           album: album,
-          onTap: () => context.navigateTo(AlbumSongsRoute(id: album.id)),
+          onTap: () => context.pushRoute(AlbumSongsRoute(id: album.id)),
         ),
       ),
     );
@@ -255,7 +255,7 @@ class _ArtistsSection extends HookConsumerWidget {
       children: (artists ?? <Artist>[]).map(
         (artist) => ArtistListTile(
           artist: artist,
-          onTap: () => context.navigateTo(ArtistRoute(id: artist.id)),
+          onTap: () => context.pushRoute(ArtistRoute(id: artist.id)),
         ),
       ),
     );
@@ -299,8 +299,8 @@ class _GenresSection extends HookConsumerWidget {
               final genre = genres[index];
               return InkWell(
                 onTap: () {
-                  // 💡 注意：传给下级路由查询数据库的，依然是原生的服务器 dirty string（例如 'Pop'）
-                  context.navigateTo(GenreSongsRoute(genre: genre));
+                  // 注意：传给下级路由查询数据库的，依然是原生的服务器 dirty string（例如 'Pop'）
+                  context.pushRoute(GenreSongsRoute(genre: genre));
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -310,7 +310,7 @@ class _GenresSection extends HookConsumerWidget {
                     borderRadius: BorderRadius.zero,
                   ),
                   child: Text(
-                    // ✨ 2. 核心大招：在这里直接用多语言点出刚扩展的流派翻译扩展！
+                    //  2. 核心大招：在这里直接用多语言点出刚扩展的流派翻译扩展！
                     l.translateGenre(genre),
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: Colors.white,

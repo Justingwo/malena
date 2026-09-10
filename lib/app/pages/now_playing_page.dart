@@ -233,7 +233,7 @@ class _Progress extends HookConsumerWidget {
     final changeValue = useState(position.toDouble());
     final changing = useState(false);
 
-    // ✨ 1. 核心改良：动态获取当前主题是亮色（Light）还是暗色（Dark）
+    // 1. 核心改良：动态获取当前主题是亮色（Light）还是暗色（Dark）
     final isDark = theme.brightness == Brightness.dark;
 
     return Column(
@@ -247,7 +247,7 @@ class _Progress extends HookConsumerWidget {
           thumbColor: theme.colorScheme.primary,
           activeColor: theme.colorScheme.primary,
           
-          // ✨ 2. 核心改良：强制拉开对比度的未活跃底座着色
+          // 2. 核心改良：强制拉开对比度的未活跃底座着色
           // 亮色主题下用微黑，暗色主题下用微白，确保在纯色背景上绝对能够轻松分辨！
           inactiveColor: isDark 
               ? theme.colorScheme.onSurface.withOpacity(0.2)   // 暗色下优雅暗白
@@ -373,7 +373,7 @@ class _Controls extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context); // ✨ 4. 图标控制按钮前景色完美适配全局主题
+    final theme = Theme.of(context); // 4. 图标控制按钮前景色完美适配全局主题
     final audio = ref.watch(audioControlProvider);
 
     return IconTheme(

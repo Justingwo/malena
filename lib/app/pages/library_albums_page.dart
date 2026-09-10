@@ -36,7 +36,7 @@ class LibraryAlbumsPage extends HookConsumerWidget {
         album: item,
         style:
             size == GridSize.small ? CardStyle.imageOnly : CardStyle.withText,
-        onTap: () => context.navigateTo(AlbumSongsRoute(id: item.id)),
+        onTap: () => context.pushRoute(AlbumSongsRoute(id: item.id)),
       ),
     );
   }

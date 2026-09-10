@@ -34,7 +34,7 @@ class LibraryArtistsPage extends HookConsumerWidget {
       refreshSyncAll: true,
       itemBuilder: (context, item, index) => ArtistListTile(
         artist: item,
-        onTap: () => context.navigateTo(ArtistRoute(id: item.id)),
+        onTap: () => context.pushRoute(ArtistRoute(id: item.id)),
       ),
     );
   }

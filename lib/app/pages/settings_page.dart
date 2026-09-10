@@ -597,7 +597,6 @@ class _LogoutButton extends HookConsumerWidget {
   }
 }
 
-/// ✨ 彻底清除硬编码后的多语言自适应服务器信息面板
 void _showServerInfoBottomSheet(BuildContext context, SubsonicSettings source) {
   final theme = Theme.of(context);
   final l = AppLocalizations.of(context); // 完美调用多语言实例
