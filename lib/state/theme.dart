@@ -23,6 +23,7 @@ enum AppThemeMode { material3, apple, spotify }
 class AppThemes {
   static ThemeData get material3 => ThemeData(
         useMaterial3: true,
+        fontFamily: 'GoogleSansFlex',
         colorSchemeSeed: Colors.blue,
         brightness: Brightness.light,
         cardTheme: CardThemeData(
@@ -35,6 +36,7 @@ class AppThemes {
 
   static ThemeData get apple => ThemeData(
         useMaterial3: true,
+        fontFamily: 'GoogleSansFlex',
         brightness: Brightness.light,
         scaffoldBackgroundColor: const Color(0xFFF2F2F7), 
         colorScheme: const ColorScheme.light(
@@ -55,6 +57,7 @@ class AppThemes {
 
   static ThemeData get spotify => ThemeData(
         useMaterial3: true,
+        fontFamily: 'GoogleSansFlex',
         brightness: Brightness.dark,
         scaffoldBackgroundColor: Colors.black, 
         colorScheme: const ColorScheme.dark(

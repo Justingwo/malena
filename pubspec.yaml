@@ -79,3 +79,7 @@ flutter:
   assets:
     - .env
     - assets/
+  fonts:
+    - family: GoogleSansFlex
+      fonts:
+        - asset: assets/fonts/GoogleSansFlex-VariableFont.ttf
