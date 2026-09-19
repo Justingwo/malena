@@ -60,8 +60,6 @@
 
 ## 构建
 
-> 前提：Windows 用户名不能带空格，否则 NDK 相关工具会报错。
-
 #### 1. 安装 JDK 21（不要用系统默认最新版，Gradle 8.14.x 官方明确不支持 Java 24+）
 
 下载 Eclipse Temurin 21：
