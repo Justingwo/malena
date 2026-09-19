@@ -13,7 +13,7 @@
 </div>
 
 
-## 📱 屏幕截图
+## 屏幕截图
 
 <div align="center">
   <img src="metadata/en-US/images/phoneScreenshots/01_home.png" alt="首页" width="200"/>
@@ -22,7 +22,7 @@
   <img src="metadata/en-US/images/phoneScreenshots/04_album.png" alt="专辑视图" width="200"/>
 </div>
 
-## ⬇️ 下载
+## ⬇下载
 
 <div align="center">
   <a href="https://f-droid.org/en/packages/com.subtracks/"><img src=".assets/f-droid-badge.png" width="250"></a>
@@ -33,7 +33,7 @@
 >
 >上述每个下载源都使用不同的密钥进行签名，因此在不先卸载然后重新安装应用的情况下，您无法在它们之间切换。
 
-## ✨ 功能
+## 功能
 
 - 默认显示专辑和艺术家封面（在详情/正在播放视图中为全分辨率）
 - 无缝播放
@@ -45,7 +45,7 @@
 - 循环和随机播放选项
 - 长按可显示上下文菜单快捷方式
 
-## 🔜 即将推出™
+## 即将推出™
 
 - 离线支持
 - 可自定义的首页分类
@@ -58,18 +58,10 @@
 - 性能和动画改进
 - 更多随机播放模式
 
-## ⚙️ 构建
+## 构建
 
 请参阅[从源码构建](BUILDING.md)。
 
-## 🔤 翻译
-
-想看到 Subtracks 翻译成您的语言吗？请访问 [Weblate](https://hosted.weblate.org/engage/subtracks/) 上的项目来提供帮助！
-
-<a href="https://hosted.weblate.org/engage/subtracks/">
-<img src="https://hosted.weblate.org/widgets/subtracks/-/subtracks/multi-auto.svg" alt="翻译状态" />
-</a>
-
-## 📃 许可证
+## 许可证
 
 [![Gitlab](https://img.shields.io/github/license/austinried/subtracks?style=for-the-badge)](https://gitlab.com/guomengyao/subtracks/-/blob/main/LICENSE)
