@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:subtracks/l10n/app_localizations.dart';
 import 'package:text_scroll/text_scroll.dart';
 
 import '../../cache/image_cache.dart';
@@ -19,9 +20,9 @@ import '../context_menus.dart';
 import '../gradient.dart';
 import '../images.dart';
 import '../now_playing_bar.dart';
-import '../../database/database.dart';
-import 'browse_page.dart';
-import 'library_page.dart';
+import '../../models/music.dart';
+import '../../services/star_service.dart';
+import '../snackbars.dart';
 
 @RoutePage()
 class NowPlayingPage extends HookConsumerWidget {
@@ -136,7 +137,7 @@ class _TrackInfo extends HookConsumerWidget {
     final songRealState = ref.watch(mediaItemSongProvider).valueOrNull; 
     final theme = Theme.of(context);
 
-    final isStarred = songRealState?.starred != null || item?.extras?['starred'] == true;
+    final isStarred = songRealState?.starred != null;
 
     return Row(
       children: [
@@ -162,23 +163,31 @@ class _TrackInfo extends HookConsumerWidget {
           ),
         ),
         
-        // ✨ 3. 完美激活大播放页右侧的收藏小星星，点按联动全局前台全自动秒刷！
         IconButton(
+          tooltip: isStarred
+              ? AppLocalizations.of(context).actionsUnstar
+              : AppLocalizations.of(context).actionsStar,
           icon: Icon(
             isStarred ? Icons.star_rounded : Icons.star_outline_rounded,
             size: 36,
             color: isStarred ? theme.colorScheme.primary : null,
           ),
-          onPressed: songRealState != null ? () async {
-            final db = ref.read(databaseProvider);
-            
-            // 执行本地数据库星标对调逻辑（可根据你底层实际接口解开注释）
-            // await db.toggleSongStarStatus(songRealState.id); 
-
-            // 💣 局部重载定向爆破：主页、媒体库、彻底激活
-            ref.invalidate(libraryListQueryProvider(0)); 
-            ref.invalidate(albumsCategoryListProvider); 
-          } : null,
+          onPressed: songRealState != null
+              ? () async {
+                  try {
+                    await ref.read(starServiceProvider).toggle(
+                          type: StarrableType.song,
+                          id: songRealState.id,
+                          isStarred: songRealState.starred != null,
+                          starredAt: songRealState.starred,
+                        );
+                  } catch (e) {
+                    if (context.mounted) {
+                      showErrorSnackbar(context, e.toString());
+                    }
+                  }
+                }
+              : null,
         ),
       ],
     );

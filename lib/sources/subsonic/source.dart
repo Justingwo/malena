@@ -7,6 +7,7 @@ import 'package:xml/xml_events.dart';
 
 import '../../database/database.dart';
 import '../../database/util.dart';
+import '../../models/music.dart';
 import '../../models/settings.dart';
 import '../music_source.dart';
 import '../../services/lan_interceptor.dart'; 
@@ -37,6 +38,23 @@ class SubsonicSource implements MusicSource {
   @override
   Future<void> ping() async {
     await client.get('ping');
+  }
+
+  @override
+  Future<void> setStarred({
+    required StarrableType type,
+    required String id,
+    required bool starred,
+  }) async {
+    // Subsonic API: star.view / unstar.view，歌曲用 id、专辑用 albumId、
+    // 艺术家用 artistId。本地 id 带 song./album./artist. 前缀，
+    // client._removeIdPrefix 会负责剥掉。
+    final param = switch (type) {
+      StarrableType.song => 'id',
+      StarrableType.album => 'albumId',
+      StarrableType.artist => 'artistId',
+    };
+    await client.get(starred ? 'star' : 'unstar', {param: id});
   }
 
   @override

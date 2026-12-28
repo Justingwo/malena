@@ -169,6 +169,31 @@ class SubtracksDatabase extends _$SubtracksDatabase {
     ).map((row) => row.readTable(songs));
   }
 
+  Future<void> setStarred({
+    required int sourceId,
+    required StarrableType type,
+    required String id,
+    required DateTime? starredAt,
+  }) async {
+    switch (type) {
+      case StarrableType.song:
+        await (update(songs)
+              ..where(
+                  (tbl) => tbl.sourceId.equals(sourceId) & tbl.id.equals(id)))
+            .write(SongsCompanion(starred: Value(starredAt)));
+      case StarrableType.album:
+        await (update(albums)
+              ..where(
+                  (tbl) => tbl.sourceId.equals(sourceId) & tbl.id.equals(id)))
+            .write(AlbumsCompanion(starred: Value(starredAt)));
+      case StarrableType.artist:
+        await (update(artists)
+              ..where(
+                  (tbl) => tbl.sourceId.equals(sourceId) & tbl.id.equals(id)))
+            .write(ArtistsCompanion(starred: Value(starredAt)));
+    }
+  }
+
   Future<void> saveArtists(Iterable<ArtistsCompanion> artists) async {
     await batch((batch) {
       batch.insertAllOnConflictUpdate(this.artists, artists);

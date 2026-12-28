@@ -12,9 +12,8 @@ import '../state/theme.dart';
 import 'context_menus.dart';
 import 'images.dart';
 import 'pages/songs_page.dart';
-import '../database/database.dart';          // 认识 databaseProvider
-import 'pages/library_page.dart';            // 认识 libraryListQueryProvider
-import 'pages/browse_page.dart';
+import '../services/star_service.dart';
+import 'snackbars.dart';
 
 enum CardStyle {
   imageOnly,
@@ -292,22 +291,31 @@ class SongListTile extends HookConsumerWidget {
         subtitle: _SongSubtitle(song: song),
         leading: image ? SongAlbumArt(song: song) : null,
         trailing: IconButton(
+          tooltip: song.starred != null
+              ? AppLocalizations.of(context).actionsUnstar
+              : AppLocalizations.of(context).actionsStar,
           icon: Icon(
-            // 判断条件：如果 song.starred 不为 null（或者为 true），说明已被收藏
-            song.starred != null ? Icons.star_rounded : Icons.star_outline_rounded,
+            song.starred != null
+                ? Icons.star_rounded
+                : Icons.star_outline_rounded,
             size: 28,
-            color: song.starred != null ? Theme.of(context).colorScheme.primary : null,
-            ),
+            color: song.starred != null
+                ? Theme.of(context).colorScheme.primary
+                : null,
+          ),
           onPressed: () async {
-            final db = ref.read(databaseProvider);
-    
-            //  1. 触发你底层的数据库更新，改变这首歌的 starred 字段
-            // await db.toggleSongStarStatus(song.id); 
-
-            //  2. 核心大招：在本地落盘完成后，立刻定向炸碎对应页面的数据缓存
-            // 这会让前台 useLibraryPagingController 里的拦截机制被彻底绕过，强行发起重新查询！
-            ref.invalidate(libraryListQueryProvider(0)); // 强行拉活“媒体库-歌曲页”
-            ref.invalidate(albumsCategoryListProvider); // 如果你希望主页的推荐也同步联动，一并加上
+            try {
+              await ref.read(starServiceProvider).toggle(
+                    type: StarrableType.song,
+                    id: song.id,
+                    isStarred: song.starred != null,
+                    starredAt: song.starred,
+                  );
+            } catch (e) {
+              if (context.mounted) {
+                showErrorSnackbar(context, e.toString());
+              }
+            }
           },
         ),
         onTap: onTap,
