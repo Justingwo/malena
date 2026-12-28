@@ -50,7 +50,6 @@ class BottomNavTabsPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final observer = ref.watch(bottomTabObserverProvider);
-    const navElevation = 3.0;
     final theme = Theme.of(context); // 直接继承全局主题
 
     return AutoTabsRouter(
@@ -76,9 +75,7 @@ class BottomNavTabsPage extends HookConsumerWidget {
                 const OfflineIndicator(),
               ],
             ),
-            bottomNavigationBar: const _BottomNavBar(
-              navElevation: navElevation,
-            ),
+            bottomNavigationBar: const _BottomNavBar(),
           ),
         );
       },
@@ -142,11 +139,7 @@ class OfflineIndicator extends HookConsumerWidget {
 }
 
 class _BottomNavBar extends HookConsumerWidget {
-  final double navElevation;
-
-  const _BottomNavBar({
-    required this.navElevation,
-  });
+  const _BottomNavBar();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -169,7 +162,7 @@ class _BottomNavBar extends HookConsumerWidget {
             iconTheme: MaterialStateProperty.resolveWith((states) {
               if (states.contains(MaterialState.selected)) {
                 // 选中状态：使用当前主题的主强调色 (primary)
-                return IconThemeData(color: theme.colorScheme.primary);
+                return IconThemeData(color: theme.colorScheme.onSecondaryContainer);
               }
               // 未选中状态：使用主题的次要灰色
               return IconThemeData(color: theme.colorScheme.onSurfaceVariant);
@@ -179,7 +172,7 @@ class _BottomNavBar extends HookConsumerWidget {
               if (states.contains(MaterialState.selected)) {
                 // 选中状态：使用主题色，并稍微加粗
                 return TextStyle(
-                  color: theme.colorScheme.primary,
+                  color: theme.colorScheme.onSurface,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 );
@@ -192,9 +185,11 @@ class _BottomNavBar extends HookConsumerWidget {
             }),
           ),
           child: NavigationBar(
-            elevation: navElevation,
-            height: 65,
-            indicatorColor: Colors.transparent, // 保持你的原设置，隐藏默认的药丸背景
+            elevation: 0,
+            height: 72,
+            backgroundColor: theme.colorScheme.surfaceContainer,
+            surfaceTintColor: Colors.transparent,
+            indicatorColor: theme.colorScheme.secondaryContainer,
             labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
             selectedIndex: tabsRouter.activeIndex,
             onDestinationSelected: (index) {
