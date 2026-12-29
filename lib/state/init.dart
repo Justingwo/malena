@@ -20,7 +20,11 @@ part 'init.g.dart';
 
 @Riverpod(keepAlive: true)
 FutureOr<Map<String, String>> env(EnvRef ref) async {
-  await dotenv.load();
+  try {
+    await dotenv.load();
+  } catch (_) {
+    // .env is optional (absent in F-Droid builds)
+  }
   return dotenv.env;
 }
 

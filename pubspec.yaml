@@ -77,7 +77,6 @@ flutter:
   generate: true
 
   assets:
-    - .env
     - assets/
   fonts:
     - family: GoogleSansFlex
