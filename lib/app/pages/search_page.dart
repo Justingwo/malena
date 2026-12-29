@@ -17,6 +17,7 @@ import '../../services/audio_service.dart';
 import '../../state/music.dart';
 import '../../state/settings.dart';
 import '../app_router.dart';
+import '../images.dart';
 import '../items.dart';
 import 'songs_page.dart';
 import '../../utils/genre_utils.dart';
@@ -267,15 +268,17 @@ class _GenresSection extends HookConsumerWidget {
 
   const _GenresSection({required this.genres});
 
-  Color _getGenreColor(String genre) {
-    final hue = (genre.hashCode % 360).toDouble();
-    return HSLColor.fromAHSL(1.0, hue, 0.7, 0.4).toColor();
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
+
+    // 服务器可能返回同义流派（如 Classical 与 古典），按翻译后名称去重
+    final seen = <String>{};
+    final uniqueGenres = [
+      for (final genre in genres)
+        if (seen.add(l.translateGenre(genre))) genre,
+    ];
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
@@ -292,25 +295,83 @@ class _GenresSection extends HookConsumerWidget {
               crossAxisCount: 2,
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
-              mainAxisExtent: 64,
+              mainAxisExtent: 92,
             ),
-            itemCount: genres.length,
-            itemBuilder: (context, index) {
-              final genre = genres[index];
-              return InkWell(
-                onTap: () {
-                  // 注意：传给下级路由查询数据库的，依然是原生的服务器 dirty string（例如 'Pop'）
-                  context.pushRoute(GenreSongsRoute(genre: genre));
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  alignment: Alignment.centerLeft,
-                  decoration: BoxDecoration(
-                    color: _getGenreColor(genre),
-                    borderRadius: BorderRadius.zero,
+            itemCount: uniqueGenres.length,
+            itemBuilder: (context, index) =>
+                _GenreCard(genre: uniqueGenres[index]),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GenreCard extends HookConsumerWidget {
+  final String genre;
+
+  const _GenreCard({required this.genre});
+
+  Color get _color {
+    final hue = (genre.hashCode % 360).abs().toDouble();
+    // 低饱和、偏暗的底色，与克制中性主题协调
+    return HSLColor.fromAHSL(1.0, hue, 0.35, 0.36).toColor();
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final count = ref.watch(songsByGenreCountProvider(genre)).valueOrNull;
+    final albums = ref
+        .watch(albumsByGenreProvider(genre, const Pagination(limit: 1)))
+        .valueOrNull;
+    final coverAlbum =
+        (albums != null && albums.isNotEmpty) ? albums.first : null;
+
+    return Material(
+      color: _color,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () {
+          // 传给下级路由查询数据库的，依然是原生的服务器 dirty string
+          context.pushRoute(GenreSongsRoute(genre: genre));
+        },
+        child: Stack(
+          children: [
+            if (coverAlbum != null)
+              Positioned(
+                right: -14,
+                bottom: -18,
+                width: 72,
+                height: 72,
+                child: Transform.rotate(
+                  angle: 0.32,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.35),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: AlbumArt(album: coverAlbum),
+                    ),
                   ),
-                  child: Text(
-                    //  2. 核心大招：在这里直接用多语言点出刚扩展的流派翻译扩展！
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 64, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
                     l.translateGenre(genre),
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: Colors.white,
@@ -319,11 +380,21 @@ class _GenresSection extends HookConsumerWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                ),
-              );
-            },
-          ),
-        ],
+                  const SizedBox(height: 4),
+                  if (count != null)
+                    Text(
+                      l.resourcesSongCount(count),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: Colors.white.withValues(alpha: 0.75),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
