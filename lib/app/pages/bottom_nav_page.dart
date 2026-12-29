@@ -11,6 +11,7 @@ import 'package:subtracks/l10n/app_localizations.dart';
 import '../../database/database.dart';
 import '../../services/settings_service.dart';
 import '../../state/settings.dart';
+import '../../state/theme.dart';
 import '../app_router.dart';
 import '../now_playing_bar.dart';
 
@@ -64,9 +65,7 @@ class BottomNavTabsPage extends HookConsumerWidget {
       ],
       builder: (context, child) {
         return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: theme.brightness == Brightness.light
-              ? SystemUiOverlayStyle.dark // 亮色主题：三键和状态栏图标自动变黑
-              : SystemUiOverlayStyle.light, // 暗色主题：三键和状态栏图标自动变白
+          value: AppThemes.systemOverlay(theme),
           child: Scaffold(
             body: Stack(
               alignment: AlignmentDirectional.bottomStart,

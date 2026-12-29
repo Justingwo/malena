@@ -34,9 +34,7 @@ class NowPlayingPage extends HookConsumerWidget {
     final theme = Theme.of(context); 
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: theme.brightness == Brightness.light 
-          ? SystemUiOverlayStyle.dark 
-          : SystemUiOverlayStyle.light,
+      value: AppThemes.systemOverlay(theme),
       child: Scaffold(
         backgroundColor: theme.colorScheme.surface, 
         appBar: AppBar(
