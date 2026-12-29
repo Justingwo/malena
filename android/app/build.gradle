@@ -6,15 +6,15 @@ plugins {
 
 android {
     ndkVersion = "28.2.13676358"
-    namespace "com.subtracks2"
+    namespace "com.malena"
     compileSdk 36
 
     defaultConfig {
-        applicationId "com.subtracks2"
+        applicationId "com.malena"
         minSdkVersion flutter.minSdkVersion
         targetSdk 36
-        versionCode 12
-        versionName "2.0.2-alpha"
+        versionCode 1
+        versionName "1.0.0"
     }
 
     compileOptions {

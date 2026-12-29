@@ -93,7 +93,7 @@ class BrowsePage extends HookConsumerWidget {
           ),
           _AlbumCategory(
             title: l.resourcesFilterStarred, 
-            icon: Icons.star_rounded, 
+            icon: Icons.favorite_rounded, 
             items: starred ?? [],
           ),
           _AlbumCategory(
@@ -179,10 +179,7 @@ class _Category extends HookConsumerWidget {
                 Expanded(
                   child: Text(
                     title,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.3,
-                        ),
+                    style: theme.textTheme.titleLarge,
                   ),
                 ),
               ],
@@ -200,7 +197,7 @@ class _Category extends HookConsumerWidget {
                 width: itemWidth,
                 child: items[index],
               ),
-              separatorBuilder: (context, index) => const SizedBox(width: 8),
+              separatorBuilder: (context, index) => const SizedBox(width: 12),
             ),
           ),
         ),

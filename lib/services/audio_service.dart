@@ -51,7 +51,7 @@ FutureOr<AudioControl> audioControlInit(AudioControlInitRef ref) async {
   return AudioService.init(
     builder: () => AudioControl(AudioPlayer(), ref),
     config: const AudioServiceConfig(
-      androidNotificationChannelId: 'com.subtracks2.channel.audio',
+      androidNotificationChannelId: 'com.malena.channel.audio',
       androidNotificationChannelName: 'Music playback',
       androidNotificationIcon: 'drawable/ic_stat_name',
     ),

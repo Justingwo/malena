@@ -138,7 +138,7 @@ class _About extends HookConsumerWidget {
       children: [
         ListTile(
           leading: const Icon(Icons.info_outline_rounded),
-          title: const Text('subtracks'),
+          title: const Text('Malena'),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -157,7 +157,14 @@ class _About extends HookConsumerWidget {
           title: Text(l.settingsAboutActionsLicenses),
           trailing: const Icon(Icons.chevron_right_rounded,
               size: 20, color: Colors.grey),
-          onTap: () {},
+          onTap: () => showLicensePage(
+            context: context,
+            applicationName: 'Malena',
+            applicationVersion: pkg.version,
+            applicationLegalese:
+                'Malena is free software licensed under the GNU General '
+                'Public License v3.0. Based on Subtracks.',
+          ),
         ),
         ListTile(
           leading: const Icon(Icons.home_rounded),
@@ -509,15 +516,16 @@ class _Sources extends HookConsumerWidget {
                 .read(settingsServiceProvider.notifier)
                 .setActiveSource(source.id),
           ),
-        ListTile(
-          leading: const Icon(Icons.add_circle_outline_rounded),
-          title: Text(l.settingsServersActionsAdd),
-          trailing: const Icon(Icons.chevron_right_rounded,
-              size: 20, color: Colors.grey),
-          onTap: () {
-            context.pushRoute(SourceRoute());
-          },
-        ),
+        if (sources.isEmpty)
+          ListTile(
+            leading: const Icon(Icons.add_circle_outline_rounded),
+            title: Text(l.settingsServersActionsAdd),
+            trailing: const Icon(Icons.chevron_right_rounded,
+                size: 20, color: Colors.grey),
+            onTap: () {
+              context.pushRoute(SourceRoute());
+            },
+          ),
         if (kDebugMode)
           ListTile(
             leading: const Icon(Icons.bug_report_rounded),
@@ -540,6 +548,12 @@ class _LogoutButton extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final l = AppLocalizations.of(context); // 获取多语言实例
+    final activeSource = ref.watch(settingsServiceProvider.select(
+      (value) => value.activeSource,
+    ));
+
+    // 没有登录账号时不显示退出按钮
+    if (activeSource == null) return const SizedBox.shrink();
 
     return Center(
       child: Padding(
@@ -586,9 +600,10 @@ class _LogoutButton extends HookConsumerWidget {
             );
 
             if (confirm == true) {
-              ref
+              // 真正退出：删除当前账号（含凭据与下载），回到未登录状态
+              await ref
                   .read(settingsServiceProvider.notifier)
-                  .setActiveSource(0); //[cite: 1]
+                  .deleteSource(activeSource.id);
             }
           },
         ),

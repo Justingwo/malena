@@ -181,11 +181,8 @@ class LibraryTabsPage extends HookConsumerWidget {
             bottom: TabBar(
               controller: tabController,
               isScrollable: false, // 允许左右滑动，防止拥挤
-              indicatorSize: TabBarIndicatorSize.tab,
-              indicatorColor: Theme.of(context).colorScheme.primary,
+              indicatorSize: TabBarIndicatorSize.label,
               indicatorWeight: 3.0,
-              labelColor: Theme.of(context).colorScheme.primary,
-              unselectedLabelColor: Theme.of(context).colorScheme.onSurfaceVariant,
               tabs: [
                 Tab(text: l.resourcesSongName(1)),
                 Tab(text: l.resourcesAlbumName(1)),

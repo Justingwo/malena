@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:palette_generator/palette_generator.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:worker_manager/worker_manager.dart';
@@ -21,58 +22,406 @@ final themeModeProvider = StateProvider<AppThemeMode>((ref) => AppThemeMode.mate
 enum AppThemeMode { material3, apple, spotify }
 
 class AppThemes {
-  static ThemeData get material3 => ThemeData(
-        useMaterial3: true,
-        fontFamily: 'GoogleSansFlex',
-        colorSchemeSeed: Colors.blue,
-        brightness: Brightness.light,
-        cardTheme: CardThemeData(
-          clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(2),
+  // 克制中性：低饱和深青种子色，让专辑封面成为画面里最鲜艳的元素。
+  static const _material3Seed = Color(0xFF46665E);
+
+  static ThemeData get material3 => material3Light;
+
+  static ThemeData get material3Light => _material3(Brightness.light);
+
+  static ThemeData get material3Dark => _material3(Brightness.dark);
+
+  static ThemeData _material3(Brightness brightness) {
+    final scheme = ColorScheme.fromSeed(
+      seedColor: _material3Seed,
+      brightness: brightness,
+    );
+    final base = ThemeData(
+      useMaterial3: true,
+      fontFamily: 'GoogleSansFlex',
+      brightness: brightness,
+      colorScheme: scheme,
+    );
+
+    // 统一形状尺度：标签 8 / 封面与卡片 14 / 容器 20 / 弹窗 28。
+    final cardShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(14),
+    );
+
+    return base.copyWith(
+      scaffoldBackgroundColor: scheme.surface,
+      cardTheme: CardThemeData(
+        clipBehavior: Clip.antiAlias,
+        elevation: 0,
+        color: scheme.surfaceContainerLow,
+        shape: cardShape,
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: scheme.surface,
+        foregroundColor: scheme.onSurface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        titleTextStyle: base.textTheme.titleLarge?.copyWith(
+          color: scheme.onSurface,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.2,
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: scheme.surfaceContainer,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        height: 72,
+        indicatorColor: scheme.secondaryContainer,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? scheme.onSecondaryContainer
+                : scheme.onSurfaceVariant,
           ),
         ),
-      );
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => TextStyle(
+            fontSize: 12,
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w600
+                : FontWeight.w500,
+            color: states.contains(WidgetState.selected)
+                ? scheme.onSurface
+                : scheme.onSurfaceVariant,
+          ),
+        ),
+      ),
+      tabBarTheme: TabBarThemeData(
+        labelColor: scheme.onSurface,
+        unselectedLabelColor: scheme.onSurfaceVariant,
+        indicatorColor: scheme.primary,
+        dividerColor: scheme.outlineVariant,
+        labelStyle: const TextStyle(fontWeight: FontWeight.w600),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: scheme.surfaceContainerLow,
+        selectedColor: scheme.secondaryContainer,
+        checkmarkColor: scheme.onSecondaryContainer,
+        side: BorderSide(color: scheme.outlineVariant),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: scheme.surfaceContainerHigh,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(28),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(28),
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(28),
+          borderSide: BorderSide(color: scheme.primary, width: 1.5),
+        ),
+      ),
+      sliderTheme: SliderThemeData(
+        trackHeight: 4,
+        activeTrackColor: scheme.primary,
+        inactiveTrackColor: scheme.surfaceContainerHighest,
+        thumbColor: scheme.primary,
+        overlayColor: scheme.primary.withOpacity(0.12),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          shape: const StadiumBorder(),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: scheme.primaryContainer,
+        foregroundColor: scheme.onPrimaryContainer,
+        elevation: 2,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+      ),
+      listTileTheme: ListTileThemeData(
+        iconColor: scheme.onSurfaceVariant,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
+      dividerTheme: DividerThemeData(
+        color: scheme.outlineVariant,
+        thickness: 1,
+        space: 1,
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: scheme.surfaceContainerLow,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: scheme.surfaceContainerHigh,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(28),
+        ),
+      ),
+      textTheme: base.textTheme.copyWith(
+        headlineMedium: base.textTheme.headlineMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.5,
+        ),
+        headlineSmall: base.textTheme.headlineSmall?.copyWith(
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.3,
+        ),
+        titleLarge: base.textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.2,
+        ),
+        titleMedium: base.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.1,
+        ),
+        bodyMedium: base.textTheme.bodyMedium?.copyWith(height: 1.45),
+        labelLarge: base.textTheme.labelLarge?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
 
-  static ThemeData get apple => ThemeData(
-        useMaterial3: true,
-        fontFamily: 'GoogleSansFlex',
+  // 顶部状态栏与底部系统导航键跟随主题：图标明暗与底色一起适配。
+  static SystemUiOverlayStyle systemOverlay(ThemeData theme) {
+    final isLight = theme.brightness == Brightness.light;
+    return SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: isLight ? Brightness.dark : Brightness.light,
+      statusBarBrightness: isLight ? Brightness.light : Brightness.dark,
+      systemNavigationBarColor: theme.colorScheme.surfaceContainer,
+      systemNavigationBarIconBrightness:
+          isLight ? Brightness.dark : Brightness.light,
+      systemNavigationBarDividerColor: Colors.transparent,
+    );
+  }
+
+  // Apple / Spotify 共用的组件样式：与 Material 3 同一套形状尺度，
+  // 只换配色，让卡片、导航、搜索框、滑杆等在两个主题下都完整。
+  static ThemeData _styled({
+    required Brightness brightness,
+    required Color scaffold,
+    required ColorScheme scheme,
+  }) {
+    final base = ThemeData(
+      useMaterial3: true,
+      fontFamily: 'GoogleSansFlex',
+      brightness: brightness,
+      colorScheme: scheme,
+    );
+    return base.copyWith(
+      scaffoldBackgroundColor: scaffold,
+      cardTheme: CardThemeData(
+        clipBehavior: Clip.antiAlias,
+        elevation: 0,
+        color: scheme.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+        ),
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: scaffold,
+        foregroundColor: scheme.onSurface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        systemOverlayStyle: systemOverlay(base),
+        titleTextStyle: base.textTheme.titleLarge?.copyWith(
+          color: scheme.onSurface,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.2,
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: scheme.surfaceContainer,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        height: 72,
+        indicatorColor: scheme.secondaryContainer,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? scheme.onSecondaryContainer
+                : scheme.onSurfaceVariant,
+          ),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => TextStyle(
+            fontSize: 12,
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w600
+                : FontWeight.w500,
+            color: states.contains(WidgetState.selected)
+                ? scheme.primary
+                : scheme.onSurfaceVariant,
+          ),
+        ),
+      ),
+      tabBarTheme: TabBarThemeData(
+        labelColor: scheme.onSurface,
+        unselectedLabelColor: scheme.onSurfaceVariant,
+        indicatorColor: scheme.primary,
+        dividerColor: scheme.outlineVariant,
+        labelStyle: const TextStyle(fontWeight: FontWeight.w600),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: scheme.surfaceContainerLow,
+        selectedColor: scheme.secondaryContainer,
+        checkmarkColor: scheme.onSecondaryContainer,
+        side: BorderSide(color: scheme.outlineVariant),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: scheme.surfaceContainerHigh,
+        hintStyle: TextStyle(color: scheme.onSurfaceVariant),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(28),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(28),
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(28),
+          borderSide: BorderSide(color: scheme.primary, width: 1.5),
+        ),
+      ),
+      sliderTheme: SliderThemeData(
+        trackHeight: 4,
+        activeTrackColor: scheme.primary,
+        inactiveTrackColor: scheme.surfaceContainerHighest,
+        thumbColor: scheme.primary,
+        overlayColor: scheme.primary.withValues(alpha: 0.12),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: scheme.primary,
+          foregroundColor: scheme.onPrimary,
+          shape: const StadiumBorder(),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
+        elevation: 2,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+      ),
+      listTileTheme: ListTileThemeData(
+        iconColor: scheme.onSurfaceVariant,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
+      dividerTheme: DividerThemeData(
+        color: scheme.outlineVariant,
+        thickness: 1,
+        space: 1,
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: scheme.surfaceContainerLow,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: scheme.surfaceContainerHigh,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(28),
+        ),
+      ),
+      textTheme: base.textTheme.copyWith(
+        headlineMedium: base.textTheme.headlineMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.5,
+        ),
+        titleLarge: base.textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.2,
+        ),
+        titleMedium: base.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+        bodyMedium: base.textTheme.bodyMedium?.copyWith(height: 1.45),
+      ),
+    );
+  }
+
+  // Apple Music 风格：系统灰底、白卡片、Apple 红强调。
+  static ThemeData get apple => _styled(
         brightness: Brightness.light,
-        scaffoldBackgroundColor: const Color(0xFFF2F2F7), 
-        colorScheme: const ColorScheme.light(
-          primary: Color(0xFFFF3B30), 
+        scaffold: const Color(0xFFF2F2F7),
+        scheme: const ColorScheme.light(
+          primary: Color(0xFFFF3B30),
+          onPrimary: Colors.white,
+          primaryContainer: Color(0xFFFFE5E3),
+          onPrimaryContainer: Color(0xFF8F1D16),
           secondary: Color(0xFFFF3B30),
-          surface: Colors.white, 
-          onSurface: Colors.black, 
-          surfaceVariant: Color(0xFFE5E5EA),
-          onSurfaceVariant: Color(0xFF8E8E93), 
-          outlineVariant: Color(0xFFC6C6C8), 
-        ),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.transparent,
-          foregroundColor: Colors.black,
-          elevation: 0,
+          onSecondary: Colors.white,
+          secondaryContainer: Color(0xFFFFE5E3),
+          onSecondaryContainer: Color(0xFFFF3B30),
+          surface: Color(0xFFF2F2F7),
+          onSurface: Colors.black,
+          surfaceContainerLowest: Colors.white,
+          surfaceContainerLow: Colors.white,
+          surfaceContainer: Colors.white,
+          surfaceContainerHigh: Color(0xFFE5E5EA),
+          surfaceContainerHighest: Color(0xFFD1D1D6),
+          onSurfaceVariant: Color(0xFF8E8E93),
+          outline: Color(0xFFC6C6C8),
+          outlineVariant: Color(0xFFE5E5EA),
         ),
       );
 
-  static ThemeData get spotify => ThemeData(
-        useMaterial3: true,
-        fontFamily: 'GoogleSansFlex',
+  // Spotify 风格：深灰底（不用纯黑）、Spotify 绿强调。
+  static ThemeData get spotify => _styled(
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: Colors.black, 
-        colorScheme: const ColorScheme.dark(
-          primary: Color(0xFF1DB954), 
+        scaffold: const Color(0xFF161616),
+        scheme: const ColorScheme.dark(
+          primary: Color(0xFF1DB954),
+          onPrimary: Colors.black,
+          primaryContainer: Color(0xFF14532D),
+          onPrimaryContainer: Color(0xFF1ED760),
           secondary: Color(0xFF1DB954),
-          surface: Color(0xFF121212), 
-          onSurface: Colors.white, 
-          surfaceVariant: Color(0xFF282828), 
-          onSurfaceVariant: Color(0xFFB3B3B3), 
-          outlineVariant: Color(0xFF282828), 
-        ),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.transparent,
-          foregroundColor: Colors.white,
-          elevation: 0,
+          onSecondary: Colors.black,
+          secondaryContainer: Color(0xFF2A2A2A),
+          onSecondaryContainer: Color(0xFF1ED760),
+          surface: Color(0xFF161616),
+          onSurface: Colors.white,
+          surfaceContainerLowest: Color(0xFF121212),
+          surfaceContainerLow: Color(0xFF1F1F1F),
+          surfaceContainer: Color(0xFF1F1F1F),
+          surfaceContainerHigh: Color(0xFF2A2A2A),
+          surfaceContainerHighest: Color(0xFF353535),
+          onSurfaceVariant: Color(0xFFB3B3B3),
+          outline: Color(0xFF535353),
+          outlineVariant: Color(0xFF2A2A2A),
         ),
       );
 }
@@ -189,7 +538,10 @@ ColorTheme baseTheme(BaseThemeRef ref) {
       break;
     case AppThemeMode.material3:
     default:
-      theme = AppThemes.material3;
+      theme = WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+              Brightness.dark
+          ? AppThemes.material3Dark
+          : AppThemes.material3Light;
       break;
   }
 

@@ -9,6 +9,8 @@ abstract class SourceIdentifiable {
   String get id;
 }
 
+enum StarrableType { song, album, artist }
+
 abstract class SongList extends SourceIdentifiable {
   String get name;
   int get songCount;

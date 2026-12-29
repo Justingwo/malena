@@ -27,11 +27,16 @@ class NowPlayingBar extends HookConsumerWidget {
       onTap: () {
         context.navigateTo(const NowPlayingRoute());
       },
-      child: Material(
-        elevation: 3,
-        // ✨ 2. 背景色直接使用标准主题中的表面色，跟随全局亮/暗模式自动跳变
-        color: theme.colorScheme.surfaceVariant?.withOpacity(0.95) ?? theme.colorScheme.surface,
-        child: Column(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+        child: Material(
+          elevation: 2,
+          shadowColor: theme.colorScheme.shadow.withOpacity(0.18),
+          surfaceTintColor: Colors.transparent,
+          color: theme.colorScheme.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(20),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
           children: [
             SizedBox(
               height: 70,
@@ -57,6 +62,7 @@ class NowPlayingBar extends HookConsumerWidget {
             ),
             const _ProgressBar(),
           ],
+        ),
         ),
       ),
     );
@@ -162,26 +168,31 @@ class PlayPauseButton extends HookConsumerWidget {
       icon = Stack(
         alignment: Alignment.center,
         children: [
-          Icon(Icons.circle, color: theme.colorScheme.surface),
+          Icon(Icons.circle, color: theme.colorScheme.primaryContainer),
           SizedBox(
             height: size / 3,
             width: size / 3,
             child: CircularProgressIndicator(
               strokeWidth: size / 16,
-              color: theme.colorScheme.primary, // 转圈的线条换成主题色
+              color: theme.colorScheme.onPrimaryContainer,
             ),
           ),
         ],
       );
     } else if (playing) {
-      icon = Icon(Icons.pause_circle_rounded, color: theme.colorScheme.primary);
+      icon = Icon(Icons.pause_rounded, color: theme.colorScheme.onPrimaryContainer);
     } else {
-      icon = Icon(Icons.play_circle_rounded, color: theme.colorScheme.primary);
+      icon = Icon(Icons.play_arrow_rounded, color: theme.colorScheme.onPrimaryContainer);
     }
 
     return IconButton(
-      iconSize: size,
+      iconSize: size * 0.58,
       padding: EdgeInsets.zero,
+      style: IconButton.styleFrom(
+        backgroundColor: theme.colorScheme.primaryContainer,
+        fixedSize: Size(size, size),
+        shape: const CircleBorder(),
+      ),
       onPressed: () {
         if (playing) {
           ref.read(audioControlProvider).pause();
@@ -205,7 +216,7 @@ class _ProgressBar extends HookConsumerWidget {
 
     return Container(
       height: 3, // 稍微收紧，让长条显得更灵动
-      color: theme.colorScheme.surfaceVariant,
+      color: theme.colorScheme.surfaceContainerHighest,
       child: Row(
         children: [
           Flexible(

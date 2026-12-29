@@ -2,6 +2,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../database/database.dart';
+import '../models/music.dart';
 import '../log.dart';
 import '../state/settings.dart';
 
@@ -9,6 +10,12 @@ abstract class BaseMusicSource {
   int get id;
 
   Future<void> ping();
+
+  Future<void> setStarred({
+    required StarrableType type,
+    required String id,
+    required bool starred,
+  });
 
   Stream<Iterable<AlbumsCompanion>> allAlbums();
   Stream<Iterable<ArtistsCompanion>> allArtists();
@@ -89,6 +96,16 @@ class MusicSource implements BaseMusicSource {
 
   @override
   Future<void> ping() => _source.ping();
+
+  @override
+  Future<void> setStarred({
+    required StarrableType type,
+    required String id,
+    required bool starred,
+  }) {
+    _testOnline();
+    return _source.setStarred(type: type, id: id, starred: starred);
+  }
 
   @override
   Uri streamUri(String songId) => _source.streamUri(songId);
