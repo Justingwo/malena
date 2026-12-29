@@ -168,9 +168,9 @@ class _TrackInfo extends HookConsumerWidget {
               ? AppLocalizations.of(context).actionsUnstar
               : AppLocalizations.of(context).actionsStar,
           icon: Icon(
-            isStarred ? Icons.star_rounded : Icons.star_outline_rounded,
+            isStarred ? Icons.favorite_rounded : Icons.favorite_border_rounded,
             size: 36,
-            color: isStarred ? theme.colorScheme.primary : null,
+            color: isStarred ? const Color(0xFFE53935) : null,
           ),
           onPressed: songRealState != null
               ? () async {

@@ -93,7 +93,7 @@ class BrowsePage extends HookConsumerWidget {
           ),
           _AlbumCategory(
             title: l.resourcesFilterStarred, 
-            icon: Icons.star_rounded, 
+            icon: Icons.favorite_rounded, 
             items: starred ?? [],
           ),
           _AlbumCategory(

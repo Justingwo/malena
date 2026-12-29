@@ -314,8 +314,8 @@ class _Star extends HookConsumerWidget {
     return _MenuItem(
       title: isStarred ? l.actionsUnstar : l.actionsStar,
       icon: Icon(
-        isStarred ? Icons.star_rounded : Icons.star_outline_rounded,
-        color: isStarred ? theme.colorScheme.primary : null,
+        isStarred ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+        color: isStarred ? const Color(0xFFE53935) : null,
       ),
       onTap: () async {
         final messengerContext =

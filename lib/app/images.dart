@@ -211,17 +211,30 @@ class CardClip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cardShape = Theme.of(context).cardTheme.shape;
-    return ClipRRect(
-      borderRadius: (cardShape is RoundedRectangleBorder
-              ? cardShape.borderRadius
-              : BorderRadius.zero) ??
-          BorderRadius.zero,
-      child: !square
-          ? child
-          : AspectRatio(
-              aspectRatio: 1.0,
-              child: child,
-            ),
+    final radius = (cardShape is RoundedRectangleBorder
+            ? cardShape.borderRadius
+            : BorderRadius.zero) ??
+        BorderRadius.zero;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.18),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: !square
+            ? child
+            : AspectRatio(
+                aspectRatio: 1.0,
+                child: child,
+              ),
+      ),
     );
   }
 }

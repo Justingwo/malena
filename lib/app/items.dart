@@ -296,11 +296,11 @@ class SongListTile extends HookConsumerWidget {
               : AppLocalizations.of(context).actionsStar,
           icon: Icon(
             song.starred != null
-                ? Icons.star_rounded
-                : Icons.star_outline_rounded,
+                ? Icons.favorite_rounded
+                : Icons.favorite_border_rounded,
             size: 28,
             color: song.starred != null
-                ? Theme.of(context).colorScheme.primary
+                ? const Color(0xFFE53935)
                 : null,
           ),
           onPressed: () async {
@@ -481,7 +481,9 @@ class AudioQualityBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     // 自动拼接格式和质量
-    final qualityText = bitrate != null ? '$format ${bitrate}K' : format;
+    final upperFormat = format.toUpperCase();
+    final qualityText =
+        bitrate != null ? '$upperFormat ${bitrate}K' : upperFormat;
 
     return Container(
       // 如果你放在艺术家前面，右侧留出间距；如果放在歌名后面，改为 left: 6

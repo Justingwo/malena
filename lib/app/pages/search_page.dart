@@ -128,9 +128,18 @@ class _SearchBar extends HookConsumerWidget {
           filled: true,
           fillColor: theme.colorScheme.surfaceVariant,
           contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-          border: InputBorder.none,
-          enabledBorder: InputBorder.none,
-          focusedBorder: InputBorder.none,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(24),
+            borderSide: BorderSide.none,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(24),
+            borderSide: BorderSide.none,
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(24),
+            borderSide: BorderSide.none,
+          ),
         ),
         onChanged: (value) {
           ref.read(searchQueryProvider.notifier).setQuery(value);
