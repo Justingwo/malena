@@ -1,4 +1,4 @@
-package com.subtracks2
+package com.malena
 
 import io.flutter.embedding.android.FlutterActivity
 

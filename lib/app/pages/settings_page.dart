@@ -138,7 +138,7 @@ class _About extends HookConsumerWidget {
       children: [
         ListTile(
           leading: const Icon(Icons.info_outline_rounded),
-          title: const Text('subtracks'),
+          title: const Text('Malena'),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
