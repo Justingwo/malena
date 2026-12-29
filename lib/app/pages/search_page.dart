@@ -126,7 +126,7 @@ class _SearchBar extends HookConsumerWidget {
             color: theme.colorScheme.onSurfaceVariant,
           ),
           filled: true,
-          fillColor: theme.colorScheme.surfaceVariant,
+          fillColor: theme.colorScheme.surfaceContainerHigh,
           contentPadding: const EdgeInsets.symmetric(horizontal: 16),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(24),
