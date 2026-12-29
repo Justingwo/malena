@@ -1,14 +1,14 @@
 <div align="center">
 
-<img src=".assets/header.png" alt="subtracks logo" width="500"/>
+<img src=".assets/header.png" alt="Malena" width="500"/>
 
 #
 
-#### Subtracks 是一款专为 [Subsonic 兼容](http://www.subsonic.org/pages/api.jsp) 服务器（[Subsonic](http://www.subsonic.org/pages/index.jsp)、[Navidrome](https://www.navidrome.org/)、[Airsonic](https://airsonic.github.io/) 等）设计的 Android 开源音乐流媒体应用。它的设计旨在以现代媒体播放器的风格，为您提供整洁便捷的音乐访问体验。
+#### Malena 是一款专为 [Subsonic 兼容](http://www.subsonic.org/pages/api.jsp) 服务器（[Subsonic](http://www.subsonic.org/pages/index.jsp)、[Navidrome](https://www.navidrome.org/)、[Airsonic](https://airsonic.github.io/) 等）设计的 Android 开源音乐流媒体应用。它的设计旨在以现代媒体播放器的风格，为您提供整洁便捷的音乐访问体验。
 
 [![GitLab Pipeline Status](https://img.shields.io/gitlab/pipeline-status/guomengyao/subtracks?branch=main&logo=gitlab)](https://gitlab.com/guomengyao/subtracks/-/pipelines)
 [![GitLab release](https://img.shields.io/gitlab/v/release/guomengyao/subtracks?color=black&label=测试版&logo=gitlab)](https://gitlab.com/guomengyao/subtracks/-/releases)
-[![F-Droid](https://img.shields.io/f-droid/v/com.subtracks?color=b4eb12&label=F-Droid&logo=fdroid&logoColor=1f78d2)](https://f-droid.org/en/packages/com.subtracks)
+[![F-Droid](https://img.shields.io/f-droid/v/com.malena?color=b4eb12&label=F-Droid&logo=fdroid&logoColor=1f78d2)](https://f-droid.org/en/packages/com.malena)
 [![GitLab Repo stars](https://img.shields.io/gitlab/stars/guomengyao/subtracks?color=informational&label=收藏数&logo=gitlab)](https://gitlab.com/guomengyao/subtracks)
 </div>
 
@@ -16,16 +16,16 @@
 ## 屏幕截图
 
 <div align="center">
-  <img src="metadata/en-US/images/phoneScreenshots/01_home.png" alt="首页" width="200"/>
-  <img src="metadata/en-US/images/phoneScreenshots/02_now-playing.png" alt="正在播放" width="200"/>
-  <img src="metadata/en-US/images/phoneScreenshots/03_library-albums.png" alt="媒体库专辑" width="200"/>
-  <img src="metadata/en-US/images/phoneScreenshots/04_album.png" alt="专辑视图" width="200"/>
+  <img src="metadata/en-US/images/phoneScreenshots/01.png" alt="首页" width="200"/>
+  <img src="metadata/en-US/images/phoneScreenshots/02.png" alt="正在播放" width="200"/>
+  <img src="metadata/en-US/images/phoneScreenshots/03.png" alt="搜索流派" width="200"/>
+  <img src="metadata/en-US/images/phoneScreenshots/04.png" alt="设置" width="200"/>
 </div>
 
 ## 下载
 
 <div align="center">
-  <a href="https://f-droid.org/en/packages/com.subtracks/"><img src=".assets/f-droid-badge.png" width="250"></a>
+  <a href="https://f-droid.org/en/packages/com.malena/"><img src=".assets/f-droid-badge.png" width="250"></a>
   <a href="https://gitlab.com/guomengyao/subtracks/-/releases"><img src=".assets/gitlab-badge.png" width="250"/></a>
 </div>
 
