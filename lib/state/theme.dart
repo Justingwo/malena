@@ -402,7 +402,7 @@ class AppThemes {
   // Spotify 风格：深灰底（不用纯黑）、Spotify 绿强调。
   static ThemeData get spotify => _styled(
         brightness: Brightness.dark,
-        scaffold: const Color(0xFF1E1E1E),
+        scaffold: const Color(0xFF161616),
         scheme: const ColorScheme.dark(
           primary: Color(0xFF1DB954),
           onPrimary: Colors.black,
@@ -410,18 +410,18 @@ class AppThemes {
           onPrimaryContainer: Color(0xFF1ED760),
           secondary: Color(0xFF1DB954),
           onSecondary: Colors.black,
-          secondaryContainer: Color(0xFF2E2E2E),
+          secondaryContainer: Color(0xFF2A2A2A),
           onSecondaryContainer: Color(0xFF1ED760),
-          surface: Color(0xFF1E1E1E),
+          surface: Color(0xFF161616),
           onSurface: Colors.white,
-          surfaceContainerLowest: Color(0xFF181818),
-          surfaceContainerLow: Color(0xFF242424),
-          surfaceContainer: Color(0xFF242424),
-          surfaceContainerHigh: Color(0xFF2E2E2E),
-          surfaceContainerHighest: Color(0xFF3A3A3A),
+          surfaceContainerLowest: Color(0xFF121212),
+          surfaceContainerLow: Color(0xFF1F1F1F),
+          surfaceContainer: Color(0xFF1F1F1F),
+          surfaceContainerHigh: Color(0xFF2A2A2A),
+          surfaceContainerHighest: Color(0xFF353535),
           onSurfaceVariant: Color(0xFFB3B3B3),
           outline: Color(0xFF535353),
-          outlineVariant: Color(0xFF2E2E2E),
+          outlineVariant: Color(0xFF2A2A2A),
         ),
       );
 }
