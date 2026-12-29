@@ -13,8 +13,8 @@ android {
         applicationId "com.malena"
         minSdkVersion flutter.minSdkVersion
         targetSdk 36
-        versionCode 12
-        versionName "2.0.2-alpha"
+        versionCode 1
+        versionName "1.0.0"
     }
 
     compileOptions {

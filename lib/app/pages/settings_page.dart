@@ -157,7 +157,14 @@ class _About extends HookConsumerWidget {
           title: Text(l.settingsAboutActionsLicenses),
           trailing: const Icon(Icons.chevron_right_rounded,
               size: 20, color: Colors.grey),
-          onTap: () {},
+          onTap: () => showLicensePage(
+            context: context,
+            applicationName: 'Malena',
+            applicationVersion: pkg.version,
+            applicationLegalese:
+                'Malena is free software licensed under the GNU General '
+                'Public License v3.0. Based on Subtracks.',
+          ),
         ),
         ListTile(
           leading: const Icon(Icons.home_rounded),
