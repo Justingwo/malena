@@ -53,9 +53,7 @@ class SourcePage extends HookConsumerWidget {
     return WillPopScope(
       onWillPop: () async => !isSaving.value && !isDeleting.value,
       child: Scaffold(
-        appBar: AppBar(
-          forceMaterialTransparency: true,
-        ),
+        appBar: AppBar(),
         floatingActionButton: Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [

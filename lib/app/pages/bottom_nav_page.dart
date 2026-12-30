@@ -87,7 +87,12 @@ class _BottomNavBar extends HookConsumerWidget {
 
     useListenableSelector(tabsRouter, () => tabsRouter.activeIndex);
 
-    return Column(
+    // bottomNavigationBar 槽位本身透明、body 又不延伸到其后，
+    // 悬浮播放条四周会透出窗口白底。用页面背景色垫底，
+    // 只留悬浮条自身的圆角卡片与阴影，各主题下都与页面融为一体。
+    return ColoredBox(
+      color: theme.scaffoldBackgroundColor,
+      child: Column(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
@@ -176,6 +181,7 @@ class _BottomNavBar extends HookConsumerWidget {
           ),
         ),
       ],
+      ),
     );
   }
 }

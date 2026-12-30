@@ -75,7 +75,6 @@ class SearchPage extends HookConsumerWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text(l.navigationTabsSearch),
-          forceMaterialTransparency: true,
         ),
         body: Column(
           children: [

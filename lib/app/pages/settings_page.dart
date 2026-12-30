@@ -33,7 +33,6 @@ class SettingsPage extends HookConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l.navigationTabsSettings),
-        forceMaterialTransparency: true,
       ),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 32),

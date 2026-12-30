@@ -194,7 +194,7 @@ class LibraryTabsPage extends HookConsumerWidget {
         return Scaffold(
           // ✨ 2. 添加 AppBar 和 TabBar
           appBar: AppBar(
-            title:Text(l.navigationTabsLibrary),
+            title: Text(l.navigationTabsLibrary),
             bottom: TabBar(
               controller: tabController,
               isScrollable: false, // 允许左右滑动，防止拥挤

@@ -62,6 +62,7 @@ class AppThemes {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
+        centerTitle: false,
         titleTextStyle: base.textTheme.titleLarge?.copyWith(
           color: scheme.onSurface,
           fontWeight: FontWeight.w600,
@@ -241,6 +242,7 @@ class AppThemes {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
+        centerTitle: false,
         systemOverlayStyle: systemOverlay(base),
         titleTextStyle: base.textTheme.titleLarge?.copyWith(
           color: scheme.onSurface,

@@ -374,6 +374,11 @@ class _SongsPage extends HookConsumerWidget {
     // 这样就不会再出现因封面计算导致的“暗底暗字”问题
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
+      // 详情页此前没有 AppBar，连返回按钮都没有，只能靠系统返回。
+      // 补统一主题的 AppBar（透明只留给歌手页头图/正在播放渐变）。
+      appBar: AppBar(
+        leading: const AutoLeadingButton(),
+      ),
       floatingActionButton: fab,
       body: CustomScrollView(
         slivers: [
