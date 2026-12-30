@@ -39,7 +39,7 @@ Stream<List<Album>> albumsCategoryList(
   return db.albumsList(sourceId, opt).watch();
 }
 
-// 「随心听」轮播数据：歌曲/专辑/歌手混合随机，各取几张。
+// 「随心听」轮播数据：歌曲/专辑混合随机，各取几张。
 // 手写 StreamProvider 避免改注解重新生成 .g.dart。
 final _carouselSongsProvider = StreamProvider<List<Song>>((ref) {
   final db = ref.watch(databaseProvider);
@@ -48,7 +48,7 @@ final _carouselSongsProvider = StreamProvider<List<Song>>((ref) {
       .songsList(
         sourceId,
         const ListQuery(
-          page: Pagination(limit: 3),
+          page: Pagination(limit: 4),
           sort: SortBy(column: 'RANDOM()'),
         ),
       )
@@ -62,26 +62,13 @@ final _carouselAlbumsProvider = StreamProvider<List<Album>>((ref) {
       .albumsList(
         sourceId,
         const ListQuery(
-          page: Pagination(limit: 3),
+          page: Pagination(limit: 4),
           sort: SortBy(column: 'RANDOM()'),
         ),
       )
       .watch();
 });
 
-final _carouselArtistsProvider = StreamProvider<List<Artist>>((ref) {
-  final db = ref.watch(databaseProvider);
-  final sourceId = ref.watch(sourceIdProvider);
-  return db
-      .artistsList(
-        sourceId,
-        const ListQuery(
-          page: Pagination(limit: 2),
-          sort: SortBy(column: 'RANDOM()'),
-        ),
-      )
-      .watch();
-});
 
 @RoutePage()
 class BrowsePage extends HookConsumerWidget {
@@ -108,8 +95,6 @@ class BrowsePage extends HookConsumerWidget {
     final carouselSongs = ref.watch(_carouselSongsProvider).valueOrNull ?? [];
     final carouselAlbums =
         ref.watch(_carouselAlbumsProvider).valueOrNull ?? [];
-    final carouselArtists =
-        ref.watch(_carouselArtistsProvider).valueOrNull ?? [];
     final frequent = frequentAsync.valueOrNull ?? [];
     final recent = recentAsync.valueOrNull ?? [];
     final starred = starredAsync.valueOrNull ?? [];
@@ -117,8 +102,7 @@ class BrowsePage extends HookConsumerWidget {
         recent.isEmpty &&
         starred.isEmpty &&
         carouselSongs.isEmpty &&
-        carouselAlbums.isEmpty &&
-        carouselArtists.isEmpty;
+        carouselAlbums.isEmpty;
     final loading = frequentAsync.isLoading ||
         recentAsync.isLoading ||
         starredAsync.isLoading;
@@ -165,7 +149,6 @@ class BrowsePage extends HookConsumerWidget {
               _ShuffleCarousel(
                 songs: carouselSongs,
                 albums: carouselAlbums,
-                artists: carouselArtists,
               ),
               _AlbumCategory(
                 title: l.resourcesSortByFrequentlyPlayed,
@@ -296,34 +279,24 @@ class _Category extends HookConsumerWidget {
 class _CarouselItem {
   final Song? song;
   final Album? album;
-  final Artist? artist;
 
-  const _CarouselItem.song(this.song)
-      : album = null,
-        artist = null;
-  const _CarouselItem.album(this.album)
-      : song = null,
-        artist = null;
-  const _CarouselItem.artist(this.artist)
-      : song = null,
-        album = null;
+  const _CarouselItem.song(this.song) : album = null;
+  const _CarouselItem.album(this.album) : song = null;
 
-  String get title => song?.title ?? album?.name ?? artist?.name ?? '';
+  String get title => song?.title ?? album?.name ?? '';
   String get subtitle =>
       song?.artist ?? album?.albumArtist ?? '';
 }
 
-/// 首页顶部「随心听」轮播：歌曲/专辑/歌手混合随机大图，
+/// 首页顶部「随心听」轮播：歌曲/专辑混合随机大图，
 /// 自动轮播、可手动滑动、带指示点，点击播放歌曲或进详情。
 class _ShuffleCarousel extends HookConsumerWidget {
   final List<Song> songs;
   final List<Album> albums;
-  final List<Artist> artists;
 
   const _ShuffleCarousel({
     required this.songs,
     required this.albums,
-    required this.artists,
   });
 
   @override
@@ -339,7 +312,6 @@ class _ShuffleCarousel extends HookConsumerWidget {
     final incoming = <_CarouselItem>[
       ...songs.map(_CarouselItem.song),
       ...albums.map(_CarouselItem.album),
-      ...artists.map(_CarouselItem.artist),
     ];
     if (incoming.isNotEmpty &&
         (frozen.value.isEmpty || frozenSource.value != sourceId)) {
@@ -351,12 +323,12 @@ class _ShuffleCarousel extends HookConsumerWidget {
     final controller = usePageController();
     final page = useState(0);
 
-    // 自动轮播：4 秒一张，手动滑动后 onPageChanged 更新 page，
+    // 自动轮播：7 秒一张，手动滑动后 onPageChanged 更新 page，
     // effect 以 page 为依赖重启计时，不会刚滑完就被自动翻走。
     useEffect(
       () {
         if (items.length < 2) return null;
-        final timer = Timer(const Duration(seconds: 4), () {
+        final timer = Timer(const Duration(seconds: 7), () {
           if (!controller.hasClients) return;
           final next = (page.value + 1) % items.length;
           controller.animateToPage(
@@ -476,21 +448,11 @@ class _CarouselCard extends HookConsumerWidget {
               width: double.infinity,
               height: double.infinity,
             );
-    } else if (item.album != null) {
+    } else {
       typeLabel = l.resourcesAlbumName(1);
       typeIcon = Icons.album_rounded;
       image = UriCacheInfoImage(
         cache: cache.albumArt(item.album!, thumbnail: false),
-        fit: BoxFit.cover,
-        width: double.infinity,
-        height: double.infinity,
-      );
-    } else {
-      typeLabel = l.resourcesArtistName(1);
-      typeIcon = Icons.person_rounded;
-      image = ArtistArtImage(
-        artistId: item.artist!.id,
-        thumbnail: false,
         fit: BoxFit.cover,
         width: double.infinity,
         height: double.infinity,
@@ -510,8 +472,6 @@ class _CarouselCard extends HookConsumerWidget {
               );
         } else if (item.album != null) {
           context.pushRoute(AlbumSongsRoute(id: item.album!.id));
-        } else if (item.artist != null) {
-          context.pushRoute(ArtistRoute(id: item.artist!.id));
         }
       },
       child: Stack(

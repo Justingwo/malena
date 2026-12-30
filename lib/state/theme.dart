@@ -65,6 +65,7 @@ class AppThemes {
         centerTitle: false,
         titleTextStyle: base.textTheme.titleLarge?.copyWith(
           color: scheme.onSurface,
+          fontSize: 24,
           fontWeight: FontWeight.w600,
           letterSpacing: -0.2,
         ),
@@ -246,6 +247,7 @@ class AppThemes {
         systemOverlayStyle: systemOverlay(base),
         titleTextStyle: base.textTheme.titleLarge?.copyWith(
           color: scheme.onSurface,
+          fontSize: 24,
           fontWeight: FontWeight.w600,
           letterSpacing: -0.2,
         ),
