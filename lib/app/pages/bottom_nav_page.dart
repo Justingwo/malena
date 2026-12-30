@@ -94,102 +94,106 @@ class _BottomNavBar extends HookConsumerWidget {
 
     // 不垫任何背景色：extendBody 后播放条四周透出页面内容，
     // 真悬浮。导航栏本身有 surfaceContainer 背景。
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        // 播放条点击播放后才出现：高度动画展开/收起，与各页
-        // FAB 抬升和列表留白共用时长曲线，同步平滑。
-        const AnimatedSize(
-          duration: kBottomOverlayAnimDuration,
-          curve: kBottomOverlayAnimCurve,
-          alignment: Alignment.bottomCenter,
-          child: NowPlayingBar(),
-        ),
-        // ✨ 2. 使用 NavigationBarTheme 包裹，精确控制各个状态的颜色
-        NavigationBarTheme(
-          data: NavigationBarThemeData(
-            // 控制图标颜色
-            iconTheme: MaterialStateProperty.resolveWith((states) {
-              if (states.contains(MaterialState.selected)) {
-                // 选中状态：使用当前主题的主强调色 (primary)
-                return IconThemeData(color: theme.colorScheme.onSecondaryContainer);
-              }
-              // 未选中状态：使用主题的次要灰色
-              return IconThemeData(color: theme.colorScheme.onSurfaceVariant);
-            }),
-            // 控制文字颜色和样式
-            labelTextStyle: MaterialStateProperty.resolveWith((states) {
-              if (states.contains(MaterialState.selected)) {
-                // 选中状态：使用主题色，并稍微加粗
-                return TextStyle(
-                  color: theme.colorScheme.onSurface,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                );
-              }
-              // 未选中状态：常规灰色
-              return TextStyle(
-                color: theme.colorScheme.onSurfaceVariant,
-                fontSize: 12,
-              );
-            }),
+    // BottomOverlayMeasurer 实测整栏实际高度，供各页 FAB
+    // 与列表留白按真实值抬升，不再靠常量估算。
+    return BottomOverlayMeasurer(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          // 播放条点击播放后才出现：高度动画展开/收起，与各页
+          // FAB 抬升和列表留白共用时长曲线，同步平滑。
+          const AnimatedSize(
+            duration: kBottomOverlayAnimDuration,
+            curve: kBottomOverlayAnimCurve,
+            alignment: Alignment.bottomCenter,
+            child: NowPlayingBar(),
           ),
-          child: NavigationBar(
-            elevation: 0,
-            height: kBottomNavBarHeight,
-            backgroundColor: theme.colorScheme.surfaceContainer,
-            surfaceTintColor: Colors.transparent,
-            indicatorColor: theme.colorScheme.secondaryContainer,
-            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-            selectedIndex: tabsRouter.activeIndex,
-            onDestinationSelected: (index) {
-              final hasActiveSource = ref.read(settingsServiceProvider.select(
-                (value) => value.activeSource != null,
-              ));
-              if (!hasActiveSource) {
-                tabsRouter.setActiveIndex(3);
-              } else {
-                if (tabsRouter.activeIndex == index) {
-                  final innerRouter =
-                      tabsRouter.innerRouterOf(tabsRouter.current.name);
-                  if (innerRouter is StackRouter) {
-                    innerRouter.popUntilRoot();
-                  }
-                } else {
-                  tabsRouter.setActiveIndex(index);
+          // ✨ 2. 使用 NavigationBarTheme 包裹，精确控制各个状态的颜色
+          NavigationBarTheme(
+            data: NavigationBarThemeData(
+              // 控制图标颜色
+              iconTheme: MaterialStateProperty.resolveWith((states) {
+                if (states.contains(MaterialState.selected)) {
+                  // 选中状态：使用当前主题的主强调色 (primary)
+                  return IconThemeData(color: theme.colorScheme.onSecondaryContainer);
                 }
-              }
-            },
-            destinations: [
-              NavigationDestination(
-                icon: const ImageIcon(AssetImage('assets/home.png')),
-                selectedIcon:
-                    const ImageIcon(AssetImage('assets/home-fill.png')),
-                label: l.navigationTabsHome,
-              ),
-              NavigationDestination(
-                icon: const ImageIcon(AssetImage('assets/library.png')),
-                selectedIcon:
-                    const ImageIcon(AssetImage('assets/library-fill.png')),
-                label: l.navigationTabsLibrary,
-              ),
-              NavigationDestination(
-                icon: const ImageIcon(AssetImage('assets/search.png')),
-                selectedIcon:
-                    const ImageIcon(AssetImage('assets/search-fill.png')),
-                label: l.navigationTabsSearch,
-              ),
-              NavigationDestination(
-                icon: const ImageIcon(AssetImage('assets/settings.png')),
-                selectedIcon:
-                    const ImageIcon(AssetImage('assets/settings-fill.png')),
-                label: l.navigationTabsSettings,
-              ),
-            ],
+                // 未选中状态：使用主题的次要灰色
+                return IconThemeData(color: theme.colorScheme.onSurfaceVariant);
+              }),
+              // 控制文字颜色和样式
+              labelTextStyle: MaterialStateProperty.resolveWith((states) {
+                if (states.contains(MaterialState.selected)) {
+                  // 选中状态：使用主题色，并稍微加粗
+                  return TextStyle(
+                    color: theme.colorScheme.onSurface,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  );
+                }
+                // 未选中状态：常规灰色
+                return TextStyle(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontSize: 12,
+                );
+              }),
+            ),
+            child: NavigationBar(
+              elevation: 0,
+              height: kBottomNavBarHeight,
+              backgroundColor: theme.colorScheme.surfaceContainer,
+              surfaceTintColor: Colors.transparent,
+              indicatorColor: theme.colorScheme.secondaryContainer,
+              labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+              selectedIndex: tabsRouter.activeIndex,
+              onDestinationSelected: (index) {
+                final hasActiveSource = ref.read(settingsServiceProvider.select(
+                  (value) => value.activeSource != null,
+                ));
+                if (!hasActiveSource) {
+                  tabsRouter.setActiveIndex(3);
+                } else {
+                  if (tabsRouter.activeIndex == index) {
+                    final innerRouter =
+                        tabsRouter.innerRouterOf(tabsRouter.current.name);
+                    if (innerRouter is StackRouter) {
+                      innerRouter.popUntilRoot();
+                    }
+                  } else {
+                    tabsRouter.setActiveIndex(index);
+                  }
+                }
+              },
+              destinations: [
+                NavigationDestination(
+                  icon: const ImageIcon(AssetImage('assets/home.png')),
+                  selectedIcon:
+                      const ImageIcon(AssetImage('assets/home-fill.png')),
+                  label: l.navigationTabsHome,
+                ),
+                NavigationDestination(
+                  icon: const ImageIcon(AssetImage('assets/library.png')),
+                  selectedIcon:
+                      const ImageIcon(AssetImage('assets/library-fill.png')),
+                  label: l.navigationTabsLibrary,
+                ),
+                NavigationDestination(
+                  icon: const ImageIcon(AssetImage('assets/search.png')),
+                  selectedIcon:
+                      const ImageIcon(AssetImage('assets/search-fill.png')),
+                  label: l.navigationTabsSearch,
+                ),
+                NavigationDestination(
+                  icon: const ImageIcon(AssetImage('assets/settings.png')),
+                  selectedIcon:
+                      const ImageIcon(AssetImage('assets/settings-fill.png')),
+                  label: l.navigationTabsSettings,
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

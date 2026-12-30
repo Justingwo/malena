@@ -236,11 +236,10 @@ class _ProgressBar extends HookConsumerWidget {
   }
 }
 /// 内层页面 Scaffold 的 FAB 默认贴屏幕底边，会被外层悬浮层
-/// （播放条+导航栏+系统安全区）盖住（首页随机播放、媒体库
-/// 排序按钮“不见了”即此因）。上一版写死 153/72 漏算了
-/// NavigationBar 内部 SafeArea 的系统底部安全区，按钮仍被
-/// 压在播放条下面；现按 bottomOverlayHeight 实际值抬升，
+/// （播放条+导航栏）盖住。现按底部栏实测高度抬升
+/// （见 bottom_inset.dart 的 BottomOverlayMeasurer），
 /// Scaffold 自带的 16 边距即按钮与悬浮层之间的间距。
+/// 播放条出现/消失时实测高度逐帧变化，按钮平滑跟随。
 class PlayBarAwareFab extends HookConsumerWidget {
   final Widget child;
 
@@ -248,15 +247,8 @@ class PlayBarAwareFab extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // 监听 mediaItem/账号状态：无播放条时只抬导航栏+安全区，
-    // 点击播放、播放条出现后自动再抬一个播放条高度，动画与
-    // 播放条本身、列表留白同步，不跳变。
-    return AnimatedPadding(
-      duration: kBottomOverlayAnimDuration,
-      curve: kBottomOverlayAnimCurve,
-      padding: EdgeInsets.only(
-        bottom: bottomOverlayHeight(context, hasBar: playBarVisible(ref)),
-      ),
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomOverlayHeight(context, ref)),
       child: child,
     );
   }
