@@ -25,6 +25,8 @@ import '../hooks/use_list_query_paging_controller.dart';
 import '../images.dart';
 import '../items.dart';
 import '../lists.dart';
+import '../now_playing_bar.dart';
+import '../../utils/genre_utils.dart';
 
 @RoutePage()
 class AlbumSongsPage extends HookConsumerWidget {
@@ -247,9 +249,16 @@ class GenreSongsPage extends HookConsumerWidget {
         sort: const SortBy(
           column: 'albums.created DESC, albums.name, songs.disc, songs.track',
         ),
-        filters: IList(
-          [FilterWith.equals(column: 'songs.genre', value: genre)],
-        ),
+        filters: IList([
+          // genre 可能是合并流派的多个原始写法（| 连接），IN 全查
+          FilterWith.isIn(
+            column: 'songs.genre',
+            values: IList([
+              for (final g in genre.split('|'))
+                "'${g.replaceAll("'", "''")}'",
+            ]),
+          ),
+        ]),
       ),
       [genre],
     );
@@ -296,12 +305,15 @@ class _GenreHeader extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final count = ref.watch(songsByGenreCountProvider(genre)).valueOrNull ?? 0;
+    var count = 0;
+    for (final g in genre.split('|')) {
+      count += ref.watch(songsByGenreCountProvider(g)).valueOrNull ?? 0;
+    }
 
     final l = AppLocalizations.of(context);
 
     return _Header(
-      title: genre,
+      title: l.translateGenre(genre.split('|').first),
       subtitle: l.resourcesSongCount(count),
       downloadActions: const [],
     );
@@ -379,7 +391,7 @@ class _SongsPage extends HookConsumerWidget {
       appBar: AppBar(
         leading: const AutoLeadingButton(),
       ),
-      floatingActionButton: fab,
+      floatingActionButton: PlayBarAwareFab(child: fab),
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(

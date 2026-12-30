@@ -11,6 +11,7 @@ import '../../database/database.dart';
 import '../../models/query.dart';
 import '../app_router.dart';
 import '../context_menus.dart';
+import '../now_playing_bar.dart';
 
 part 'library_page.g.dart';
 
@@ -209,7 +210,8 @@ class LibraryTabsPage extends HookConsumerWidget {
             ),
           ),
           body: child,
-          floatingActionButton: const _LibraryFilterFab(),
+          floatingActionButton:
+              const PlayBarAwareFab(child: _LibraryFilterFab()),
         );
       },
     );

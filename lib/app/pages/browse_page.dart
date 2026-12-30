@@ -22,6 +22,7 @@ import '../app_router.dart';
 import '../buttons.dart';
 import '../images.dart';
 import '../items.dart';
+import '../now_playing_bar.dart';
 
 part 'browse_page.g.dart';
 
@@ -127,13 +128,15 @@ class BrowsePage extends HookConsumerWidget {
       appBar: AppBar(
         title: Text(l.navigationTabsHome),
       ),
-      floatingActionButton: RadioPlayFab(
+      floatingActionButton: PlayBarAwareFab(
+        child: RadioPlayFab(
         onPressed: () {
           ref.read(audioControlProvider).playRadio(
                 context: QueueContextType.library,
                 getSongs: (query) => ref.read(databaseProvider).songsList(ref.read(sourceIdProvider), query).get(),
               );
         },
+        ),
       ),
       // 首页此前没有下拉刷新、没有加载/空状态：首次登录同步中
       // 四个分区全空被隐藏，整页一片空白，用户只能去别页下拉。

@@ -27,12 +27,73 @@ class GenreUtils {
     'folk': 'genreFolk', '民谣': 'genreFolk',
     'indie': 'genreIndie', '独立音乐': 'genreIndie',
     'vocaloid': 'genreVocaloid', '虚拟歌手': 'genreVocaloid',
+    // 白名单流派的常见别名（匹配不论大小写/空格/连字符，见 _normalize）
+    'rock music': 'genreRock', '摇滚乐': 'genreRock',
+    'classic': 'genreClassical', '古典音乐': 'genreClassical', '古典乐': 'genreClassical',
+    'pop music': 'genrePop', '流行音乐': 'genrePop', '流行乐': 'genrePop',
+    'new age music': 'genreNewAge', '新世纪音乐': 'genreNewAge',
+    'folk music': 'genreFolk', '民间音乐': 'genreFolk',
+    'opera': 'genreOpera', 'operatic': 'genreOpera', '歌剧': 'genreOpera',
+    'disco': 'genreDisco', '迪斯科': 'genreDisco', '的士高': 'genreDisco',
+    'dance music': 'genreDance',
+    'blues music': 'genreBlues', '布鲁斯': 'genreBlues',
+    'soundtracks': 'genreSoundtrack', 'bgm': 'genreSoundtrack',
+    'score': 'genreSoundtrack', '原声': 'genreSoundtrack',
+    '原声音乐': 'genreSoundtrack', '配乐': 'genreSoundtrack',
+    '背景音乐': 'genreSoundtrack', 'soundtrack (bgm)': 'genreSoundtrack',
+    'anime music': 'genreAnime', '动画': 'genreAnime',
+    'film': 'genreFilm', 'film music': 'genreFilm', 'movie': 'genreFilm',
+    'movie music': 'genreFilm', 'cinema': 'genreFilm',
+    '电影': 'genreFilm', '电影音乐': 'genreFilm', '影视': 'genreFilm',
   };
+
+  /// 搜索页流派白名单（按此顺序显示）：摇滚、古典、流行、新世纪、
+  /// 民谣、歌剧、迪斯科、舞曲、蓝调、原声带、动漫、电影。
+  /// 其余流派不予显示。华语/日本/韩国流行并入流行，ACG/二次元并入动漫。
+  static const List<String> whitelistKeys = [
+    'genreRock',
+    'genreClassical',
+    'genrePop',
+    'genreNewAge',
+    'genreFolk',
+    'genreOpera',
+    'genreDisco',
+    'genreDance',
+    'genreBlues',
+    'genreSoundtrack',
+    'genreAnime',
+    'genreFilm',
+  ];
+
+  static const Map<String, String> _whitelistAliases = {
+    'genreCPop': 'genrePop',
+    'genreJPop': 'genrePop',
+    'genreKPop': 'genrePop',
+    'genreACG': 'genreAnime',
+  };
+
+  /// 不论大小写，并忽略空格/连字符/下划线/括号等分隔符：
+  /// Rock / rock / ROCK / New-Age / new_age / Soundtrack (BGM) 都能匹配。
+  static String _normalize(String raw) => raw
+      .trim()
+      .toLowerCase()
+      .replaceAll(RegExp(r'[\s\-_/·.()（）\[\]]+'), '');
+
+  static final Map<String, String> _normalizedMapping = {
+    for (final e in _genreMapping.entries) _normalize(e.key): e.value,
+  };
+
+  /// 原始流派名对应的白名单 key；不在白名单返回 null。
+  static String? whitelistKey(String rawGenre) {
+    final key = _normalizedMapping[_normalize(rawGenre)];
+    if (key == null) return null;
+    final canonical = _whitelistAliases[key] ?? key;
+    return whitelistKeys.contains(canonical) ? canonical : null;
+  }
 
   /// 2. 核心清洗函数
   static String getLocalizationKey(String rawGenre) {
-    final clean = rawGenre.trim().toLowerCase();
-    return _genreMapping[clean] ?? 'genreUnknown';
+    return _normalizedMapping[_normalize(rawGenre)] ?? 'genreUnknown';
   }
 }
 
@@ -45,9 +106,9 @@ extension GenreTranslationExtension on AppLocalizations {
     // 静态映射反射机制
     switch (key) {
       case 'genrePop': return genrePop;
-      case 'genreCPop': return genreCPop;
-      case 'genreJPop': return genreJPop;
-      case 'genreKPop': return genreKPop;
+      case 'genreCPop': return genrePop;
+      case 'genreJPop': return genrePop;
+      case 'genreKPop': return genrePop;
       case 'genreRock': return genreRock;
       case 'genreMetal': return genreMetal;
       case 'genreAlternative': return genreAlternative;
@@ -62,12 +123,15 @@ extension GenreTranslationExtension on AppLocalizations {
       case 'genreClassical': return genreClassical;
       case 'genreSoundtrack': return genreSoundtrack;
       case 'genreAnime': return genreAnime;
-      case 'genreACG': return genreACG;
+      case 'genreACG': return genreAnime;
       case 'genreGame': return genreGame;
       case 'genreNewAge': return genreNewAge;
       case 'genreFolk': return genreFolk;
       case 'genreIndie': return genreIndie;
       case 'genreVocaloid': return genreVocaloid;
+      case 'genreOpera': return genreOpera;
+      case 'genreDisco': return genreDisco;
+      case 'genreFilm': return genreFilm;
       default:
         // 如果清洗后是 genreUnknown，但原始名字其实有值，为了不破坏用户的自定义体验，直接展示原始名字
         return rawGenre.trim().isNotEmpty ? rawGenre : genreUnknown;

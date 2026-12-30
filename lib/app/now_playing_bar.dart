@@ -234,3 +234,24 @@ class _ProgressBar extends HookConsumerWidget {
     );
   }
 }
+/// 内层页面 Scaffold 的 FAB 默认贴屏幕底边，会被外层
+/// 悬浮播放条(约81)+底部导航(72)整块盖住（首页随机播放、
+/// 媒体库排序按钮“不见了”即此因，extendBody 后更明显）。
+/// 按播放条是否显示把 FAB 抬到两者之上。
+class PlayBarAwareFab extends HookConsumerWidget {
+  final Widget child;
+
+  const PlayBarAwareFab({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hasBar = ref.watch(mediaItemProvider).valueOrNull != null &&
+        ref.watch(settingsServiceProvider.select(
+          (value) => value.activeSource != null,
+        ));
+    return Padding(
+      padding: EdgeInsets.only(bottom: hasBar ? 153 : 72),
+      child: child,
+    );
+  }
+}

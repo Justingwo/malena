@@ -894,6 +894,24 @@ abstract class AppLocalizations {
   /// **'Folk'**
   String get genreFolk;
 
+  /// No description provided for @genreOpera.
+  ///
+  /// In en, this message translates to:
+  /// **'Opera'**
+  String get genreOpera;
+
+  /// No description provided for @genreDisco.
+  ///
+  /// In en, this message translates to:
+  /// **'Disco'**
+  String get genreDisco;
+
+  /// No description provided for @genreFilm.
+  ///
+  /// In en, this message translates to:
+  /// **'Film'**
+  String get genreFilm;
+
   /// No description provided for @genreIndie.
   ///
   /// In en, this message translates to:

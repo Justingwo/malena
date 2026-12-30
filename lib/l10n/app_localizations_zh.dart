@@ -467,6 +467,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get genreFolk => '民谣';
 
   @override
+  String get genreOpera => '歌剧';
+
+  @override
+  String get genreDisco => '迪斯科';
+
+  @override
+  String get genreFilm => '电影';
+
+  @override
   String get genreIndie => '独立音乐';
 
   @override

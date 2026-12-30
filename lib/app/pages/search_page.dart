@@ -65,7 +65,7 @@ class SearchPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final results = ref.watch(searchResultProvider).valueOrNull;
-    final genres = ref.watch(albumGenresProvider(const Pagination(limit: 20))).valueOrNull;
+    final genres = ref.watch(albumGenresProvider(const Pagination(limit: 200))).valueOrNull;
     final query = ref.watch(searchQueryProvider);
     final isSearching = query != null && query.isNotEmpty;
     final l = AppLocalizations.of(context);
@@ -93,8 +93,9 @@ class SearchPage extends HookConsumerWidget {
                     _AlbumsSection(albums: results.albums),
                   if (results != null && results.artists.isNotEmpty)
                     _ArtistsSection(artists: results.artists),
-                  if (results != null)
-                    const SliverPadding(padding: EdgeInsets.only(bottom: 96))
+                  // 底部留白把最后一排流派/结果顶到悬浮播放条+导航栏
+                  // 之上完整可见可点（此前流派区被挡且滑不上去）。
+                  const SliverToBoxAdapter(child: FabPadding())
                 ],
               ),
             ),
@@ -299,12 +300,21 @@ class _GenresSection extends HookConsumerWidget {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
-    // 服务器可能返回同义流派（如 Classical 与 古典），按翻译后名称去重
-    final seen = <String>{};
+    // 只显示白名单流派（摇滚/古典/流行/新世纪/民谣/歌剧/迪斯科/
+    // 舞曲/蓝调/原声带/动漫/电影），其余不予显示；同义写法
+    // （如 Soundtrack 与 BGM、Classical 与 古典）合并为一张卡，
+    // 匹配不论大小写。按白名单顺序排列。
+    final grouped = <String, List<String>>{};
+    for (final genre in genres) {
+      final key = GenreUtils.whitelistKey(genre);
+      if (key != null) grouped.putIfAbsent(key, () => []).add(genre);
+    }
     final uniqueGenres = [
-      for (final genre in genres)
-        if (seen.add(l.translateGenre(genre))) genre,
+      for (final key in GenreUtils.whitelistKeys)
+        if (grouped.containsKey(key)) grouped[key]!,
     ];
+
+    if (uniqueGenres.isEmpty) return const SizedBox.shrink();
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
@@ -325,7 +335,7 @@ class _GenresSection extends HookConsumerWidget {
             ),
             itemCount: uniqueGenres.length,
             itemBuilder: (context, index) =>
-                _GenreCard(genre: uniqueGenres[index]),
+                _GenreCard(genres: uniqueGenres[index]),
           ),
         ],
       ),
@@ -334,9 +344,12 @@ class _GenresSection extends HookConsumerWidget {
 }
 
 class _GenreCard extends HookConsumerWidget {
-  final String genre;
+  /// 同一白名单流派的全部原始写法（如 [Soundtrack, BGM]）。
+  final List<String> genres;
 
-  const _GenreCard({required this.genre});
+  const _GenreCard({required this.genres});
+
+  String get genre => genres.first;
 
   Color get _color {
     final hue = (genre.hashCode % 360).abs().toDouble();
@@ -348,12 +361,18 @@ class _GenreCard extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final count = ref.watch(songsByGenreCountProvider(genre)).valueOrNull;
-    final albums = ref
-        .watch(albumsByGenreProvider(genre, const Pagination(limit: 1)))
-        .valueOrNull;
-    final coverAlbum =
-        (albums != null && albums.isNotEmpty) ? albums.first : null;
+    // 合并计数与封面：各原始写法的歌曲数相加，封面取第一个有的。
+    var count = 0;
+    Album? coverAlbum;
+    for (final g in genres) {
+      count += ref.watch(songsByGenreCountProvider(g)).valueOrNull ?? 0;
+      final albums = ref
+          .watch(albumsByGenreProvider(g, const Pagination(limit: 1)))
+          .valueOrNull;
+      if (coverAlbum == null && albums != null && albums.isNotEmpty) {
+        coverAlbum = albums.first;
+      }
+    }
 
     return Material(
       color: _color,
@@ -361,8 +380,8 @@ class _GenreCard extends HookConsumerWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () {
-          // 传给下级路由查询数据库的，依然是原生的服务器 dirty string
-          context.pushRoute(GenreSongsRoute(genre: genre));
+          // 合并后的全部原始写法以 | 连接传给下级页做 IN 查询
+          context.pushRoute(GenreSongsRoute(genre: genres.join('|')));
         },
         child: Stack(
           children: [
@@ -407,15 +426,14 @@ class _GenreCard extends HookConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 4),
-                  if (count != null)
-                    Text(
-                      l.resourcesSongCount(count),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.75),
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                  Text(
+                    l.resourcesSongCount(count),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: Colors.white.withValues(alpha: 0.75),
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ],
               ),
             ),
