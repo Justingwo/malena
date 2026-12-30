@@ -1,0 +1,11 @@
+Malena 1.0.1
+- Fix: blank library after first login; content now appears without pull-to-refresh
+- Fix: favorite state now syncs across all screens
+- Fix: library sort pages showing blank; corrupted saved state self-heals
+- Fix: play bar lingering after sign-out; red screen without .env
+- New: "随心听" home carousel (dice icon), songs and albums, auto-rotating
+- New: full-screen synced lyrics (mic button), lyrics source setting (server / LRCLIB / off)
+- Home sections now show songs; genre whitelist with merged aliases (incl. blues)
+- Floating play bar with measured bottom insets; buttons and lists auto-adjust
+- Simplified login (address, username, password only); offline mode removed
+- Bold song and list titles; unified AppBars; completed Chinese localization
