@@ -62,19 +62,5 @@ final sourceIdProvider = Provider<int>.internal(
 );
 
 typedef SourceIdRef = ProviderRef<int>;
-String _$offlineModeHash() => r'b84cdece48d97c69e995fbaea97febb128cfc20a';
-
-/// See also [OfflineMode].
-@ProviderFor(OfflineMode)
-final offlineModeProvider = NotifierProvider<OfflineMode, bool>.internal(
-  OfflineMode.new,
-  name: r'offlineModeProvider',
-  debugGetCreateSourceHash:
-      const bool.fromEnvironment('dart.vm.product') ? null : _$offlineModeHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-typedef _$OfflineMode = Notifier<bool>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member

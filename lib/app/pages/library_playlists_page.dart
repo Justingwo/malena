@@ -23,9 +23,7 @@ class LibraryPlaylistsPage extends HookConsumerWidget {
         final db = ref.read(databaseProvider);
         final sourceId = ref.read(sourceIdProvider);
 
-        return ref.read(offlineModeProvider)
-            ? db.playlistsListDownloaded(sourceId, query).get()
-            : db.playlistsList(sourceId, query).get();
+        return db.playlistsList(sourceId, query).get();
       },
     );
 

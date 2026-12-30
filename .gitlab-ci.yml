@@ -1,15 +1,28 @@
+# Malena GitLab CI — 自动打包 APK
+# 触发：推送到 main / feat/** 分支、推送 v* 标签，或在 GitLab 页面手动 Run pipeline
+# 产物：流水线页面的 Artifacts 里下载 malena-apk-<短提交号>，内含 app-release.apk
+# 打 v* 标签时还会自动创建 GitLab Release 并附上 APK 下载链接
+
 image: ghcr.io/cirruslabs/flutter:stable
 
 stages:
   - build
-  - release  # 1. 新增 release 阶段
+  - release
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs='-Xmx3072m'"
+  PUB_CACHE: "$CI_PROJECT_DIR/.pub-cache"
+
+cache:
+  key:
+    files:
+      - pubspec.lock
+  paths:
+    - .pub-cache/
 
 before_script:
   - flutter --version
-  - flutter doctor -v  
+  - java -version
   - cp .env.example .env
   - chmod +x android/gradlew
   - export FLUTTER_SDK_PATH=$(dirname $(dirname $(which flutter)))
@@ -20,39 +33,33 @@ build_apk:
   stage: build
   script:
     - dart run build_runner build --delete-conflicting-outputs
-    - echo "Starting build..."
-    - flutter build apk --release --no-pub --no-version-check --no-tree-shake-icons --target-platform android-arm64 || true
-    - echo "=== Searching for actual generated APK ==="
-    - find /builds/guomengyao/subtracks/android/app/build/outputs -name "*.apk"
+    # 静态检查：error 会让流水线失败，info/warning 不拦截
+    - flutter analyze --no-fatal-infos --no-fatal-warnings
+    - flutter build apk --release --no-pub --no-version-check --no-tree-shake-icons --target-platform android-arm64
+    # Flutter 工具偶尔找不到默认路径产物（实际在 android 原生目录），兜底拷贝
     - mkdir -p build/app/outputs/flutter-apk
-    - cp android/app/build/outputs/apk/release/app-release.apk build/app/outputs/flutter-apk/app-release.apk
+    - test -f build/app/outputs/flutter-apk/app-release.apk || cp android/app/build/outputs/apk/release/app-release.apk build/app/outputs/flutter-apk/app-release.apk
+    - ls -lh build/app/outputs/flutter-apk/app-release.apk
   artifacts:
-    name: "subtracks-apk-$CI_COMMIT_SHORT_SHA"
+    name: "malena-apk-$CI_COMMIT_SHORT_SHA"
     paths:
       - build/app/outputs/flutter-apk/app-release.apk
-    expire_in: never # 注意：如果是作为 Release 附件，Artifact 最好设置永不过期（never），或者上传到 Package Registry
+    expire_in: never
     when: on_success
   rules:
-    # 1. 只要是推送了“标记(Tag)”，无论改了什么，无条件触发打包（为了发版）
-    - if: $CI_COMMIT_TAG
-    
-    # 2. 如果推送到 main 分支，只有当以下核心文件发生变动时，才触发打包
-    #- if: $CI_COMMIT_BRANCH == "main"
-     # changes:
-      #  - lib/**/*           # 所有的 Dart 业务代码
-       # - android/**/*       # 安卓原生配置和代码
-       # - pubspec.yaml       # 依赖配置
-        #- pubspec.lock       # 依赖锁定文件
-# 2. 新增的自动发布任务
+    - if: $CI_COMMIT_TAG =~ /^v/
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH =~ /^feat\//
+    - if: $CI_PIPELINE_SOURCE == "web"
+
 release_job:
   stage: release
   image: registry.gitlab.com/gitlab-org/release-cli:latest
-  # 覆盖全局的 before_script，因为 release-cli 镜像里没有 flutter 环境，也不需要
-  before_script: [] 
+  before_script: []
   needs:
     - job: build_apk
   rules:
-    - if: $CI_COMMIT_TAG # 强烈建议：仅在推送 Git Tag（如 v1.0.0）时触发正式发布
+    - if: $CI_COMMIT_TAG =~ /^v/
   script:
     - echo "Creating GitLab Release for $CI_COMMIT_TAG"
   release:
@@ -62,5 +69,4 @@ release_job:
     assets:
       links:
         - name: 'App APK'
-          # 使用 GitLab 提供的直接指向产物的永久下载链接
           url: '$CI_PROJECT_URL/-/jobs/artifacts/$CI_COMMIT_TAG/raw/build/app/outputs/flutter-apk/app-release.apk?job=build_apk'

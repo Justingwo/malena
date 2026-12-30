@@ -4,6 +4,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:subtracks/l10n/app_localizations.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:path/path.dart' as p;
@@ -13,10 +14,11 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../log.dart';
 import '../../models/support.dart';
 import '../../models/settings.dart';
+import '../../services/lyrics_service.dart';
 import '../../services/settings_service.dart';
 import '../../state/init.dart';
-import '../../state/settings.dart';
 import '../app_router.dart';
+import '../bottom_inset.dart';
 import '../dialogs.dart';
 import '../../state/theme.dart';
 
@@ -34,23 +36,25 @@ class SettingsPage extends HookConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l.navigationTabsSettings),
-        forceMaterialTransparency: true,
       ),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: 32),
+        // 默认 padding 会吃 MediaQuery 底部悬浮层高度，与末尾
+        // BottomOverlaySpacer 双份。清零，只留 spacer 一份。
+        padding: EdgeInsets.zero,
         children: [
           _SectionHeader(l.settingsServersName),
           const _Sources(),
           _SectionHeader(l.settingsNetworkName),
           const _Network(),
           _SectionHeader(l.settingsPersonalizationName),
-          const _Section(children: [_ThemeSelector()]),
+          const _Section(children: [_ThemeSelector(), _LyricsSource()]),
           _SectionHeader(l.settingsAboutName),
           _About(),
           if (activeSource != null) ...[
             const SizedBox(height: 32),
             const _LogoutButton(),
           ],
+          const BottomOverlaySpacer(),
         ],
       ),
     );
@@ -113,7 +117,6 @@ class _Network extends StatelessWidget {
   Widget build(BuildContext context) {
     return const _Section(
       children: [
-        _OfflineMode(),
         _MaxBitrateWifi(),
         _MaxBitrateMobile(),
         _StreamFormat(),
@@ -125,8 +128,33 @@ class _Network extends StatelessWidget {
 class _About extends HookConsumerWidget {
   _About();
 
-  final _homepage = Uri.parse('https://gitlab.com/guomengyao/subtracks');
-  final _donate = Uri.parse('https://guomengyao.site');
+  final _homepage = Uri.parse('https://github.com/Justingwo/malena');
+  static const _donateAddress =
+      '0x29740029786C508627b083e6fc0B48AFE9bd6C76';
+
+  Widget _coinBadge(String symbol, String name, Color color) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          alignment: Alignment.center,
+          child: Text(
+            symbol,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(name, style: const TextStyle(fontSize: 11)),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -138,7 +166,7 @@ class _About extends HookConsumerWidget {
       children: [
         ListTile(
           leading: const Icon(Icons.info_outline_rounded),
-          title: const Text('subtracks'),
+          title: const Text('Malena'),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -157,7 +185,14 @@ class _About extends HookConsumerWidget {
           title: Text(l.settingsAboutActionsLicenses),
           trailing: const Icon(Icons.chevron_right_rounded,
               size: 20, color: Colors.grey),
-          onTap: () {},
+          onTap: () => showLicensePage(
+            context: context,
+            applicationName: 'Malena',
+            applicationVersion: pkg.version,
+            applicationLegalese:
+                'Malena is free software licensed under the GNU General '
+                'Public License v3.0. Based on Subtracks.',
+          ),
         ),
         ListTile(
           leading: const Icon(Icons.home_rounded),
@@ -170,9 +205,63 @@ class _About extends HookConsumerWidget {
         ListTile(
           leading: const Icon(Icons.favorite_outline_rounded),
           title: Text(l.settingsAboutActionsSupport),
-          trailing: const Icon(Icons.open_in_new_rounded,
+          trailing: const Icon(Icons.chevron_right_rounded,
               size: 20, color: Colors.grey),
-          onTap: () => launchUrl(_donate, mode: LaunchMode.externalApplication),
+          onTap: () => showDialog<void>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('支持开发者'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Malena 是自由软件。如果它陪你听过好歌，'
+                    '欢迎用加密货币支持开发者继续维护。',
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _coinBadge('Ξ', 'ETH', const Color(0xFF627EEA)),
+                      _coinBadge('₮', 'USDT', const Color(0xFF26A17B)),
+                      _coinBadge('\$', 'USDC', const Color(0xFF2775CA)),
+                      _coinBadge('B', 'BNB', const Color(0xFFF0B90B)),
+                      _coinBadge('P', 'POL', const Color(0xFF8247E5)),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  const SelectableText(
+                    _donateAddress,
+                    style: TextStyle(fontFamily: 'monospace', fontSize: 13),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text('EVM 地址（以太坊及兼容链）'),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('关闭'),
+                ),
+                FilledButton.icon(
+                  icon: const Icon(Icons.copy_rounded, size: 18),
+                  label: const Text('复制地址'),
+                  onPressed: () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    final navigator = Navigator.of(context);
+                    await Clipboard.setData(
+                      const ClipboardData(text: _donateAddress),
+                    );
+                    navigator.pop();
+                    messenger.showSnackBar(
+                      const SnackBar(content: Text('捐赠地址已复制')),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
         ),
         ListTile(
           leading: const Icon(Icons.share_rounded),
@@ -437,25 +526,6 @@ class _ThemeSelector extends HookConsumerWidget {
   }
 }
 
-class _OfflineMode extends HookConsumerWidget {
-  const _OfflineMode();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final offline = ref.watch(offlineModeProvider);
-    final l = AppLocalizations.of(context);
-
-    return SwitchListTile(
-      value: offline,
-      secondary: const Icon(Icons.cloud_off_rounded),
-      title: Text(l.settingsNetworkOptionsOfflineMode),
-      onChanged: (value) {
-        ref.read(offlineModeProvider.notifier).setMode(value);
-      },
-    );
-  }
-}
-
 class _Sources extends HookConsumerWidget {
   const _Sources();
 
@@ -463,9 +533,6 @@ class _Sources extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final sources = ref.watch(settingsServiceProvider.select(
       (value) => value.sources,
-    ));
-    final activeSource = ref.watch(settingsServiceProvider.select(
-      (value) => value.activeSource,
     ));
 
     final l = AppLocalizations.of(context);
@@ -475,49 +542,37 @@ class _Sources extends HookConsumerWidget {
         for (var source in sources)
           ListTile(
             leading: const Icon(Icons.storage_rounded),
-            title: Text(source.name),
-            subtitle: Text(
+            // 只显示服务器地址，不显示名称；单账号不需要
+            // 后面的选中圆点（Radio）。
+            title: Text(
               source.address.toString(),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.info_outline_rounded,
-                      size: 20, color: Colors.grey),
-                  onPressed: () {
-                    // 强制转换为 SubsonicSettings 强类型以提取局域网扩展字段
-                    if (source is SubsonicSettings) {
-                      _showServerInfoBottomSheet(context, source);
-                    }
-                  },
-                ),
-                Radio<int>(
-                  value: source.id,
-                  groupValue: activeSource?.id,
-                  onChanged: (value) {
-                    ref
-                        .read(settingsServiceProvider.notifier)
-                        .setActiveSource(source.id);
-                  },
-                ),
-              ],
+            trailing: IconButton(
+              icon: const Icon(Icons.info_outline_rounded,
+                  size: 20, color: Colors.grey),
+              onPressed: () {
+                // 强制转换为 SubsonicSettings 强类型以提取局域网扩展字段
+                if (source is SubsonicSettings) {
+                  _showServerInfoBottomSheet(context, source);
+                }
+              },
             ),
             onTap: () => ref
                 .read(settingsServiceProvider.notifier)
                 .setActiveSource(source.id),
           ),
-        ListTile(
-          leading: const Icon(Icons.add_circle_outline_rounded),
-          title: Text(l.settingsServersActionsAdd),
-          trailing: const Icon(Icons.chevron_right_rounded,
-              size: 20, color: Colors.grey),
-          onTap: () {
-            context.pushRoute(SourceRoute());
-          },
-        ),
+        if (sources.isEmpty)
+          ListTile(
+            leading: const Icon(Icons.add_circle_outline_rounded),
+            title: Text(l.settingsServersActionsAdd),
+            trailing: const Icon(Icons.chevron_right_rounded,
+                size: 20, color: Colors.grey),
+            onTap: () {
+              context.pushRoute(SourceRoute());
+            },
+          ),
         if (kDebugMode)
           ListTile(
             leading: const Icon(Icons.bug_report_rounded),
@@ -540,6 +595,12 @@ class _LogoutButton extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final l = AppLocalizations.of(context); // 获取多语言实例
+    final activeSource = ref.watch(settingsServiceProvider.select(
+      (value) => value.activeSource,
+    ));
+
+    // 没有登录账号时不显示退出按钮
+    if (activeSource == null) return const SizedBox.shrink();
 
     return Center(
       child: Padding(
@@ -586,9 +647,10 @@ class _LogoutButton extends HookConsumerWidget {
             );
 
             if (confirm == true) {
-              ref
+              // 真正退出：删除当前账号（含凭据与下载），回到未登录状态
+              await ref
                   .read(settingsServiceProvider.notifier)
-                  .setActiveSource(0); //[cite: 1]
+                  .deleteSource(activeSource.id);
             }
           },
         ),
@@ -712,6 +774,53 @@ class _InfoTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+class _LyricsSource extends HookConsumerWidget {
+  const _LyricsSource();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final source = ref.watch(lyricsSourceProvider);
+    final theme = Theme.of(context);
+
+    return ListTile(
+      leading: const Icon(Icons.mic_none_rounded),
+      title: const Text('歌词源'),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            source.label,
+            style: TextStyle(
+                color: theme.colorScheme.onSurfaceVariant, fontSize: 14),
+          ),
+          const SizedBox(width: 4),
+          const Icon(Icons.unfold_more_rounded, size: 20, color: Colors.grey),
+        ],
+      ),
+      onTap: () async {
+        final value = await showDialog<String>(
+          context: context,
+          builder: (context) => MultipleChoiceDialog<String>(
+            title: '歌词源',
+            current: source.name,
+            options: LyricsSource.values
+                .map((opt) => MultiChoiceOption.string(
+                      title: opt.label,
+                      option: opt.name,
+                    ))
+                .toIList(),
+          ),
+        );
+
+        if (value != null) {
+          ref.read(lyricsSourceProvider.notifier).setSource(
+                LyricsSource.values.firstWhere((e) => e.name == value),
+              );
+        }
+      },
     );
   }
 }

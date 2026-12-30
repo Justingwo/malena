@@ -23,19 +23,16 @@ class LibraryAlbumsPage extends HookConsumerWidget {
         final db = ref.read(databaseProvider);
         final sourceId = ref.read(sourceIdProvider);
 
-        return ref.read(offlineModeProvider)
-            ? db.albumsListDownloaded(sourceId, query).get()
-            : db.albumsList(sourceId, query).get();
+        return db.albumsList(sourceId, query).get();
       },
     );
 
-    return PagedGridQueryView(
+    // 与播放列表 tab 同视图：列表行，封面 + 名称 + 歌手/歌曲数。
+    return PagedListQueryView(
       pagingController: pagingController,
       refreshSyncAll: true,
-      itemBuilder: (context, item, index, size) => AlbumCard(
+      itemBuilder: (context, item, index) => AlbumListTile(
         album: item,
-        style:
-            size == GridSize.small ? CardStyle.imageOnly : CardStyle.withText,
         onTap: () => context.pushRoute(AlbumSongsRoute(id: item.id)),
       ),
     );

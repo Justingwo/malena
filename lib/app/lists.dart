@@ -36,6 +36,10 @@ class PagedListQueryView<T> extends HookConsumerWidget {
             builderDelegate: builderDelegate,
           )
         : PagedListView<int, T>(
+            // ListView 默认 padding 会吃 MediaQuery 底部值（外层
+            // Scaffold 把悬浮层高度塞了进去），再加 FabPadding
+            // 就是双份留白。清零，只留 FabPadding 一份实测高度。
+            padding: EdgeInsets.zero,
             pagingController: pagingController,
             builderDelegate: builderDelegate,
           );
@@ -84,15 +88,19 @@ class PagedGridQueryView<T> extends HookConsumerWidget {
       );
     } else {
       spacing = 12;
-      gridDelegate = SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
+      // 专辑网格：列数随宽度自适应（手机 2 列），
+      // 纵横比给封面+名称+歌曲数留够高度。
+      gridDelegate = SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 200,
         mainAxisSpacing: spacing,
         crossAxisSpacing: spacing,
+        childAspectRatio: 0.76,
       );
     }
 
     final listView = PagedGridView<int, T>(
-      padding: MediaQuery.of(context).padding + EdgeInsets.all(spacing),
+      // 同上：不用 MediaQuery padding，避免与 FabPadding 双份。
+      padding: EdgeInsets.all(spacing),
       pagingController: pagingController,
       builderDelegate: PagedChildBuilderDelegate(
         itemBuilder: (context, item, index) =>

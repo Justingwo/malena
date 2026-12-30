@@ -42,7 +42,6 @@ class SourcePage extends HookConsumerWidget {
     final connectionMode = useState<ConnectionMode>(ConnectionMode.public);
 
     // ✨ 3. 输入框控制器初始化，完全保留原有数据的 initialValue 回填
-    final nameController = useTextEditingController(text: source?.name);
     final addressController =
         useTextEditingController(text: source?.address.toString());
     final usernameController = useTextEditingController(text: source?.username);
@@ -51,154 +50,15 @@ class SourcePage extends HookConsumerWidget {
     final lanAddressController = useTextEditingController();
     final portController = useTextEditingController();
 
-    final forcePlaintextPassword = useState(!(source?.useTokenAuth ?? true));
-    final forcePlaintextSwitch = SwitchListTile(
-      value: forcePlaintextPassword.value,
-      title: Text(l.settingsServersOptionsForcePlaintextPasswordTitle),
-      subtitle: forcePlaintextPassword.value
-          ? Text(l.settingsServersOptionsForcePlaintextPasswordDescriptionOn)
-          : Text(l.settingsServersOptionsForcePlaintextPasswordDescriptionOff),
-      onChanged: (value) => forcePlaintextPassword.value = value,
-    );
-
     return WillPopScope(
       onWillPop: () async => !isSaving.value && !isDeleting.value,
       child: Scaffold(
-        appBar: AppBar(
-          forceMaterialTransparency: true,
-        ),
-        floatingActionButton: Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            if (source != null && source.isActive != true)
-              FloatingActionButton(
-                backgroundColor: theme.colorScheme.tertiaryContainer,
-                foregroundColor: theme.colorScheme.onTertiaryContainer,
-                onPressed: !isSaving.value && !isDeleting.value
-                    ? () async {
-                        final router = context.router;
-
-                        try {
-                          isDeleting.value = true;
-                          await ref
-                              .read(settingsServiceProvider.notifier)
-                              .deleteSource(source.id);
-                        } finally {
-                          isDeleting.value = false;
-                        }
-
-                        router.pop();
-                      }
-                    : null,
-                child: isDeleting.value
-                    ? SizedBox(
-                        height: 24,
-                        width: 24,
-                        child: CircularProgressIndicator(
-                          color: theme.colorScheme.onTertiaryContainer,
-                        ),
-                      )
-                    : const Icon(Icons.delete_forever_rounded),
-              ),
-            const SizedBox(width: 12),
-            FloatingActionButton.extended(
-              heroTag: null,
-              icon: isSaving.value
-                  ? const SizedBox(
-                      height: 24,
-                      width: 24,
-                      child: CircularProgressIndicator(),
-                    )
-                  : const Icon(Icons.save_rounded),
-              label: Text(l.settingsServersActionsSave),
-              onPressed: !isSaving.value && !isDeleting.value
-                  ? () async {
-                      final router = context.router;
-                      if (!form.currentState!.validate()) return;
-
-                      var error = false;
-                      try {
-                        isSaving.value = true;
-
-                        final finalAddressStr = addressController.text.trim();
-                        final mode = connectionMode.value;
-
-                        // ─── ✨ 核心功能实现：根据模式有条件地向 Subsonic 实体打包投递 ───
-                        String? lanAddr;
-                        String? lanP;
-
-                        if (mode == ConnectionMode.lan) {
-                          // 局域网模式：主地址就是内网地址，端口直接揉进主 URL 传下去
-                          final rawAddr = addressController.text.trim();
-                          final port = portController.text.trim();
-                          final cleanAddr = rawAddr.endsWith('/')
-                              ? rawAddr.substring(0, rawAddr.length - 1)
-                              : rawAddr;
-
-                          lanAddr = cleanAddr;
-                          lanP = port;
-                        } else if (mode == ConnectionMode.hybrid) {
-                          // 双模模式：主地址放公网域名，内网专属字段存放备用 IP
-                          lanAddr = lanAddressController.text.trim();
-                          lanP = portController.text.trim();
-                        }
-
-                        if (source != null) {
-                          await ref
-                              .read(settingsServiceProvider.notifier)
-                              .updateSource(
-                                source.copyWith(
-                                  name: nameController.text.trim(),
-                                  address: Uri.parse(mode == ConnectionMode.lan
-                                      ? '$lanAddr:$lanP'
-                                      : finalAddressStr),
-                                  username: usernameController.text.trim(),
-                                  password: passwordController.text.trim(),
-                                  useTokenAuth: !forcePlaintextPassword.value,
-                                  lanAddress: lanAddr, 
-                                  lanPort: lanP, 
-                                ),
-                              );
-                        } else {
-                          await ref
-                              .read(settingsServiceProvider.notifier)
-                              .createSource(
-                                SourcesCompanion.insert(
-                                  name: nameController.text.trim(),
-                                  address: Uri.parse(mode == ConnectionMode.lan
-                                      ? '$lanAddr:$lanP'
-                                      : finalAddressStr),
-                                ),
-                                SubsonicSourcesCompanion.insert(
-                                  features: IList(),
-                                  username: usernameController.text.trim(),
-                                  password: passwordController.text.trim(),
-                                  useTokenAuth:
-                                      Value(!forcePlaintextPassword.value),
-                                  // ✨ 写入扩容字段
-                                  lanAddress: Value(lanAddr),
-                                  lanPort: Value(lanP),
-                                ),
-                              );
-                        }
-                      } catch (e, st) {
-                        showErrorSnackbar(context, e.toString());
-                        log.severe('Saving source', e, st);
-                        error = true;
-                      } finally {
-                        isSaving.value = false;
-                      }
-
-                      if (!error) router.pop();
-                    }
-                  : null,
-            ),
-          ],
-        ),
+        appBar: AppBar(),
         body: Form(
           key: form,
           child: AutofillGroup(
             child: ListView(
+              padding: EdgeInsets.zero,
               children: [
                 const SizedBox(height: 32 - kToolbarHeight),
                 Padding(
@@ -265,13 +125,6 @@ class SourcePage extends HookConsumerWidget {
                   ),
                 ),
 
-                // 📥 框 1: 服务名称 (全模式通用)
-                _LabeledFormInput(
-                  controller: nameController,
-                  label: l.settingsServersFieldsName,
-                  required: true,
-                ),
-
                 // 📥 框 2: 地址输入框 (全模式通用，但标签文本会自适应跟着连接模式做智能联动)
                 _LabeledFormInput(
                   controller: addressController,
@@ -335,8 +188,172 @@ class SourcePage extends HookConsumerWidget {
                   required: true,
                 ),
 
-                const SizedBox(height: 24),
-                forcePlaintextSwitch,
+                const SizedBox(height: 32),
+
+                // 登录/保存按钮：与设置页「退出当前账户」同款居中描边药丸，
+                // 直接放在输入框下面正中，不再用悬浮 FAB。
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        side: BorderSide(
+                            color: theme.colorScheme.primary, width: 1.5),
+                        foregroundColor: theme.colorScheme.primary,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 32, vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(100),
+                        ),
+                      ),
+                      icon: isSaving.value
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Icon(
+                              source == null
+                                  ? Icons.login_rounded
+                                  : Icons.save_rounded,
+                              size: 20),
+                      label: Text(
+                        l.settingsServersActionsSave,
+                        style: const TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.bold),
+                      ),
+                      onPressed: !isSaving.value && !isDeleting.value
+                          ? () async {
+                                final router = context.router;
+                                if (!form.currentState!.validate()) return;
+
+                                var error = false;
+                                try {
+                                  isSaving.value = true;
+
+                                  final finalAddressStr = addressController.text.trim();
+                                  final mode = connectionMode.value;
+
+                                  // ─── ✨ 核心功能实现：根据模式有条件地向 Subsonic 实体打包投递 ───
+                                  String? lanAddr;
+                                  String? lanP;
+
+                                  if (mode == ConnectionMode.lan) {
+                                    // 局域网模式：主地址就是内网地址，端口直接揉进主 URL 传下去
+                                    final rawAddr = addressController.text.trim();
+                                    final port = portController.text.trim();
+                                    final cleanAddr = rawAddr.endsWith('/')
+                                        ? rawAddr.substring(0, rawAddr.length - 1)
+                                        : rawAddr;
+
+                                    lanAddr = cleanAddr;
+                                    lanP = port;
+                                  } else if (mode == ConnectionMode.hybrid) {
+                                    // 双模模式：主地址放公网域名，内网专属字段存放备用 IP
+                                    lanAddr = lanAddressController.text.trim();
+                                    lanP = portController.text.trim();
+                                  }
+
+                                  // 服务器名称不再让用户填：新建时用地址 host，
+                                  // 编辑时保留原名。明文发送选项已砍，固定 token 认证。
+                                  final effectiveAddress = Uri.parse(
+                                      mode == ConnectionMode.lan
+                                          ? '$lanAddr:$lanP'
+                                          : finalAddressStr);
+                                  final derivedName =
+                                      source?.name ?? effectiveAddress.host;
+
+                                  if (source != null) {
+                                    await ref
+                                        .read(settingsServiceProvider.notifier)
+                                        .updateSource(
+                                          source.copyWith(
+                    name: derivedName,
+                    address: Uri.parse(mode == ConnectionMode.lan
+                        ? '$lanAddr:$lanP'
+                        : finalAddressStr),
+                    username: usernameController.text.trim(),
+                    password: passwordController.text.trim(),
+                    useTokenAuth: true,
+                    lanAddress: lanAddr, 
+                    lanPort: lanP, 
+                                          ),
+                                        );
+                                  } else {
+                                    await ref
+                                        .read(settingsServiceProvider.notifier)
+                                        .createSource(
+                                          SourcesCompanion.insert(
+                    name: derivedName,
+                    address: Uri.parse(mode == ConnectionMode.lan
+                        ? '$lanAddr:$lanP'
+                        : finalAddressStr),
+                                          ),
+                                          SubsonicSourcesCompanion.insert(
+                    features: IList(),
+                    username: usernameController.text.trim(),
+                    password: passwordController.text.trim(),
+                    useTokenAuth: const Value(true),
+                    // ✨ 写入扩容字段
+                    lanAddress: Value(lanAddr),
+                    lanPort: Value(lanP),
+                                          ),
+                                        );
+                                  }
+                                } catch (e, st) {
+                                  showErrorSnackbar(context, e.toString());
+                                  log.severe('Saving source', e, st);
+                                  error = true;
+                                } finally {
+                                  isSaving.value = false;
+                                }
+
+                                if (!error) router.pop();
+                            }
+                          : null,
+                    ),
+                  ),
+                ),
+
+                if (source != null && source.isActive != true) ...[
+                  const SizedBox(height: 16),
+                  Center(
+                    child: TextButton.icon(
+                      style: TextButton.styleFrom(
+                        foregroundColor: theme.colorScheme.error,
+                      ),
+                      icon: isDeleting.value
+                          ? SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: theme.colorScheme.error,
+                              ),
+                            )
+                          : const Icon(Icons.delete_forever_rounded,
+                              size: 20),
+                      label: Text(l.settingsServersActionsDelete),
+                      onPressed: !isSaving.value && !isDeleting.value
+                          ? () async {
+                                final router = context.router;
+
+                                try {
+                                  isDeleting.value = true;
+                                  await ref
+                                      .read(settingsServiceProvider.notifier)
+                                      .deleteSource(source.id);
+                                } finally {
+                                  isDeleting.value = false;
+                                }
+
+                                router.pop();
+                            }
+                          : null,
+                    ),
+                  ),
+                ],
+
                 const FabPadding(),
               ],
             ),

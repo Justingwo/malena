@@ -17,6 +17,7 @@ import '../../services/audio_service.dart';
 import '../../state/music.dart';
 import '../../state/settings.dart';
 import '../app_router.dart';
+import '../images.dart';
 import '../items.dart';
 import 'songs_page.dart';
 import '../../utils/genre_utils.dart';
@@ -64,7 +65,7 @@ class SearchPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final results = ref.watch(searchResultProvider).valueOrNull;
-    final genres = ref.watch(albumGenresProvider(const Pagination(limit: 20))).valueOrNull;
+    final genres = ref.watch(albumGenresProvider(const Pagination(limit: 200))).valueOrNull;
     final query = ref.watch(searchQueryProvider);
     final isSearching = query != null && query.isNotEmpty;
     final l = AppLocalizations.of(context);
@@ -74,7 +75,6 @@ class SearchPage extends HookConsumerWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text(l.navigationTabsSearch),
-          forceMaterialTransparency: true,
         ),
         body: Column(
           children: [
@@ -93,8 +93,9 @@ class SearchPage extends HookConsumerWidget {
                     _AlbumsSection(albums: results.albums),
                   if (results != null && results.artists.isNotEmpty)
                     _ArtistsSection(artists: results.artists),
-                  if (results != null)
-                    const SliverPadding(padding: EdgeInsets.only(bottom: 96))
+                  // 底部留白把最后一排流派/结果顶到悬浮播放条+导航栏
+                  // 之上完整可见可点（此前流派区被挡且滑不上去）。
+                  const SliverToBoxAdapter(child: FabPadding())
                 ],
               ),
             ),
@@ -125,11 +126,20 @@ class _SearchBar extends HookConsumerWidget {
             color: theme.colorScheme.onSurfaceVariant,
           ),
           filled: true,
-          fillColor: theme.colorScheme.surfaceVariant,
+          fillColor: theme.colorScheme.surfaceContainerHigh,
           contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-          border: InputBorder.none,
-          enabledBorder: InputBorder.none,
-          focusedBorder: InputBorder.none,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(24),
+            borderSide: BorderSide.none,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(24),
+            borderSide: BorderSide.none,
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(24),
+            borderSide: BorderSide.none,
+          ),
         ),
         onChanged: (value) {
           ref.read(searchQueryProvider.notifier).setQuery(value);
@@ -229,14 +239,32 @@ class _AlbumsSection extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
 
+    final list = (albums ?? <Album>[]).toList();
     return _Section(
       title: l.resourcesAlbumName(100),
-      children: (albums ?? <Album>[]).map(
-        (album) => AlbumListTile(
-          album: album,
-          onTap: () => context.pushRoute(AlbumSongsRoute(id: album.id)),
-        ),
-      ),
+      children: [
+        if (list.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate:
+                  const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 200,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 0.76,
+              ),
+              itemCount: list.length,
+              itemBuilder: (context, i) => AlbumCard(
+                album: list[i],
+                onTap: () =>
+                    context.pushRoute(AlbumSongsRoute(id: list[i].id)),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -267,15 +295,26 @@ class _GenresSection extends HookConsumerWidget {
 
   const _GenresSection({required this.genres});
 
-  Color _getGenreColor(String genre) {
-    final hue = (genre.hashCode % 360).toDouble();
-    return HSLColor.fromAHSL(1.0, hue, 0.7, 0.4).toColor();
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
+
+    // 只显示白名单流派（摇滚/古典/流行/新世纪/民谣/歌剧/迪斯科/
+    // 舞曲/蓝调/原声带/动漫/电影），其余不予显示；同义写法
+    // （如 Soundtrack 与 BGM、Classical 与 古典）合并为一张卡，
+    // 匹配不论大小写。按白名单顺序排列。
+    final grouped = <String, List<String>>{};
+    for (final genre in genres) {
+      final key = GenreUtils.whitelistKey(genre);
+      if (key != null) grouped.putIfAbsent(key, () => []).add(genre);
+    }
+    final uniqueGenres = [
+      for (final key in GenreUtils.whitelistKeys)
+        if (grouped.containsKey(key)) grouped[key]!,
+    ];
+
+    if (uniqueGenres.isEmpty) return const SizedBox.shrink();
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
@@ -292,25 +331,92 @@ class _GenresSection extends HookConsumerWidget {
               crossAxisCount: 2,
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
-              mainAxisExtent: 64,
+              mainAxisExtent: 92,
             ),
-            itemCount: genres.length,
-            itemBuilder: (context, index) {
-              final genre = genres[index];
-              return InkWell(
-                onTap: () {
-                  // 注意：传给下级路由查询数据库的，依然是原生的服务器 dirty string（例如 'Pop'）
-                  context.pushRoute(GenreSongsRoute(genre: genre));
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  alignment: Alignment.centerLeft,
-                  decoration: BoxDecoration(
-                    color: _getGenreColor(genre),
-                    borderRadius: BorderRadius.zero,
+            itemCount: uniqueGenres.length,
+            itemBuilder: (context, index) =>
+                _GenreCard(genres: uniqueGenres[index]),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GenreCard extends HookConsumerWidget {
+  /// 同一白名单流派的全部原始写法（如 [Soundtrack, BGM]）。
+  final List<String> genres;
+
+  const _GenreCard({required this.genres});
+
+  String get genre => genres.first;
+
+  Color get _color {
+    final hue = (genre.hashCode % 360).abs().toDouble();
+    // 低饱和、偏暗的底色，与克制中性主题协调
+    return HSLColor.fromAHSL(1.0, hue, 0.35, 0.36).toColor();
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    // 合并计数与封面：各原始写法的歌曲数相加，封面取第一个有的。
+    var count = 0;
+    Album? coverAlbum;
+    for (final g in genres) {
+      count += ref.watch(songsByGenreCountProvider(g)).valueOrNull ?? 0;
+      final albums = ref
+          .watch(albumsByGenreProvider(g, const Pagination(limit: 1)))
+          .valueOrNull;
+      if (coverAlbum == null && albums != null && albums.isNotEmpty) {
+        coverAlbum = albums.first;
+      }
+    }
+
+    return Material(
+      color: _color,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () {
+          // 合并后的全部原始写法以 | 连接传给下级页做 IN 查询
+          context.pushRoute(GenreSongsRoute(genre: genres.join('|')));
+        },
+        child: Stack(
+          children: [
+            if (coverAlbum != null)
+              Positioned(
+                right: -14,
+                bottom: -18,
+                width: 72,
+                height: 72,
+                child: Transform.rotate(
+                  angle: 0.32,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.35),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: AlbumArt(album: coverAlbum),
+                    ),
                   ),
-                  child: Text(
-                    //  2. 核心大招：在这里直接用多语言点出刚扩展的流派翻译扩展！
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 64, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
                     l.translateGenre(genre),
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: Colors.white,
@@ -319,11 +425,20 @@ class _GenresSection extends HookConsumerWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                ),
-              );
-            },
-          ),
-        ],
+                  const SizedBox(height: 4),
+                  Text(
+                    l.resourcesSongCount(count),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: Colors.white.withValues(alpha: 0.75),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

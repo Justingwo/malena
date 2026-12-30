@@ -1,1 +1,1 @@
-A media player for Android.
+A Subsonic/Navidrome music player with a smiling heart

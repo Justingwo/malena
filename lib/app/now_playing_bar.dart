@@ -6,9 +6,11 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../cache/image_cache.dart';
 import '../models/support.dart';
 import '../services/audio_service.dart';
+import '../services/settings_service.dart';
 import '../state/audio.dart';
 import '../state/theme.dart';
 import 'app_router.dart';
+import 'bottom_inset.dart';
 import 'images.dart';
 import 'pages/now_playing_page.dart';
 
@@ -21,20 +23,29 @@ class NowPlayingBar extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // ❌ 彻底清空 mediaItemThemeProvider 取色雷达
     final noItem = ref.watch(mediaItemProvider).valueOrNull == null;
+    // 无账号（已退出）时不显示，哪怕 mediaItem 还没清干净。
+    final hasSource = ref.watch(settingsServiceProvider.select(
+      (value) => value.activeSource != null,
+    ));
     final theme = Theme.of(context); // ✨ 1. 接入全局动态主题
 
     final widget = GestureDetector(
       onTap: () {
         context.navigateTo(const NowPlayingRoute());
       },
-      child: Material(
-        elevation: 3,
-        // ✨ 2. 背景色直接使用标准主题中的表面色，跟随全局亮/暗模式自动跳变
-        color: theme.colorScheme.surfaceVariant?.withOpacity(0.95) ?? theme.colorScheme.surface,
-        child: Column(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, kPlayBarBottomMargin),
+        child: Material(
+          elevation: 2,
+          shadowColor: theme.colorScheme.shadow.withOpacity(0.18),
+          surfaceTintColor: Colors.transparent,
+          color: theme.colorScheme.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(20),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
           children: [
             SizedBox(
-              height: 70,
+              height: kPlayBarContentHeight,
               child: Row(
                 mainAxisSize: MainAxisSize.max,
                 children: const [
@@ -58,10 +69,11 @@ class NowPlayingBar extends HookConsumerWidget {
             const _ProgressBar(),
           ],
         ),
+        ),
       ),
     );
 
-    if (noItem) {
+    if (noItem || !hasSource) {
       return Container();
     }
 
@@ -162,26 +174,31 @@ class PlayPauseButton extends HookConsumerWidget {
       icon = Stack(
         alignment: Alignment.center,
         children: [
-          Icon(Icons.circle, color: theme.colorScheme.surface),
+          Icon(Icons.circle, color: theme.colorScheme.primaryContainer),
           SizedBox(
             height: size / 3,
             width: size / 3,
             child: CircularProgressIndicator(
               strokeWidth: size / 16,
-              color: theme.colorScheme.primary, // 转圈的线条换成主题色
+              color: theme.colorScheme.onPrimaryContainer,
             ),
           ),
         ],
       );
     } else if (playing) {
-      icon = Icon(Icons.pause_circle_rounded, color: theme.colorScheme.primary);
+      icon = Icon(Icons.pause_rounded, color: theme.colorScheme.onPrimaryContainer);
     } else {
-      icon = Icon(Icons.play_circle_rounded, color: theme.colorScheme.primary);
+      icon = Icon(Icons.play_arrow_rounded, color: theme.colorScheme.onPrimaryContainer);
     }
 
     return IconButton(
-      iconSize: size,
+      iconSize: size * 0.58,
       padding: EdgeInsets.zero,
+      style: IconButton.styleFrom(
+        backgroundColor: theme.colorScheme.primaryContainer,
+        fixedSize: Size(size, size),
+        shape: const CircleBorder(),
+      ),
       onPressed: () {
         if (playing) {
           ref.read(audioControlProvider).pause();
@@ -204,8 +221,8 @@ class _ProgressBar extends HookConsumerWidget {
     final theme = Theme.of(context); // ✨ 完全使用全局主题渲染底部条进度高光
 
     return Container(
-      height: 3, // 稍微收紧，让长条显得更灵动
-      color: theme.colorScheme.surfaceVariant,
+      height: kPlayBarProgressHeight, // 稍微收紧，让长条显得更灵动
+      color: theme.colorScheme.surfaceContainerHighest,
       child: Row(
         children: [
           Flexible(
@@ -215,6 +232,24 @@ class _ProgressBar extends HookConsumerWidget {
           Flexible(flex: duration - position, child: Container()),
         ],
       ),
+    );
+  }
+}
+/// 内层页面 Scaffold 的 FAB 默认贴屏幕底边，会被外层悬浮层
+/// （播放条+导航栏）盖住。现按底部栏实测高度抬升
+/// （见 bottom_inset.dart 的 BottomOverlayMeasurer），
+/// Scaffold 自带的 16 边距即按钮与悬浮层之间的间距。
+/// 播放条出现/消失时实测高度逐帧变化，按钮平滑跟随。
+class PlayBarAwareFab extends HookConsumerWidget {
+  final Widget child;
+
+  const PlayBarAwareFab({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomOverlayHeight(context, ref)),
+      child: child,
     );
   }
 }

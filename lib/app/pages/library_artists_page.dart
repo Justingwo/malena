@@ -23,9 +23,7 @@ class LibraryArtistsPage extends HookConsumerWidget {
         final db = ref.read(databaseProvider);
         final sourceId = ref.read(sourceIdProvider);
 
-        return ref.read(offlineModeProvider)
-            ? db.artistsListDownloaded(sourceId, query).get()
-            : db.artistsList(sourceId, query).get();
+        return db.artistsList(sourceId, query).get();
       },
     );
 

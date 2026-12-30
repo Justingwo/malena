@@ -51,7 +51,7 @@ FutureOr<AudioControl> audioControlInit(AudioControlInitRef ref) async {
   return AudioService.init(
     builder: () => AudioControl(AudioPlayer(), ref),
     config: const AudioServiceConfig(
-      androidNotificationChannelId: 'com.subtracks2.channel.audio',
+      androidNotificationChannelId: 'com.malena.channel.audio',
       androidNotificationChannelName: 'Music playback',
       androidNotificationIcon: 'drawable/ic_stat_name',
     ),
@@ -651,6 +651,14 @@ class AudioControl extends BaseAudioHandler with QueueHandler, SeekHandler {
   @override
   Future<void> stop() async {
     await _player.stop();
+  }
+
+  /// 退出账号时调用：停播、清音频源与 mediaItem、清数据库队列，
+  /// 迷你播放条随 mediaItem 变 null 自动消失。
+  Future<void> stopAndClearQueue() async {
+    await _player.stop();
+    await _clearAudioSource(true);
+    await _db.clearQueue();
   }
 
   @override

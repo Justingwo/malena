@@ -119,6 +119,33 @@ class SubtracksDatabase extends _$SubtracksDatabase {
     );
   }
 
+  /// 首页「播放最多 / 最近播放」单曲：歌曲表没有播放排名，
+  /// 排名在专辑表（getAlbumList frequent/recent 同步写入）。
+  /// 按专辑排名关联取歌，并用窗口函数按曲序轮转，
+  /// 避免前 20 首全来自排名第一的专辑。
+  Stream<List<Song>> songsByAlbumRank(
+    int sourceId, {
+    required String rankColumn,
+    int limit = 20,
+  }) {
+    assert(rankColumn == 'frequent_rank' || rankColumn == 'recent_rank');
+    return customSelect(
+      'SELECT * FROM ('
+      'SELECT songs.*, albums.$rankColumn AS album_rank, '
+      'ROW_NUMBER() OVER (PARTITION BY songs.album_id '
+      'ORDER BY COALESCE(songs.disc, 1), COALESCE(songs.track, 9999), '
+      'songs.title) AS rn '
+      'FROM songs JOIN albums '
+      'ON albums.source_id = songs.source_id AND albums.id = songs.album_id '
+      'WHERE songs.source_id = ? AND albums.$rankColumn IS NOT NULL'
+      ') ORDER BY rn, album_rank LIMIT ?',
+      variables: [Variable.withInt(sourceId), Variable.withInt(limit)],
+      readsFrom: {songs, albums},
+    ).watch().asyncMap(
+          (rows) => Future.wait(rows.map(songs.mapFromRow)),
+        );
+  }
+
   Expression<bool> _filterPredicate(String table, int sourceId, ListQuery opt) {
     return opt.filters.map((filter) => buildFilter<bool>(filter)).fold(
           CustomExpression('$table.source_id = $sourceId'),
@@ -167,6 +194,31 @@ class SubtracksDatabase extends _$SubtracksDatabase {
             playlistSongs.playlistId.equals(sid.id)),
       opt,
     ).map((row) => row.readTable(songs));
+  }
+
+  Future<void> setStarred({
+    required int sourceId,
+    required StarrableType type,
+    required String id,
+    required DateTime? starredAt,
+  }) async {
+    switch (type) {
+      case StarrableType.song:
+        await (update(songs)
+              ..where(
+                  (tbl) => tbl.sourceId.equals(sourceId) & tbl.id.equals(id)))
+            .write(SongsCompanion(starred: Value(starredAt)));
+      case StarrableType.album:
+        await (update(albums)
+              ..where(
+                  (tbl) => tbl.sourceId.equals(sourceId) & tbl.id.equals(id)))
+            .write(AlbumsCompanion(starred: Value(starredAt)));
+      case StarrableType.artist:
+        await (update(artists)
+              ..where(
+                  (tbl) => tbl.sourceId.equals(sourceId) & tbl.id.equals(id)))
+            .write(ArtistsCompanion(starred: Value(starredAt)));
+    }
   }
 
   Future<void> saveArtists(Iterable<ArtistsCompanion> artists) async {
@@ -373,10 +425,12 @@ class SubtracksDatabase extends _$SubtracksDatabase {
     SubsonicSourcesCompanion subsonic,
   ) async {
     await transaction(() async {
-      final count = await sourcesCount().getSingle();
-      if (count == 0) {
-        source = source.copyWith(isActive: const Value(true));
-      }
+      // 单账号语义：新建的源永远设为当前账号。旧逻辑只在库里一个源都
+      // 没有时才激活，若残留未激活的旧源，新登录的账号不会成为
+      // activeSource，同步和列表都还指向旧源/空，表现为登录后空白。
+      await (update(sources))
+          .write(const SourcesCompanion(isActive: Value(null)));
+      source = source.copyWith(isActive: const Value(true));
 
       final id = await into(sources).insert(source);
       subsonic = subsonic.copyWith(sourceId: Value(id));

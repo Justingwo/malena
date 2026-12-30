@@ -497,6 +497,15 @@ class AppLocalizationsCs extends AppLocalizations {
   String get genreFolk => 'Folk';
 
   @override
+  String get genreOpera => 'Opera';
+
+  @override
+  String get genreDisco => 'Disco';
+
+  @override
+  String get genreFilm => 'Film';
+
+  @override
   String get genreIndie => 'Indie';
 
   @override

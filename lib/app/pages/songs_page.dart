@@ -25,6 +25,8 @@ import '../hooks/use_list_query_paging_controller.dart';
 import '../images.dart';
 import '../items.dart';
 import '../lists.dart';
+import '../now_playing_bar.dart';
+import '../../utils/genre_utils.dart';
 
 @RoutePage()
 class AlbumSongsPage extends HookConsumerWidget {
@@ -247,9 +249,16 @@ class GenreSongsPage extends HookConsumerWidget {
         sort: const SortBy(
           column: 'albums.created DESC, albums.name, songs.disc, songs.track',
         ),
-        filters: IList(
-          [FilterWith.equals(column: 'songs.genre', value: genre)],
-        ),
+        filters: IList([
+          // genre 可能是合并流派的多个原始写法（| 连接），IN 全查
+          FilterWith.isIn(
+            column: 'songs.genre',
+            values: IList([
+              for (final g in genre.split('|'))
+                "'${g.replaceAll("'", "''")}'",
+            ]),
+          ),
+        ]),
       ),
       [genre],
     );
@@ -260,22 +269,24 @@ class GenreSongsPage extends HookConsumerWidget {
     );
 
     final play = useCallback(
-      ({int? index, bool? shuffle}) => ref.read(audioControlProvider).playRadio(
+      ({int? index, bool? shuffle}) => ref.read(audioControlProvider).playSongs(
             context: QueueContextType.genre,
             contextId: genre,
             query: query,
             getSongs: getSongs,
+            startIndex: index,
+            shuffle: shuffle,
           ),
-      [query, getSongs],
+      [genre, query, getSongs],
     );
 
     return QueueContext(
       id: genre,
-      type: QueueContextType.album,
+      type: QueueContextType.genre,
       child: _SongsPage(
         query: query,
         getSongs: getSongs,
-        // onSongTap: (song, index) => play(index: index),
+        onSongTap: (song, index) => play(index: index),
         songImage: true,
         background: const BackgroundGradient(),
         fab: RadioPlayFab(
@@ -296,12 +307,15 @@ class _GenreHeader extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final count = ref.watch(songsByGenreCountProvider(genre)).valueOrNull ?? 0;
+    var count = 0;
+    for (final g in genre.split('|')) {
+      count += ref.watch(songsByGenreCountProvider(g)).valueOrNull ?? 0;
+    }
 
     final l = AppLocalizations.of(context);
 
     return _Header(
-      title: genre,
+      title: l.translateGenre(genre.split('|').first),
       subtitle: l.resourcesSongCount(count),
       downloadActions: const [],
     );
@@ -374,7 +388,12 @@ class _SongsPage extends HookConsumerWidget {
     // 这样就不会再出现因封面计算导致的“暗底暗字”问题
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
-      floatingActionButton: fab,
+      // 详情页此前没有 AppBar，连返回按钮都没有，只能靠系统返回。
+      // 补统一主题的 AppBar（透明只留给歌手页头图/正在播放渐变）。
+      appBar: AppBar(
+        leading: const AutoLeadingButton(),
+      ),
+      floatingActionButton: PlayBarAwareFab(child: fab),
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
@@ -395,7 +414,6 @@ class _SongsPage extends HookConsumerWidget {
               onTap: () => onSongTap != null ? onSongTap!(item, index) : null,
             ),
           ),
-          const SliverPadding(padding: EdgeInsets.only(bottom: 96)),
         ],
       ),
     );

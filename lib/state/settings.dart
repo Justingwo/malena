@@ -27,7 +27,6 @@ MusicSource musicSource(MusicSourceRef ref) {
       maxBitrate: maxBitrate,
       streamFormat: streamFormat,
     ),
-    ref,
   );
 }
 
@@ -60,30 +59,14 @@ Future<int> maxBitrate(MaxBitrateRef ref) async {
 
 @Riverpod(keepAlive: true)
 int sourceId(SourceIdRef ref) {
-  return ref.watch(musicSourceProvider.select((value) => value.id));
-}
-
-@Riverpod(keepAlive: true)
-class OfflineMode extends _$OfflineMode {
-  @override
-  bool build() {
-    return false;
-  }
-
-  Future<void> setMode(bool value) async {
-    final hasSource = ref.read(settingsServiceProvider.select(
-      (value) => value.activeSource != null,
-    ));
-    if (!hasSource) return;
-
-    if (value == false && state == true) {
-      try {
-        await ref.read(musicSourceProvider).ping();
-      } catch (err) {
-        return;
-      }
-    }
-    state = value;
-  }
+  // 无账号时返回 -1 而不是经 musicSourceProvider 抛 cast 错误：
+  // 底部导航 lazyLoad=false，首页/媒体库/搜索在未登录时就已构建，
+  // 此前它们全部进入 provider 错误态；登录后错误态恢复时序不可靠，
+  // 表现为登录后仍空白。-1 查询不到任何数据，登录后 id 变化
+  // 自然触发各列表重新查询。
+  return ref.watch(
+    settingsServiceProvider.select((value) => value.activeSource?.id),
+  ) ??
+      -1;
 }
 

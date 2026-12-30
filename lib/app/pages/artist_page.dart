@@ -14,9 +14,11 @@ import '../../services/audio_service.dart';
 import '../../state/music.dart';
 import '../../state/settings.dart';
 import '../app_router.dart';
+import '../bottom_inset.dart';
 import '../buttons.dart';
 import '../images.dart';
 import '../items.dart';
+import '../now_playing_bar.dart';
 
 @RoutePage()
 class ArtistPage extends HookConsumerWidget {
@@ -45,7 +47,8 @@ class ArtistPage extends HookConsumerWidget {
         leading: const AutoLeadingButton(), // auto_route 提供的智能返回按钮
       ),
       
-      floatingActionButton: RadioPlayFab(
+      floatingActionButton: PlayBarAwareFab(
+        child: RadioPlayFab(
         onPressed: () => artist.hasValue
             ? ref.read(audioControlProvider).playRadio(
                   context: QueueContextType.artist,
@@ -64,6 +67,7 @@ class ArtistPage extends HookConsumerWidget {
                       .get(),
                 )
             : null,
+        ),
       ),
       body: CustomScrollView(
         slivers: [
@@ -115,6 +119,7 @@ class ArtistPage extends HookConsumerWidget {
               child: CircularProgressIndicator(),
             ),
           ),
+          const SliverToBoxAdapter(child: BottomOverlaySpacer()),
         ],
       ),
     );

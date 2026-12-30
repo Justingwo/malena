@@ -77,12 +77,12 @@ class App extends HookConsumerWidget {
       //  2. 动态应用浅色主题 (Apple 风格强制浅色，否则用 Material 3)
       theme: currentThemeMode == AppThemeMode.apple 
           ? AppThemes.apple 
-          : AppThemes.material3,
-          
+          : AppThemes.material3Light,
+
       //  3. 动态应用深色主题 (Spotify 风格强制深色，否则用 Material 3)
       darkTheme: currentThemeMode == AppThemeMode.spotify 
           ? AppThemes.spotify 
-          : AppThemes.material3, 
+          : AppThemes.material3Dark,
           
       //  4. 精确控制当前的主题模式
       themeMode: currentThemeMode == AppThemeMode.spotify 

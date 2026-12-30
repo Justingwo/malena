@@ -3,6 +3,8 @@
   "@actionsStar": {},
   "actionsUnstar": "移除收藏",
   "@actionsUnstar": {},
+  "controlsShuffle": "随机播放",
+  "@controlsShuffle": {},
   "messagesNothingHere": "什么都没有…",
   "@messagesNothingHere": {},
   "navigationTabsHome": "首页",
@@ -17,6 +19,14 @@
   "@resourcesAlbumActionsPlay": {},
   "resourcesAlbumActionsView": "查看专辑",
   "@resourcesAlbumActionsView": {},
+  "resourcesAlbumCount": "{count,plural, other{{count} 张专辑}}",
+  "@resourcesAlbumCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "resourcesAlbumListsSort": "专辑排序",
   "@resourcesAlbumListsSort": {},
   "resourcesAlbumName": "{count,plural, other{专辑}}",
@@ -29,6 +39,14 @@
   },
   "resourcesArtistActionsView": "查看歌手",
   "@resourcesArtistActionsView": {},
+  "resourcesArtistCount": "{count,plural, other{{count} 位歌手}}",
+  "@resourcesArtistCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "resourcesArtistListsSort": "歌手排序",
   "@resourcesArtistListsSort": {},
   "resourcesArtistName": "{count,plural, other{歌手}}",
@@ -45,6 +63,14 @@
   "@resourcesFilterStarred": {},
   "resourcesPlaylistActionsPlay": "全部播放",
   "@resourcesPlaylistActionsPlay": {},
+  "resourcesPlaylistCount": "{count,plural, other{{count} 个歌单}}",
+  "@resourcesPlaylistCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "resourcesPlaylistName": "{count,plural, other{播放列表}}",
   "@resourcesPlaylistName": {
     "placeholders": {
@@ -55,6 +81,14 @@
   },
   "resourcesQueueName": "{count,plural, other{队列}}",
   "@resourcesQueueName": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resourcesSongCount": "{count,plural, other{{count} 首歌曲}}",
+  "@resourcesSongCount": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -313,6 +347,12 @@
   "@genreIndie": {},
   "genreVocaloid": "虚拟歌手",
   "@genreVocaloid": {},
+  "genreOpera": "歌剧",
+  "@genreOpera": {},
+  "genreDisco": "迪斯科",
+  "@genreDisco": {},
+  "genreFilm": "电影",
+  "@genreFilm": {},
   "genreUnknown": "未知流派",
   "@genreUnknown": {},
   "sourcePageConnectionModeTitle": "连接模式",

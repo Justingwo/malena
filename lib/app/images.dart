@@ -7,7 +7,6 @@ import '../models/music.dart';
 import '../models/support.dart';
 import '../services/cache_service.dart';
 import '../state/music.dart';
-import '../state/settings.dart';
 import '../state/theme.dart';
 
 part 'images.g.dart';
@@ -51,7 +50,6 @@ FutureOr<UriCacheInfo> _artistArtUriCacheInfo(
     artistId: artistId,
     thumbnail: thumbnail,
   ).future);
-  final offline = ref.watch(offlineModeProvider);
 
   // already cached, don't try to get the real url again
   if (cachedUrl != null) {
@@ -60,19 +58,6 @@ FutureOr<UriCacheInfo> _artistArtUriCacheInfo(
       cacheKey: info.cacheKey,
       cacheManager: info.cacheManager,
     );
-  }
-
-  if (offline) {
-    final file = await cache.imageCache.getFileFromCache(info.cacheKey);
-    if (file != null) {
-      return UriCacheInfo(
-        uri: Uri.parse(file.originalUrl),
-        cacheKey: info.cacheKey,
-        cacheManager: info.cacheManager,
-      );
-    } else {
-      return cache.placeholder(thumbnail: thumbnail);
-    }
   }
 
   // assume the url is good or let this fail
@@ -211,17 +196,30 @@ class CardClip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cardShape = Theme.of(context).cardTheme.shape;
-    return ClipRRect(
-      borderRadius: (cardShape is RoundedRectangleBorder
-              ? cardShape.borderRadius
-              : BorderRadius.zero) ??
-          BorderRadius.zero,
-      child: !square
-          ? child
-          : AspectRatio(
-              aspectRatio: 1.0,
-              child: child,
-            ),
+    final radius = (cardShape is RoundedRectangleBorder
+            ? cardShape.borderRadius
+            : BorderRadius.zero) ??
+        BorderRadius.zero;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.18),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: !square
+            ? child
+            : AspectRatio(
+                aspectRatio: 1.0,
+                child: child,
+              ),
+      ),
     );
   }
 }

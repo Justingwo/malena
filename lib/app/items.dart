@@ -9,12 +9,12 @@ import '../services/download_service.dart';
 import '../state/audio.dart';
 import '../state/music.dart';
 import '../state/theme.dart';
+import 'bottom_inset.dart';
 import 'context_menus.dart';
 import 'images.dart';
 import 'pages/songs_page.dart';
-import '../database/database.dart';          // 认识 databaseProvider
-import 'pages/library_page.dart';            // 认识 libraryListQueryProvider
-import 'pages/browse_page.dart';
+import '../services/star_service.dart';
+import 'snackbars.dart';
 
 enum CardStyle {
   imageOnly,
@@ -148,15 +148,143 @@ class _AlbumCardText extends StatelessWidget {
             ),
           ),
           Text(
-            (subtitle == AlbumSubtitle.artist
-                    ? album.albumArtist
-                    : album.year?.toString()) ??
-                '',
+            [
+              if (subtitle == AlbumSubtitle.artist)
+                album.albumArtist
+              else
+                album.year?.toString(),
+              AppLocalizations.of(context)
+                  .resourcesSongCount(album.songCount),
+            ].whereType<String>().where((e) => e.isNotEmpty).join(' · '),
             maxLines: 1,
             softWrap: false,
             overflow: TextOverflow.fade,
             textAlign: TextAlign.start,
             style: textTheme.bodySmall,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 单曲卡片：封面 + 歌名加粗 + 歌手，首页分区用。
+class SongCard extends HookConsumerWidget {
+  final Song song;
+  final void Function()? onTap;
+
+  const SongCard({
+    super.key,
+    required this.song,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final textTheme = Theme.of(context).textTheme;
+    return ImageCard(
+      onTap: onTap,
+      onLongPress: () {
+        showContextMenu(
+          context: context,
+          ref: ref,
+          builder: (context) => BottomSheetMenu(
+            child: SongContextMenu(song: song),
+          ),
+        );
+      },
+      child: Column(
+        children: [
+          song.albumId != null
+              ? SongAlbumArt(song: song)
+              : const CardClip(child: PlaceholderImage()),
+          Container(
+            padding: const EdgeInsets.only(top: 4, bottom: 8),
+            width: double.infinity,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  song.title,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.fade,
+                  style: textTheme.bodyMedium!.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  song.artist ?? song.album ?? '',
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.fade,
+                  style: textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 歌单卡片：与 AlbumCard 同规格（封面 + 名称加粗 + 歌曲数），
+/// 媒体库播放列表网格用。
+class PlaylistCard extends HookConsumerWidget {
+  final Playlist playlist;
+  final void Function()? onTap;
+
+  const PlaylistCard({
+    super.key,
+    required this.playlist,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(playlistArtPaletteProvider(playlist.id));
+    final cache = ref.watch(cacheServiceProvider).playlistArt(playlist);
+    final textTheme = Theme.of(context).textTheme;
+    return ImageCard(
+      onTap: onTap,
+      onLongPress: () {
+        showContextMenu(
+          context: context,
+          ref: ref,
+          builder: (context) => BottomSheetMenu(
+            child: PlaylistContextMenu(playlist: playlist),
+          ),
+        );
+      },
+      child: Column(
+        children: [
+          CardClip(child: UriCacheInfoImage(cache: cache)),
+          Container(
+            padding: const EdgeInsets.only(top: 4, bottom: 8),
+            width: double.infinity,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  playlist.name,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.fade,
+                  style: textTheme.bodyMedium!.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  AppLocalizations.of(context)
+                      .resourcesSongCount(playlist.songCount),
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.fade,
+                  style: textTheme.bodySmall,
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -180,8 +308,13 @@ class AlbumListTile extends HookConsumerWidget {
 
     return ListTile(
       leading: AlbumArt(album: album),
-      title: Text(album.name),
-      subtitle: Text(album.albumArtist ?? artist!.name),
+      title: Text(album.name, style: const TextStyle(fontWeight: FontWeight.bold)),
+      subtitle: Text(
+        [
+          album.albumArtist ?? artist?.name,
+          AppLocalizations.of(context).resourcesSongCount(album.songCount),
+        ].whereType<String>().where((e) => e.isNotEmpty).join(' · '),
+      ),
       onTap: onTap,
       onLongPress: () {
         showContextMenu(
@@ -213,7 +346,7 @@ class ArtistListTile extends HookConsumerWidget {
       leading: CircleClip(
         child: ArtistArtImage(artistId: artist.id),
       ),
-      title: Text(artist.name),
+      title: Text(artist.name, style: const TextStyle(fontWeight: FontWeight.bold)),
       subtitle: Text(AppLocalizations.of(context).resourcesAlbumCount(
         artist.albumCount,
       )),
@@ -252,7 +385,7 @@ class PlaylistListTile extends HookConsumerWidget {
       leading: CardClip(
         child: UriCacheInfoImage(cache: cache),
       ),
-      title: Text(playlist.name),
+      title: Text(playlist.name, style: const TextStyle(fontWeight: FontWeight.bold)),
       subtitle: Text(AppLocalizations.of(context).resourcesSongCount(
         playlist.songCount,
       )),
@@ -285,6 +418,14 @@ class SongListTile extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // 收藏状态以数据库为准：列表 item 是分页快照，不订阅 DB 流的话
+    // 一处收藏后这里图标不变、再点还是按旧状态 toggle，看起来像点不动。
+    // 注意区分「流未就绪」与「已加载且未收藏」：后者 starred 本就是 null，
+    // 不能再退回快照，否则别处取消收藏后这里清不掉。
+    final liveSong = ref.watch(songProvider(song.id).select(
+      (value) => value.valueOrNull,
+    ));
+    final starredAt = liveSong != null ? liveSong.starred : song.starred;
     return Material(
       type: MaterialType.transparency,
       child: ListTile(
@@ -292,22 +433,31 @@ class SongListTile extends HookConsumerWidget {
         subtitle: _SongSubtitle(song: song),
         leading: image ? SongAlbumArt(song: song) : null,
         trailing: IconButton(
+          tooltip: starredAt != null
+              ? AppLocalizations.of(context).actionsUnstar
+              : AppLocalizations.of(context).actionsStar,
           icon: Icon(
-            // 判断条件：如果 song.starred 不为 null（或者为 true），说明已被收藏
-            song.starred != null ? Icons.star_rounded : Icons.star_outline_rounded,
+            starredAt != null
+                ? Icons.favorite_rounded
+                : Icons.favorite_border_rounded,
             size: 28,
-            color: song.starred != null ? Theme.of(context).colorScheme.primary : null,
-            ),
+            color: starredAt != null
+                ? const Color(0xFFE53935)
+                : null,
+          ),
           onPressed: () async {
-            final db = ref.read(databaseProvider);
-    
-            //  1. 触发你底层的数据库更新，改变这首歌的 starred 字段
-            // await db.toggleSongStarStatus(song.id); 
-
-            //  2. 核心大招：在本地落盘完成后，立刻定向炸碎对应页面的数据缓存
-            // 这会让前台 useLibraryPagingController 里的拦截机制被彻底绕过，强行发起重新查询！
-            ref.invalidate(libraryListQueryProvider(0)); // 强行拉活“媒体库-歌曲页”
-            ref.invalidate(albumsCategoryListProvider); // 如果你希望主页的推荐也同步联动，一并加上
+            try {
+              await ref.read(starServiceProvider).toggle(
+                    type: StarrableType.song,
+                    id: song.id,
+                    isStarred: starredAt != null,
+                    starredAt: starredAt,
+                  );
+            } catch (e) {
+              if (context.mounted) {
+                showErrorSnackbar(context, e.toString());
+              }
+            }
           },
         ),
         onTap: onTap,
@@ -442,6 +592,7 @@ class _SongTitle extends HookConsumerWidget {
             overflow: TextOverflow.fade,
             style: TextStyle(
               color: playing ? theme.colorScheme.primary : inheritedStyle.color,
+              fontWeight: FontWeight.bold,
             ),
           ),
         ),
@@ -450,12 +601,14 @@ class _SongTitle extends HookConsumerWidget {
   }
 }
 
+/// 列表末尾留白：按底部悬浮层实际高度自动计算
+/// （见 bottom_inset.dart），刚好把最后一项顶到播放条之上。
 class FabPadding extends StatelessWidget {
   const FabPadding({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(height: 86);
+    return const BottomOverlaySpacer();
   }
 }
 
@@ -473,7 +626,9 @@ class AudioQualityBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     // 自动拼接格式和质量
-    final qualityText = bitrate != null ? '$format ${bitrate}K' : format;
+    final upperFormat = format.toUpperCase();
+    final qualityText =
+        bitrate != null ? '$upperFormat ${bitrate}K' : upperFormat;
 
     return Container(
       // 如果你放在艺术家前面，右侧留出间距；如果放在歌名后面，改为 left: 6
