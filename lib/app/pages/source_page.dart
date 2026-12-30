@@ -12,6 +12,7 @@ import '../../log.dart';
 import '../../models/settings.dart';
 import '../../services/settings_service.dart';
 import '../items.dart';
+import '../now_playing_bar.dart';
 import '../snackbars.dart';
 
 // ✨ 1. 声明连接模式枚举
@@ -54,7 +55,10 @@ class SourcePage extends HookConsumerWidget {
       onWillPop: () async => !isSaving.value && !isDeleting.value,
       child: Scaffold(
         appBar: AppBar(),
-        floatingActionButton: Row(
+        // 本页嵌在 tabs Scaffold 内，FAB 默认贴屏幕底边会被外层
+        // 悬浮层（播放条+导航栏+安全区）盖住，须抬升到其上。
+        floatingActionButton: PlayBarAwareFab(
+          child: Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             if (source != null && source.isActive != true)
@@ -189,6 +193,7 @@ class SourcePage extends HookConsumerWidget {
                   : null,
             ),
           ],
+          ),
         ),
         body: Form(
           key: form,
