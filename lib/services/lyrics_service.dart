@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:xml/xml.dart';
 
 import '../http/client.dart';
 import '../log.dart';
