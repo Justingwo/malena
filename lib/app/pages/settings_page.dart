@@ -13,6 +13,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../log.dart';
 import '../../models/support.dart';
 import '../../models/settings.dart';
+import '../../services/lyrics_service.dart';
 import '../../services/settings_service.dart';
 import '../../state/init.dart';
 import '../app_router.dart';
@@ -114,6 +115,7 @@ class _Network extends StatelessWidget {
         _MaxBitrateWifi(),
         _MaxBitrateMobile(),
         _StreamFormat(),
+        _LyricsSource(),
       ],
     );
   }
@@ -689,6 +691,53 @@ class _InfoTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+class _LyricsSource extends HookConsumerWidget {
+  const _LyricsSource();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final source = ref.watch(lyricsSourceProvider);
+    final theme = Theme.of(context);
+
+    return ListTile(
+      leading: const Icon(Icons.mic_none_rounded),
+      title: const Text('歌词源'),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            source.label,
+            style: TextStyle(
+                color: theme.colorScheme.onSurfaceVariant, fontSize: 14),
+          ),
+          const SizedBox(width: 4),
+          const Icon(Icons.unfold_more_rounded, size: 20, color: Colors.grey),
+        ],
+      ),
+      onTap: () async {
+        final value = await showDialog<String>(
+          context: context,
+          builder: (context) => MultipleChoiceDialog<String>(
+            title: '歌词源',
+            current: source.name,
+            options: LyricsSource.values
+                .map((opt) => MultiChoiceOption.string(
+                      title: opt.label,
+                      option: opt.name,
+                    ))
+                .toIList(),
+          ),
+        );
+
+        if (value != null) {
+          ref.read(lyricsSourceProvider.notifier).setSource(
+                LyricsSource.values.firstWhere((e) => e.name == value),
+              );
+        }
+      },
     );
   }
 }

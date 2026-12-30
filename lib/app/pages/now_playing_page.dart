@@ -16,10 +16,10 @@ import '../../services/audio_service.dart';
 import '../../state/audio.dart';
 import '../../state/theme.dart';
 // ✨ 1. 精准引入我们前面做的爆破刷新锚点和数据库包
-import '../context_menus.dart';
 import '../gradient.dart';
 import '../images.dart';
 import '../now_playing_bar.dart';
+import 'lyrics_page.dart';
 import '../../models/music.dart';
 import '../../services/star_service.dart';
 import '../snackbars.dart';
@@ -421,7 +421,7 @@ class _Controls extends HookConsumerWidget {
                   iconSize: 30,
                   onPressed: () {},
                 ),
-                const _MoreButton(),
+                const _LyricsButton(),
               ],
             ),
           ),
@@ -431,25 +431,23 @@ class _Controls extends HookConsumerWidget {
   }
 }
 
-class _MoreButton extends HookConsumerWidget {
-  const _MoreButton();
+/// 右下角歌词按钮：话筒图标，点开全屏歌词。
+class _LyricsButton extends HookConsumerWidget {
+  const _LyricsButton();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final song = ref.watch(mediaItemSongProvider).valueOrNull;
 
     return IconButton(
-      icon: const Icon(Icons.more_horiz),
+      tooltip: '歌词',
+      icon: const Icon(Icons.mic_rounded),
       padding: EdgeInsets.zero,
       iconSize: 30,
       onPressed: song != null
           ? () {
-              showContextMenu(
-                context: context,
-                ref: ref,
-                builder: (context) => BottomSheetMenu(
-                  child: SongContextMenu(song: song),
-                ),
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const LyricsPage()),
               );
             }
           : null,

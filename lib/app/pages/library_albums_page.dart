@@ -29,11 +29,11 @@ class LibraryAlbumsPage extends HookConsumerWidget {
 
     return PagedGridQueryView(
       pagingController: pagingController,
+      size: GridSize.large,
       refreshSyncAll: true,
       itemBuilder: (context, item, index, size) => AlbumCard(
         album: item,
-        style:
-            size == GridSize.small ? CardStyle.imageOnly : CardStyle.withText,
+        style: CardStyle.withText,
         onTap: () => context.pushRoute(AlbumSongsRoute(id: item.id)),
       ),
     );

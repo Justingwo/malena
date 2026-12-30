@@ -84,10 +84,13 @@ class PagedGridQueryView<T> extends HookConsumerWidget {
       );
     } else {
       spacing = 12;
-      gridDelegate = SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
+      // 专辑网格：列数随宽度自适应（手机 2 列），
+      // 纵横比给封面+名称+歌曲数留够高度。
+      gridDelegate = SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 200,
         mainAxisSpacing: spacing,
         crossAxisSpacing: spacing,
+        childAspectRatio: 0.76,
       );
     }
 

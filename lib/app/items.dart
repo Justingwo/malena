@@ -147,10 +147,14 @@ class _AlbumCardText extends StatelessWidget {
             ),
           ),
           Text(
-            (subtitle == AlbumSubtitle.artist
-                    ? album.albumArtist
-                    : album.year?.toString()) ??
-                '',
+            [
+              if (subtitle == AlbumSubtitle.artist)
+                album.albumArtist
+              else
+                album.year?.toString(),
+              AppLocalizations.of(context)
+                  .resourcesSongCount(album.songCount),
+            ].whereType<String>().where((e) => e.isNotEmpty).join(' · '),
             maxLines: 1,
             softWrap: false,
             overflow: TextOverflow.fade,
@@ -467,12 +471,15 @@ class _SongTitle extends HookConsumerWidget {
   }
 }
 
-class FabPadding extends StatelessWidget {
+class FabPadding extends HookConsumerWidget {
   const FabPadding({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return const SizedBox(height: 86);
+  Widget build(BuildContext context, WidgetRef ref) {
+    // extendBody 后列表延伸到悬浮播放条+导航栏后面，
+    // 末尾留白需把最后一项顶到播放条/FAB 之上。
+    final hasBar = ref.watch(mediaItemProvider).valueOrNull != null;
+    return SizedBox(height: hasBar ? 168 : 86);
   }
 }
 

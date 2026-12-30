@@ -66,6 +66,10 @@ class BottomNavTabsPage extends HookConsumerWidget {
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: AppThemes.systemOverlay(theme),
           child: Scaffold(
+            // body 延伸到悬浮播放条后面，播放条四周透出页面内容，
+            // 只剩圆角卡片+阴影；导航栏自带背景不受影响，
+            // 各页 FAB 仍自动位于 bottomNavigationBar 之上。
+            extendBody: true,
             body: child,
             bottomNavigationBar: const _BottomNavBar(),
           ),
@@ -87,12 +91,9 @@ class _BottomNavBar extends HookConsumerWidget {
 
     useListenableSelector(tabsRouter, () => tabsRouter.activeIndex);
 
-    // bottomNavigationBar 槽位本身透明、body 又不延伸到其后，
-    // 悬浮播放条四周会透出窗口白底。用页面背景色垫底，
-    // 只留悬浮条自身的圆角卡片与阴影，各主题下都与页面融为一体。
-    return ColoredBox(
-      color: theme.scaffoldBackgroundColor,
-      child: Column(
+    // 不垫任何背景色：extendBody 后播放条四周透出页面内容，
+    // 真悬浮。导航栏本身有 surfaceContainer 背景。
+    return Column(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
@@ -181,7 +182,6 @@ class _BottomNavBar extends HookConsumerWidget {
           ),
         ),
       ],
-      ),
     );
   }
 }

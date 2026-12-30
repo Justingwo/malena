@@ -238,14 +238,32 @@ class _AlbumsSection extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
 
+    final list = (albums ?? <Album>[]).toList();
     return _Section(
       title: l.resourcesAlbumName(100),
-      children: (albums ?? <Album>[]).map(
-        (album) => AlbumListTile(
-          album: album,
-          onTap: () => context.pushRoute(AlbumSongsRoute(id: album.id)),
-        ),
-      ),
+      children: [
+        if (list.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate:
+                  const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 200,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 0.76,
+              ),
+              itemCount: list.length,
+              itemBuilder: (context, i) => AlbumCard(
+                album: list[i],
+                onTap: () =>
+                    context.pushRoute(AlbumSongsRoute(id: list[i].id)),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
