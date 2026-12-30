@@ -31,10 +31,9 @@ Stream<List<Album>> albumsCategoryList(
   final db = ref.watch(databaseProvider);
   final sourceId = ref.watch(sourceIdProvider);
 
-  try {
-    ref.watch(syncServiceProvider);
-  } catch (_) {}
-
+  // 不 watch syncServiceProvider：drift watch 流在专辑表
+  // 写入时自会发新数据；此前 watch 同步状态会让 RANDOM()
+  // 分区在每次同步通知时整排洗牌，首页看起来很跳。
   return db.albumsList(sourceId, opt).watch();
 }
 
@@ -45,25 +44,38 @@ class BrowsePage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final frequent = ref.watch(albumsCategoryListProvider(const ListQuery(
+    final frequentAsync = ref.watch(albumsCategoryListProvider(const ListQuery(
       page: Pagination(limit: 20),
       sort: SortBy(column: 'frequent_rank'),
       filters: IListConst([FilterWith.isNull(column: 'frequent_rank', invert: true)]),
-    ))).valueOrNull;
-    final recent = ref.watch(albumsCategoryListProvider(const ListQuery(
+    )));
+    final recentAsync = ref.watch(albumsCategoryListProvider(const ListQuery(
       page: Pagination(limit: 20),
       sort: SortBy(column: 'recent_rank'),
       filters: IListConst([FilterWith.isNull(column: 'recent_rank', invert: true)]),
-    ))).valueOrNull;
-    final starred = ref.watch(albumsCategoryListProvider(const ListQuery(
+    )));
+    final starredAsync = ref.watch(albumsCategoryListProvider(const ListQuery(
       page: Pagination(limit: 20),
       sort: SortBy(column: 'starred'),
       filters: IListConst([FilterWith.isNull(column: 'starred', invert: true)]),
-    ))).valueOrNull;
-    final random = ref.watch(albumsCategoryListProvider(const ListQuery(
+    )));
+    final randomAsync = ref.watch(albumsCategoryListProvider(const ListQuery(
       page: Pagination(limit: 20),
       sort: SortBy(column: 'RANDOM()'),
-    ))).valueOrNull;
+    )));
+    final frequent = frequentAsync.valueOrNull ?? [];
+    final recent = recentAsync.valueOrNull ?? [];
+    final starred = starredAsync.valueOrNull ?? [];
+    final random = randomAsync.valueOrNull ?? [];
+    final allEmpty =
+        frequent.isEmpty && recent.isEmpty && starred.isEmpty && random.isEmpty;
+    final loading = frequentAsync.isLoading ||
+        recentAsync.isLoading ||
+        starredAsync.isLoading ||
+        randomAsync.isLoading;
+    // watch 同步状态只为显示加载态；state 在同步开始/结束时更新。
+    ref.watch(syncServiceProvider);
+    final syncing = ref.read(syncServiceProvider.notifier).isSyncing;
 
     return Scaffold(
       appBar: AppBar(
@@ -78,31 +90,54 @@ class BrowsePage extends HookConsumerWidget {
               );
         },
       ),
-      body: CustomScrollView(
-        slivers: [
-          // 1. 移除了 iconColor 属性，只保留纯粹的 Icon 样式
-          _AlbumCategory(
-            title: l.resourcesSortByFrequentlyPlayed, 
-            icon: Icons.local_fire_department_rounded, 
-            items: frequent ?? [],
-          ),
-          _AlbumCategory(
-            title: l.resourcesSortByRecentlyPlayed, 
-            icon: Icons.history_rounded, 
-            items: recent ?? [],
-          ),
-          _AlbumCategory(
-            title: l.resourcesFilterStarred, 
-            icon: Icons.favorite_rounded, 
-            items: starred ?? [],
-          ),
-          _AlbumCategory(
-            title: l.resourcesSortByRandom, 
-            icon: Icons.casino_rounded, 
-            items: random ?? [],
-          ),
-          const SliverToBoxAdapter(child: FabPadding()),
-        ],
+      // 首页此前没有下拉刷新、没有加载/空状态：首次登录同步中
+      // 四个分区全空被隐藏，整页一片空白，用户只能去别页下拉。
+      body: RefreshIndicator(
+        onRefresh: () =>
+            ref.read(syncServiceProvider.notifier).syncAll(),
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            if (allEmpty)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(
+                  child: (loading || syncing)
+                      ? const CircularProgressIndicator()
+                      : Icon(
+                          Icons.library_music_outlined,
+                          size: 48,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurfaceVariant,
+                        ),
+                ),
+              )
+            else ...[
+              _AlbumCategory(
+                title: l.resourcesSortByFrequentlyPlayed,
+                icon: Icons.local_fire_department_rounded,
+                items: frequent,
+              ),
+              _AlbumCategory(
+                title: l.resourcesSortByRecentlyPlayed,
+                icon: Icons.history_rounded,
+                items: recent,
+              ),
+              _AlbumCategory(
+                title: l.resourcesFilterStarred,
+                icon: Icons.favorite_rounded,
+                items: starred,
+              ),
+              _AlbumCategory(
+                title: l.resourcesSortByRandom,
+                icon: Icons.casino_rounded,
+                items: random,
+              ),
+              const SliverToBoxAdapter(child: FabPadding()),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -124,7 +159,7 @@ class _AlbumCategory extends HookConsumerWidget {
     return _Category(
       title: title,
       icon: icon,
-      height: 190,
+      height: 198,
       itemWidth: 140,
       items: items
           .map(
@@ -166,20 +201,25 @@ class _Category extends HookConsumerWidget {
       children: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            // 标题与卡片左缘对齐（同为 16），上方留白大于下方，
+            // 分区之间呼吸感一致；此前上下各 12、标题 22 号字，
+            // 标题比内容还抢眼且分区粘连。
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 10),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Icon(
                   icon,
-                  size: 22,
-                  color: theme.colorScheme.onSurfaceVariant, 
+                  size: 20,
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     title,
-                    style: theme.textTheme.titleLarge,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],

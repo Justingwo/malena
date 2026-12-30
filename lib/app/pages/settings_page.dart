@@ -450,9 +450,6 @@ class _Sources extends HookConsumerWidget {
     final sources = ref.watch(settingsServiceProvider.select(
       (value) => value.sources,
     ));
-    final activeSource = ref.watch(settingsServiceProvider.select(
-      (value) => value.activeSource,
-    ));
 
     final l = AppLocalizations.of(context);
 
@@ -461,35 +458,22 @@ class _Sources extends HookConsumerWidget {
         for (var source in sources)
           ListTile(
             leading: const Icon(Icons.storage_rounded),
-            title: Text(source.name),
-            subtitle: Text(
+            // 只显示服务器地址，不显示名称；单账号不需要
+            // 后面的选中圆点（Radio）。
+            title: Text(
               source.address.toString(),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.info_outline_rounded,
-                      size: 20, color: Colors.grey),
-                  onPressed: () {
-                    // 强制转换为 SubsonicSettings 强类型以提取局域网扩展字段
-                    if (source is SubsonicSettings) {
-                      _showServerInfoBottomSheet(context, source);
-                    }
-                  },
-                ),
-                Radio<int>(
-                  value: source.id,
-                  groupValue: activeSource?.id,
-                  onChanged: (value) {
-                    ref
-                        .read(settingsServiceProvider.notifier)
-                        .setActiveSource(source.id);
-                  },
-                ),
-              ],
+            trailing: IconButton(
+              icon: const Icon(Icons.info_outline_rounded,
+                  size: 20, color: Colors.grey),
+              onPressed: () {
+                // 强制转换为 SubsonicSettings 强类型以提取局域网扩展字段
+                if (source is SubsonicSettings) {
+                  _showServerInfoBottomSheet(context, source);
+                }
+              },
             ),
             onTap: () => ref
                 .read(settingsServiceProvider.notifier)

@@ -78,6 +78,9 @@ class SettingsService extends _$SettingsService {
   // 且失败被静默吞掉，实测首次登录仍空白）。后台跑不阻塞登录页返回，
   // syncAll 自带防并发，与 init 监听重复触发也只跑一轮。
   void _syncAfterLogin() {
+    log.info(
+      'login: activeSource=${state.activeSource?.id}, trigger sync',
+    );
     unawaited(
       ref.read(syncServiceProvider.notifier).syncAll().catchError(
         (Object e, StackTrace st) {

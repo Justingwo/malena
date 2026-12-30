@@ -1387,13 +1387,5 @@
     "serverInfoModeLan",
     "serverInfoModePublic",
     "serverInfoModeHybrid"
-  ],
-
-  "zh": [
-    "controlsShuffle",
-    "resourcesAlbumCount",
-    "resourcesArtistCount",
-    "resourcesPlaylistCount",
-    "resourcesSongCount"
   ]
 }

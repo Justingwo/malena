@@ -70,10 +70,13 @@ Future<void> _pageRequest<T>(
   try {
     final newItems = await getItems(query.copyWith.page(offset: pageKey));
 
-    final isFirstPage = newItems.isNotEmpty && pageKey == 0;
     final alreadyHasItems = pagingController.itemList != null &&
         pagingController.itemList!.isNotEmpty;
-    if (isFirstPage && alreadyHasItems) {
+    // refresh 不取消在途请求：同步前发出的空结果若在同步后
+    // 的新结果之后返回，appendLastPage([]) 会把已显示的
+    // 内容覆盖成空白（登录后空白、下拉才有的一种成因）。
+    // 第一页的空结果/重复结果都不许覆盖已有内容。
+    if (pageKey == 0 && alreadyHasItems) {
       return;
     }
 
@@ -85,7 +88,12 @@ Future<void> _pageRequest<T>(
       pagingController.appendPage(newItems, nextPageKey);
     }
   } catch (error) {
-    pagingController.error = error;
+    // 已有内容时在途旧请求的错误不许把列表打回错误/空白态。
+    final hasItems = pagingController.itemList != null &&
+        pagingController.itemList!.isNotEmpty;
+    if (!hasItems) {
+      pagingController.error = error;
+    }
   }
 }
 
