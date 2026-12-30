@@ -22,10 +22,12 @@ part 'init.g.dart';
 FutureOr<Map<String, String>> env(EnvRef ref) async {
   try {
     await dotenv.load();
+    return dotenv.env;
   } catch (_) {
-    // .env is optional (absent in F-Droid builds)
+    // .env is optional (absent in F-Droid builds); dotenv.env would
+    // throw NotInitializedError here, so fall back to an empty map.
+    return const {};
   }
-  return dotenv.env;
 }
 
 @Riverpod(keepAlive: true)
