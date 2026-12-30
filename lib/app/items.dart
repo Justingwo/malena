@@ -284,6 +284,14 @@ class SongListTile extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // 收藏状态以数据库为准：列表 item 是分页快照，不订阅 DB 流的话
+    // 一处收藏后这里图标不变、再点还是按旧状态 toggle，看起来像点不动。
+    // 注意区分「流未就绪」与「已加载且未收藏」：后者 starred 本就是 null，
+    // 不能再退回快照，否则别处取消收藏后这里清不掉。
+    final liveSong = ref.watch(songProvider(song.id).select(
+      (value) => value.valueOrNull,
+    ));
+    final starredAt = liveSong != null ? liveSong.starred : song.starred;
     return Material(
       type: MaterialType.transparency,
       child: ListTile(
@@ -291,15 +299,15 @@ class SongListTile extends HookConsumerWidget {
         subtitle: _SongSubtitle(song: song),
         leading: image ? SongAlbumArt(song: song) : null,
         trailing: IconButton(
-          tooltip: song.starred != null
+          tooltip: starredAt != null
               ? AppLocalizations.of(context).actionsUnstar
               : AppLocalizations.of(context).actionsStar,
           icon: Icon(
-            song.starred != null
+            starredAt != null
                 ? Icons.favorite_rounded
                 : Icons.favorite_border_rounded,
             size: 28,
-            color: song.starred != null
+            color: starredAt != null
                 ? const Color(0xFFE53935)
                 : null,
           ),
@@ -308,8 +316,8 @@ class SongListTile extends HookConsumerWidget {
               await ref.read(starServiceProvider).toggle(
                     type: StarrableType.song,
                     id: song.id,
-                    isStarred: song.starred != null,
-                    starredAt: song.starred,
+                    isStarred: starredAt != null,
+                    starredAt: starredAt,
                   );
             } catch (e) {
               if (context.mounted) {

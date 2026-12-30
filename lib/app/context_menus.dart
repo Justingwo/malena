@@ -9,6 +9,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../models/music.dart';
 import '../services/cache_service.dart';
+import '../state/music.dart';
 import '../state/theme.dart';
 import 'app_router.dart';
 import 'hooks/use_download_actions.dart';
@@ -309,7 +310,24 @@ class _Star extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final isStarred = starredAt != null;
+    // 同 SongListTile：传入的是打开菜单时的快照，实时值以数据库流为准，
+    // 保证各入口看到的收藏状态一致。流未就绪时退回快照。
+    final (loaded, liveStarredAt) = switch (type) {
+      StarrableType.song => (
+          ref.watch(songProvider(id).select((v) => v.valueOrNull)) != null,
+          ref.watch(songProvider(id).select((v) => v.valueOrNull?.starred)),
+        ),
+      StarrableType.album => (
+          ref.watch(albumProvider(id).select((v) => v.valueOrNull)) != null,
+          ref.watch(albumProvider(id).select((v) => v.valueOrNull?.starred)),
+        ),
+      StarrableType.artist => (
+          ref.watch(artistProvider(id).select((v) => v.valueOrNull)) != null,
+          ref.watch(artistProvider(id).select((v) => v.valueOrNull?.starred)),
+        ),
+    };
+    final effectiveStarredAt = loaded ? liveStarredAt : starredAt;
+    final isStarred = effectiveStarredAt != null;
 
     return _MenuItem(
       title: isStarred ? l.actionsUnstar : l.actionsStar,
@@ -326,7 +344,7 @@ class _Star extends HookConsumerWidget {
                 type: type,
                 id: id,
                 isStarred: isStarred,
-                starredAt: starredAt,
+                starredAt: effectiveStarredAt,
               );
         } catch (e) {
           if (messengerContext.mounted) {

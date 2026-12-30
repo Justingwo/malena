@@ -10,7 +10,6 @@ import 'package:subtracks/l10n/app_localizations.dart';
 
 import '../../database/database.dart';
 import '../../services/settings_service.dart';
-import '../../state/settings.dart';
 import '../../state/theme.dart';
 import '../app_router.dart';
 import '../now_playing_bar.dart';
@@ -67,72 +66,11 @@ class BottomNavTabsPage extends HookConsumerWidget {
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: AppThemes.systemOverlay(theme),
           child: Scaffold(
-            body: Stack(
-              alignment: AlignmentDirectional.bottomStart,
-              children: [
-                child,
-                const OfflineIndicator(),
-              ],
-            ),
+            body: child,
             bottomNavigationBar: const _BottomNavBar(),
           ),
         );
       },
-    );
-  }
-}
-
-class OfflineIndicator extends HookConsumerWidget {
-  const OfflineIndicator({
-    super.key,
-  });
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final offline = ref.watch(offlineModeProvider);
-    final testing = useState(false);
-
-    if (!offline) {
-      return Container();
-    }
-
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(
-        start: 20,
-        bottom: 20,
-      ),
-      child: FilledButton.tonal(
-        style: const ButtonStyle(
-          padding: MaterialStatePropertyAll<EdgeInsetsGeometry>(
-            EdgeInsets.zero,
-          ),
-          fixedSize: MaterialStatePropertyAll<Size>(
-            Size(42, 42),
-          ),
-          minimumSize: MaterialStatePropertyAll<Size>(
-            Size(42, 42),
-          ),
-        ),
-        onPressed: () async {
-          testing.value = true;
-          await ref.read(offlineModeProvider.notifier).setMode(false);
-          testing.value = false;
-        },
-        child: testing.value
-            ? const SizedBox(
-                height: 16,
-                width: 16,
-                child: CircularProgressIndicator(strokeWidth: 2.5),
-              )
-            : const Padding(
-                padding: EdgeInsets.only(left: 2, bottom: 2),
-                child: Icon(
-                  Icons.cloud_off_rounded,
-                  // color: Theme.of(context).colorScheme.secondary,
-                  size: 20,
-                ),
-              ),
-      ),
     );
   }
 }

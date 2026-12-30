@@ -7,7 +7,6 @@ import '../../models/music.dart';
 import '../../models/support.dart';
 import '../../services/download_service.dart';
 import '../../state/music.dart';
-import '../../state/settings.dart';
 import '../dialogs.dart';
 
 enum DownloadActionType {
@@ -83,7 +82,6 @@ List<DownloadAction> useListDownloadActions({
   status ??= const ListDownloadStatus(total: 0, downloaded: 0, downloading: 0);
 
   final sourceId = SourceId.from(list);
-  final offline = ref.watch(offlineModeProvider);
   final listDownloadInProgress = ref.watch(downloadServiceProvider
       .select((value) => value.listDownloads.contains(sourceId)));
   final listDeleteInProgress = ref.watch(downloadServiceProvider
@@ -133,7 +131,7 @@ List<DownloadAction> useListDownloadActions({
     return DownloadAction(
       type: DownloadActionType.download,
       iconBuilder: (context) => const Icon(Icons.download_rounded),
-      action: !offline ? onDownload : null,
+      action: onDownload,
     );
   }
 

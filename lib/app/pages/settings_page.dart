@@ -15,7 +15,6 @@ import '../../models/support.dart';
 import '../../models/settings.dart';
 import '../../services/settings_service.dart';
 import '../../state/init.dart';
-import '../../state/settings.dart';
 import '../app_router.dart';
 import '../dialogs.dart';
 import '../../state/theme.dart';
@@ -113,7 +112,6 @@ class _Network extends StatelessWidget {
   Widget build(BuildContext context) {
     return const _Section(
       children: [
-        _OfflineMode(),
         _MaxBitrateWifi(),
         _MaxBitrateMobile(),
         _StreamFormat(),
@@ -439,25 +437,6 @@ class _ThemeSelector extends HookConsumerWidget {
           ref.read(themeModeProvider.notifier).state =
               AppThemeMode.values.byName(value);
         }
-      },
-    );
-  }
-}
-
-class _OfflineMode extends HookConsumerWidget {
-  const _OfflineMode();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final offline = ref.watch(offlineModeProvider);
-    final l = AppLocalizations.of(context);
-
-    return SwitchListTile(
-      value: offline,
-      secondary: const Icon(Icons.cloud_off_rounded),
-      title: Text(l.settingsNetworkOptionsOfflineMode),
-      onChanged: (value) {
-        ref.read(offlineModeProvider.notifier).setMode(value);
       },
     );
   }

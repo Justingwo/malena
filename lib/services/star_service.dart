@@ -1,7 +1,5 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-import '../app/pages/browse_page.dart';
-import '../app/pages/library_page.dart';
 import '../database/database.dart';
 import '../log.dart';
 import '../models/music.dart';
@@ -32,8 +30,6 @@ class StarService {
       id: id,
       starredAt: target ? DateTime.now().toUtc() : null,
     );
-    _invalidateLists();
-
     try {
       await source.setStarred(type: type, id: id, starred: target);
     } catch (e, st) {
@@ -44,15 +40,7 @@ class StarService {
         id: id,
         starredAt: isStarred ? (starredAt ?? DateTime.now().toUtc()) : null,
       );
-      _invalidateLists();
       rethrow;
-    }
-  }
-
-  void _invalidateLists() {
-    _ref.invalidate(albumsCategoryListProvider);
-    for (var tab = 0; tab < 4; tab++) {
-      _ref.invalidate(libraryListQueryProvider(tab));
     }
   }
 }

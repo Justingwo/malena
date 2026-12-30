@@ -38,7 +38,6 @@ PagingController<int, T> useLibraryPagingController<T>(
 
   ref.listen(syncServiceProvider, (_, __) => pagingController.refresh());
   ref.listen(sourceIdProvider, (_, __) => pagingController.refresh());
-  ref.listen(offlineModeProvider, (_, __) => pagingController.refresh());
 
   return pagingController;
 }

@@ -1,10 +1,8 @@
-import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../database/database.dart';
 import '../models/music.dart';
 import '../log.dart';
-import '../state/settings.dart';
 
 abstract class BaseMusicSource {
   int get id;
@@ -29,26 +27,13 @@ abstract class BaseMusicSource {
   Future<Uri?> artistArtUri(String artistId, {bool thumbnail = true});
 }
 
-class OfflineException implements Exception {
-  @override
-  String toString() => 'OfflineException';
-}
-
 class MusicSource implements BaseMusicSource {
   final BaseMusicSource _source;
-  final Ref _ref;
 
-  const MusicSource(this._source, this._ref);
-
-  void _testOnline() {
-    if (_ref.read(offlineModeProvider)) {
-      throw OfflineException();
-    }
-  }
+  const MusicSource(this._source);
 
   @override
   Stream<Iterable<AlbumsCompanion>> allAlbums() {
-    _testOnline();
     return _source
         .allAlbums()
         .doOnError((e, st) => log.severe('allAlbums', e, st));
@@ -56,7 +41,6 @@ class MusicSource implements BaseMusicSource {
 
   @override
   Stream<Iterable<ArtistsCompanion>> allArtists() {
-    _testOnline();
     return _source
         .allArtists()
         .doOnError((e, st) => log.severe('allArtists', e, st));
@@ -64,7 +48,6 @@ class MusicSource implements BaseMusicSource {
 
   @override
   Stream<Iterable<PlaylistWithSongsCompanion>> allPlaylists() {
-    _testOnline();
     return _source
         .allPlaylists()
         .doOnError((e, st) => log.severe('allPlaylists', e, st));
@@ -72,7 +55,6 @@ class MusicSource implements BaseMusicSource {
 
   @override
   Stream<Iterable<SongsCompanion>> allSongs() {
-    _testOnline();
     return _source
         .allSongs()
         .doOnError((e, st) => log.severe('allSongs', e, st));
@@ -80,7 +62,6 @@ class MusicSource implements BaseMusicSource {
 
   @override
   Future<Uri?> artistArtUri(String artistId, {bool thumbnail = true}) {
-    _testOnline();
     return _source.artistArtUri(artistId, thumbnail: thumbnail);
   }
 
@@ -103,7 +84,6 @@ class MusicSource implements BaseMusicSource {
     required String id,
     required bool starred,
   }) {
-    _testOnline();
     return _source.setStarred(type: type, id: id, starred: starred);
   }
 

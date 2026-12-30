@@ -34,13 +34,16 @@ class LastLibraryStateService extends _$LastLibraryStateService {
     final db = ref.watch(databaseProvider);
     final tab = await ref.watch(libraryTabPathProvider.future);
 
+    // 索引顺序：0 歌曲、1 专辑、2 歌单、3 歌手。此前这里按旧顺序
+    // (0 专辑、1 歌手、3 歌曲) 保存，恢复后各页拿到别页的排序列，
+    // SQL ORDER BY 引用不存在的表列直接报错，列表空白、须手动改排序。
     await db.saveLastLibraryState(LastLibraryStateData(
       id: 1,
       tab: tab,
-      albumsList: ref.watch(libraryListQueryProvider(0)).query,
-      artistsList: ref.watch(libraryListQueryProvider(1)).query,
+      songsList: ref.watch(libraryListQueryProvider(0)).query,
+      albumsList: ref.watch(libraryListQueryProvider(1)).query,
       playlistsList: ref.watch(libraryListQueryProvider(2)).query,
-      songsList: ref.watch(libraryListQueryProvider(3)).query,
+      artistsList: ref.watch(libraryListQueryProvider(3)).query,
     ));
   }
 }
@@ -96,12 +99,26 @@ class LibraryLists extends _$LibraryLists {
       return;
     }
 
-    // ✨ 确保这里也对应上了新的索引
     state = state
-        .replace(0, state[0].copyWith(query: last.songsList))
-        .replace(1, state[1].copyWith(query: last.albumsList))
-        .replace(2, state[2].copyWith(query: last.playlistsList))
-        .replace(3, state[3].copyWith(query: last.artistsList));
+        .replace(0, state[0].copyWith(query: _sanitize(0, last.songsList)))
+        .replace(1, state[1].copyWith(query: _sanitize(1, last.albumsList)))
+        .replace(
+            2, state[2].copyWith(query: _sanitize(2, last.playlistsList)))
+        .replace(3, state[3].copyWith(query: _sanitize(3, last.artistsList)));
+  }
+
+  /// 校验恢复的查询：旧版本错位保存的排序/过滤列不属于本页时，
+  /// 回退到本页默认排序并丢弃无效过滤，避免 SQL 报错导致整页空白。
+  ListQuery _sanitize(int index, ListQuery query) {
+    final options = state[index].options;
+    final sortValid =
+        query.sort != null && options.sortColumns.contains(query.sort!.column);
+    return query.copyWith(
+      sort: sortValid ? query.sort : state[index].query.sort,
+      filters: query.filters
+          .where((f) => options.filterColumns.contains(f.column))
+          .toIList(),
+    );
   }
 
   void setSortColumn(int index, String column) {

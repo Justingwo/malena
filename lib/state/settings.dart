@@ -27,7 +27,6 @@ MusicSource musicSource(MusicSourceRef ref) {
       maxBitrate: maxBitrate,
       streamFormat: streamFormat,
     ),
-    ref,
   );
 }
 
@@ -61,29 +60,5 @@ Future<int> maxBitrate(MaxBitrateRef ref) async {
 @Riverpod(keepAlive: true)
 int sourceId(SourceIdRef ref) {
   return ref.watch(musicSourceProvider.select((value) => value.id));
-}
-
-@Riverpod(keepAlive: true)
-class OfflineMode extends _$OfflineMode {
-  @override
-  bool build() {
-    return false;
-  }
-
-  Future<void> setMode(bool value) async {
-    final hasSource = ref.read(settingsServiceProvider.select(
-      (value) => value.activeSource != null,
-    ));
-    if (!hasSource) return;
-
-    if (value == false && state == true) {
-      try {
-        await ref.read(musicSourceProvider).ping();
-      } catch (err) {
-        return;
-      }
-    }
-    state = value;
-  }
 }
 
