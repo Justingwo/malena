@@ -179,7 +179,7 @@ class AlbumListTile extends HookConsumerWidget {
 
     return ListTile(
       leading: AlbumArt(album: album),
-      title: Text(album.name),
+      title: Text(album.name, style: const TextStyle(fontWeight: FontWeight.bold)),
       subtitle: Text(album.albumArtist ?? artist!.name),
       onTap: onTap,
       onLongPress: () {
@@ -212,7 +212,7 @@ class ArtistListTile extends HookConsumerWidget {
       leading: CircleClip(
         child: ArtistArtImage(artistId: artist.id),
       ),
-      title: Text(artist.name),
+      title: Text(artist.name, style: const TextStyle(fontWeight: FontWeight.bold)),
       subtitle: Text(AppLocalizations.of(context).resourcesAlbumCount(
         artist.albumCount,
       )),
@@ -251,7 +251,7 @@ class PlaylistListTile extends HookConsumerWidget {
       leading: CardClip(
         child: UriCacheInfoImage(cache: cache),
       ),
-      title: Text(playlist.name),
+      title: Text(playlist.name, style: const TextStyle(fontWeight: FontWeight.bold)),
       subtitle: Text(AppLocalizations.of(context).resourcesSongCount(
         playlist.songCount,
       )),
@@ -450,6 +450,7 @@ class _SongTitle extends HookConsumerWidget {
             overflow: TextOverflow.fade,
             style: TextStyle(
               color: playing ? theme.colorScheme.primary : inheritedStyle.color,
+              fontWeight: FontWeight.bold,
             ),
           ),
         ),
