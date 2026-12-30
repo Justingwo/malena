@@ -83,9 +83,74 @@ class GenreUtils {
     for (final e in _genreMapping.entries) _normalize(e.key): e.value,
   };
 
+  /// 包含式匹配：服务器上的原始写法千奇百怪（Electric Blues、
+  /// Chicago Blues、Blues/Rock、Hard Rock、Indie Pop 等），精确别名
+  /// 表匹配不到就漏显示。规范化后包含关键词即归入对应流派。
+  /// 顺序即优先级：具体流派在前，rock/pop 这种易被其他词包含的在后；
+  /// 短词（pop/ost/bgm/acg）用单词边界，避免误归（如 popular）。
+  static String? _containsKey(String rawGenre) {
+    final n = _normalize(rawGenre);
+    final lower = rawGenre.trim().toLowerCase();
+    bool word(String w) => RegExp('\b$w\b').hasMatch(lower);
+
+    // 节奏布鲁斯是 R&B，不是蓝调，先排除。
+    if (n.contains('节奏布鲁斯') ||
+        n.contains('r&b') ||
+        n.contains('rnb') ||
+        n.contains('rhythmandblues')) {
+      return 'genreRB';
+    }
+    if (n.contains('blues') || n.contains('蓝调') || n.contains('布鲁斯')) {
+      return 'genreBlues';
+    }
+    // classic 单独出现才算古典，Classic Rock 归摇滚（见下方 rock）。
+    if (n.contains('classical') ||
+        n.contains('古典') ||
+        (n.contains('classic') && !n.contains('rock'))) {
+      return 'genreClassical';
+    }
+    if (n.contains('newage') || n.contains('新世纪')) return 'genreNewAge';
+    if (n.contains('soundtrack') ||
+        n.contains('原声') ||
+        n.contains('配乐') ||
+        n.contains('bgm') ||
+        word('ost')) {
+      return 'genreSoundtrack';
+    }
+    if (n.contains('anime') ||
+        n.contains('动漫') ||
+        n.contains('动画') ||
+        n.contains('二次元') ||
+        word('acg')) {
+      return 'genreAnime';
+    }
+    if (n.contains('opera') || n.contains('歌剧')) return 'genreOpera';
+    if (n.contains('disco') || n.contains('迪斯科') || n.contains('的士高')) {
+      return 'genreDisco';
+    }
+    if (n.contains('folk') || n.contains('民谣') || n.contains('民间')) {
+      return 'genreFolk';
+    }
+    if (n.contains('dance') || n.contains('舞曲')) return 'genreDance';
+    if (n.contains('film') ||
+        n.contains('movie') ||
+        n.contains('cinema') ||
+        n.contains('电影') ||
+        n.contains('影视')) {
+      return 'genreFilm';
+    }
+    if (n.contains('rock') || n.contains('摇滚')) return 'genreRock';
+    if (n.contains('流行') || word('pop') || n.endsWith('pop')) {
+      return 'genrePop';
+    }
+    return null;
+  }
+
   /// 原始流派名对应的白名单 key；不在白名单返回 null。
+  /// 先精确别名，再包含式匹配。
   static String? whitelistKey(String rawGenre) {
-    final key = _normalizedMapping[_normalize(rawGenre)];
+    final key =
+        _normalizedMapping[_normalize(rawGenre)] ?? _containsKey(rawGenre);
     if (key == null) return null;
     final canonical = _whitelistAliases[key] ?? key;
     return whitelistKeys.contains(canonical) ? canonical : null;
@@ -93,7 +158,9 @@ class GenreUtils {
 
   /// 2. 核心清洗函数
   static String getLocalizationKey(String rawGenre) {
-    return _normalizedMapping[_normalize(rawGenre)] ?? 'genreUnknown';
+    return _normalizedMapping[_normalize(rawGenre)] ??
+        _containsKey(rawGenre) ??
+        'genreUnknown';
   }
 }
 
