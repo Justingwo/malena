@@ -28,6 +28,8 @@ before_script:
   - export FLUTTER_SDK_PATH=$(dirname $(dirname $(which flutter)))
   - echo "flutter.sdk=$FLUTTER_SDK_PATH" > android/local.properties
   - flutter pub get
+  # CI 机器核多，放开 gradle 并行（只改 CI 检出副本）
+  - sed -i 's/org.gradle.parallel=false/org.gradle.parallel=true/; s/org.gradle.workers.max=1/org.gradle.workers.max=4/' android/gradle.properties
 
 build_apk:
   stage: build
@@ -35,7 +37,7 @@ build_apk:
     - dart run build_runner build --delete-conflicting-outputs
     # 静态检查：error 会让流水线失败，info/warning 不拦截
     - flutter analyze --no-fatal-infos --no-fatal-warnings
-    - flutter build apk --release --no-pub --no-version-check --no-tree-shake-icons --target-platform android-arm64
+    - flutter build apk --release --no-pub --no-version-check --no-tree-shake-icons --target-platform android-arm64 || test -f android/app/build/outputs/apk/release/app-release.apk
     # Flutter 工具偶尔找不到默认路径产物（实际在 android 原生目录），兜底拷贝
     - mkdir -p build/app/outputs/flutter-apk
     - test -f build/app/outputs/flutter-apk/app-release.apk || cp android/app/build/outputs/apk/release/app-release.apk build/app/outputs/flutter-apk/app-release.apk
