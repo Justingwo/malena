@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
@@ -7,8 +9,11 @@ import '../database/database.dart';
 import '../http/client.dart';
 import '../models/settings.dart';
 import '../sources/subsonic/client.dart';
+import '../log.dart';
 import '../state/init.dart';
+import 'audio_service.dart';
 import 'download_service.dart';
+import 'sync_service.dart';
 
 part 'settings_service.g.dart';
 
@@ -65,6 +70,21 @@ class SettingsService extends _$SettingsService {
       subsonic.copyWith(features: Value(features)),
     );
     await init();
+    _syncAfterLogin();
+  }
+
+  // 登录/切换账号成功后直接触发同步，不再只依赖 init 里的
+  // activeSource 监听（监听注册在 init 的一串 await 之后，
+  // 且失败被静默吞掉，实测首次登录仍空白）。后台跑不阻塞登录页返回，
+  // syncAll 自带防并发，与 init 监听重复触发也只跑一轮。
+  void _syncAfterLogin() {
+    unawaited(
+      ref.read(syncServiceProvider.notifier).syncAll().catchError(
+        (Object e, StackTrace st) {
+          log.warning('sync after login failed', e, st);
+        },
+      ),
+    );
   }
 
   Future<void> updateSource(SubsonicSettings source) async {
@@ -77,6 +97,13 @@ class SettingsService extends _$SettingsService {
   }
 
   Future<void> deleteSource(int sourceId) async {
+    // 退出账号先停播清队列，否则 mediaItem 还在，设置页下方
+    // 迷你播放条残留（且歌已被删，点了也播不了）。
+    try {
+      await ref.read(audioControlProvider).stopAndClearQueue();
+    } catch (e, st) {
+      log.warning('stop playback on logout failed', e, st);
+    }
     await ref.read(downloadServiceProvider.notifier).deleteAll(sourceId);
     await _db.deleteSource(sourceId);
     await init();
@@ -85,6 +112,7 @@ class SettingsService extends _$SettingsService {
   Future<void> setActiveSource(int id) async {
     await _db.setActiveSource(id);
     await init();
+    _syncAfterLogin();
   }
 
   Future<void> addTestSource(String prefix) async {

@@ -398,10 +398,12 @@ class SubtracksDatabase extends _$SubtracksDatabase {
     SubsonicSourcesCompanion subsonic,
   ) async {
     await transaction(() async {
-      final count = await sourcesCount().getSingle();
-      if (count == 0) {
-        source = source.copyWith(isActive: const Value(true));
-      }
+      // 单账号语义：新建的源永远设为当前账号。旧逻辑只在库里一个源都
+      // 没有时才激活，若残留未激活的旧源，新登录的账号不会成为
+      // activeSource，同步和列表都还指向旧源/空，表现为登录后空白。
+      await (update(sources))
+          .write(const SourcesCompanion(isActive: Value(null)));
+      source = source.copyWith(isActive: const Value(true));
 
       final id = await into(sources).insert(source);
       subsonic = subsonic.copyWith(sourceId: Value(id));

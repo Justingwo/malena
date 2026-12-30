@@ -42,7 +42,6 @@ class SourcePage extends HookConsumerWidget {
     final connectionMode = useState<ConnectionMode>(ConnectionMode.public);
 
     // ✨ 3. 输入框控制器初始化，完全保留原有数据的 initialValue 回填
-    final nameController = useTextEditingController(text: source?.name);
     final addressController =
         useTextEditingController(text: source?.address.toString());
     final usernameController = useTextEditingController(text: source?.username);
@@ -50,16 +49,6 @@ class SourcePage extends HookConsumerWidget {
 
     final lanAddressController = useTextEditingController();
     final portController = useTextEditingController();
-
-    final forcePlaintextPassword = useState(!(source?.useTokenAuth ?? true));
-    final forcePlaintextSwitch = SwitchListTile(
-      value: forcePlaintextPassword.value,
-      title: Text(l.settingsServersOptionsForcePlaintextPasswordTitle),
-      subtitle: forcePlaintextPassword.value
-          ? Text(l.settingsServersOptionsForcePlaintextPasswordDescriptionOn)
-          : Text(l.settingsServersOptionsForcePlaintextPasswordDescriptionOff),
-      onChanged: (value) => forcePlaintextPassword.value = value,
-    );
 
     return WillPopScope(
       onWillPop: () async => !isSaving.value && !isDeleting.value,
@@ -143,18 +132,27 @@ class SourcePage extends HookConsumerWidget {
                           lanP = portController.text.trim();
                         }
 
+                        // 服务器名称不再让用户填：新建时用地址 host，
+                        // 编辑时保留原名。明文发送选项已砍，固定 token 认证。
+                        final effectiveAddress = Uri.parse(
+                            mode == ConnectionMode.lan
+                                ? '$lanAddr:$lanP'
+                                : finalAddressStr);
+                        final derivedName =
+                            source?.name ?? effectiveAddress.host;
+
                         if (source != null) {
                           await ref
                               .read(settingsServiceProvider.notifier)
                               .updateSource(
                                 source.copyWith(
-                                  name: nameController.text.trim(),
+                                  name: derivedName,
                                   address: Uri.parse(mode == ConnectionMode.lan
                                       ? '$lanAddr:$lanP'
                                       : finalAddressStr),
                                   username: usernameController.text.trim(),
                                   password: passwordController.text.trim(),
-                                  useTokenAuth: !forcePlaintextPassword.value,
+                                  useTokenAuth: true,
                                   lanAddress: lanAddr, 
                                   lanPort: lanP, 
                                 ),
@@ -164,7 +162,7 @@ class SourcePage extends HookConsumerWidget {
                               .read(settingsServiceProvider.notifier)
                               .createSource(
                                 SourcesCompanion.insert(
-                                  name: nameController.text.trim(),
+                                  name: derivedName,
                                   address: Uri.parse(mode == ConnectionMode.lan
                                       ? '$lanAddr:$lanP'
                                       : finalAddressStr),
@@ -173,8 +171,7 @@ class SourcePage extends HookConsumerWidget {
                                   features: IList(),
                                   username: usernameController.text.trim(),
                                   password: passwordController.text.trim(),
-                                  useTokenAuth:
-                                      Value(!forcePlaintextPassword.value),
+                                  useTokenAuth: const Value(true),
                                   // ✨ 写入扩容字段
                                   lanAddress: Value(lanAddr),
                                   lanPort: Value(lanP),
@@ -265,13 +262,6 @@ class SourcePage extends HookConsumerWidget {
                   ),
                 ),
 
-                // 📥 框 1: 服务名称 (全模式通用)
-                _LabeledFormInput(
-                  controller: nameController,
-                  label: l.settingsServersFieldsName,
-                  required: true,
-                ),
-
                 // 📥 框 2: 地址输入框 (全模式通用，但标签文本会自适应跟着连接模式做智能联动)
                 _LabeledFormInput(
                   controller: addressController,
@@ -335,8 +325,6 @@ class SourcePage extends HookConsumerWidget {
                   required: true,
                 ),
 
-                const SizedBox(height: 24),
-                forcePlaintextSwitch,
                 const FabPadding(),
               ],
             ),

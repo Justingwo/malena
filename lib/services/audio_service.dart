@@ -653,6 +653,14 @@ class AudioControl extends BaseAudioHandler with QueueHandler, SeekHandler {
     await _player.stop();
   }
 
+  /// 退出账号时调用：停播、清音频源与 mediaItem、清数据库队列，
+  /// 迷你播放条随 mediaItem 变 null 自动消失。
+  Future<void> stopAndClearQueue() async {
+    await _player.stop();
+    await _clearAudioSource(true);
+    await _db.clearQueue();
+  }
+
   @override
   Future<void> seek(Duration position) async {
     await _player.seek(position);

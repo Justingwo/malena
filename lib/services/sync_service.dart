@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../database/database.dart';
+import '../log.dart';
 import '../state/settings.dart';
 // ✨ 1. 精准引入主页与媒体库的状态库，从而能够获取它们的刷新锚点
 import '../app/pages/browse_page.dart'; 
@@ -16,16 +17,42 @@ class SyncService extends _$SyncService {
     return DateTime.now();
   }
 
-  Future<void> syncAll() async {
-    // 彻底解耦全局大事务，允许四大分类各自在其独立的局部事务中快速落盘
-    await Future.wait([
-      _syncAllArtists(),
-      _syncAllAlbums(),
-      _syncAllPlaylists(),
-      _syncAllSongs(),
-    ]);
+  Future<void>? _syncing;
 
-    state = DateTime.now();
+  Future<void> syncAll() {
+    // 防并发：登录路径、init 监听、下拉刷新可能同时触发，
+    // 并发跑两轮同步会互相删数据/抢事务，后触发的直接等同一轮。
+    return _syncing ??= _syncAll().whenComplete(() => _syncing = null);
+  }
+
+  Future<void> _syncAll() async {
+    // 彻底解耦全局大事务，允许四大分类各自在其独立的局部事务中快速落盘。
+    // 单个分类失败（如歌单接口报错）不能拖垮整轮：此前 Future.wait
+    // 任一失败就抛错，state 永远不更新，列表不刷新，已落盘的数据
+    // 也显示不出来，表现为登录后空白、下拉刷新才有。
+    Future<void> guard(String name, Future<void> Function() run) async {
+      try {
+        await run();
+      } catch (e, st) {
+        log.warning('sync $name failed', e, st);
+      }
+    }
+
+    try {
+      await Future.wait([
+        guard('artists', _syncAllArtists),
+        guard('albums', _syncAllAlbums),
+        guard('playlists', _syncAllPlaylists),
+        guard('songs', _syncAllSongs),
+      ]);
+    } finally {
+      // 无论成败都通知列表刷新已落盘的部分。
+      state = DateTime.now();
+      ref.invalidate(albumsCategoryListProvider);
+      for (var i = 0; i < 4; i++) {
+        _invalidateLibraryTab(i);
+      }
+    }
   }
 
   Future<void> _syncAllArtists() async {

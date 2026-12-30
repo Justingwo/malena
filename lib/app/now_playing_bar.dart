@@ -6,6 +6,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../cache/image_cache.dart';
 import '../models/support.dart';
 import '../services/audio_service.dart';
+import '../services/settings_service.dart';
 import '../state/audio.dart';
 import '../state/theme.dart';
 import 'app_router.dart';
@@ -21,6 +22,10 @@ class NowPlayingBar extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // ❌ 彻底清空 mediaItemThemeProvider 取色雷达
     final noItem = ref.watch(mediaItemProvider).valueOrNull == null;
+    // 无账号（已退出）时不显示，哪怕 mediaItem 还没清干净。
+    final hasSource = ref.watch(settingsServiceProvider.select(
+      (value) => value.activeSource != null,
+    ));
     final theme = Theme.of(context); // ✨ 1. 接入全局动态主题
 
     final widget = GestureDetector(
@@ -67,7 +72,7 @@ class NowPlayingBar extends HookConsumerWidget {
       ),
     );
 
-    if (noItem) {
+    if (noItem || !hasSource) {
       return Container();
     }
 

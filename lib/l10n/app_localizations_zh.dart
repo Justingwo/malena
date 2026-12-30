@@ -33,7 +33,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionsUnstar => '移除收藏';
 
   @override
-  String get controlsShuffle => 'Shuffle';
+  String get controlsShuffle => '随机播放';
 
   @override
   String get messagesNothingHere => '什么都没有…';
@@ -61,8 +61,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count albums',
-      one: '$count album',
+      other: '$count 张专辑',
     );
     return '$_temp0';
   }
@@ -88,8 +87,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count artists',
-      one: '$count artist',
+      other: '$count 位歌手',
     );
     return '$_temp0';
   }
@@ -133,8 +131,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count playlists',
-      one: '$count playlist',
+      other: '$count 个歌单',
     );
     return '$_temp0';
   }
@@ -164,8 +161,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count songs',
-      one: '$count song',
+      other: '$count 首歌曲',
     );
     return '$_temp0';
   }
