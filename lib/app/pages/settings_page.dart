@@ -37,6 +37,9 @@ class SettingsPage extends HookConsumerWidget {
         title: Text(l.navigationTabsSettings),
       ),
       body: ListView(
+        // 默认 padding 会吃 MediaQuery 底部悬浮层高度，与末尾
+        // BottomOverlaySpacer 双份。清零，只留 spacer 一份。
+        padding: EdgeInsets.zero,
         children: [
           _SectionHeader(l.settingsServersName),
           const _Sources(),

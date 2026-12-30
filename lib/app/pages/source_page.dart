@@ -58,6 +58,7 @@ class SourcePage extends HookConsumerWidget {
           key: form,
           child: AutofillGroup(
             child: ListView(
+              padding: EdgeInsets.zero,
               children: [
                 const SizedBox(height: 32 - kToolbarHeight),
                 Padding(

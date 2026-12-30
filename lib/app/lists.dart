@@ -36,6 +36,10 @@ class PagedListQueryView<T> extends HookConsumerWidget {
             builderDelegate: builderDelegate,
           )
         : PagedListView<int, T>(
+            // ListView 默认 padding 会吃 MediaQuery 底部值（外层
+            // Scaffold 把悬浮层高度塞了进去），再加 FabPadding
+            // 就是双份留白。清零，只留 FabPadding 一份实测高度。
+            padding: EdgeInsets.zero,
             pagingController: pagingController,
             builderDelegate: builderDelegate,
           );
@@ -95,7 +99,8 @@ class PagedGridQueryView<T> extends HookConsumerWidget {
     }
 
     final listView = PagedGridView<int, T>(
-      padding: MediaQuery.of(context).padding + EdgeInsets.all(spacing),
+      // 同上：不用 MediaQuery padding，避免与 FabPadding 双份。
+      padding: EdgeInsets.all(spacing),
       pagingController: pagingController,
       builderDelegate: PagedChildBuilderDelegate(
         itemBuilder: (context, item, index) =>
