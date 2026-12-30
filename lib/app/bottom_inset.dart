@@ -47,7 +47,16 @@ double bottomOverlayHeight(BuildContext context, {required bool hasBar}) {
       (hasBar ? kPlayBarHeight : 0);
 }
 
+/// 播放条出现/消失时，悬浮层高度变化的动画时长与曲线。
+/// 播放条本身、FAB 抬升、列表留白共用，保证三者同步平滑，
+/// 不会一个跳、一个滞后。播放条只在点击播放后才出现，
+/// 所以无播放条时只算导航栏+安全区，出现后才加上播放条。
+const Duration kBottomOverlayAnimDuration = Duration(milliseconds: 250);
+const Curve kBottomOverlayAnimCurve = Curves.easeOutCubic;
+
 /// 列表末尾留白：刚好把最后一项顶到悬浮层之上，再加一点小间距。
+/// 监听 mediaItem/账号状态（playBarVisible），播放条出现/消失时
+/// 高度随之动画变化，四页与详情页统一走这里。
 class BottomOverlaySpacer extends HookConsumerWidget {
   /// 悬浮层之上的额外间距。
   final double extra;
@@ -58,6 +67,11 @@ class BottomOverlaySpacer extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final height =
         bottomOverlayHeight(context, hasBar: playBarVisible(ref)) + extra;
-    return SizedBox(height: height);
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: height),
+      duration: kBottomOverlayAnimDuration,
+      curve: kBottomOverlayAnimCurve,
+      builder: (context, value, child) => SizedBox(height: value),
+    );
   }
 }

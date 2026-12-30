@@ -269,22 +269,24 @@ class GenreSongsPage extends HookConsumerWidget {
     );
 
     final play = useCallback(
-      ({int? index, bool? shuffle}) => ref.read(audioControlProvider).playRadio(
+      ({int? index, bool? shuffle}) => ref.read(audioControlProvider).playSongs(
             context: QueueContextType.genre,
             contextId: genre,
             query: query,
             getSongs: getSongs,
+            startIndex: index,
+            shuffle: shuffle,
           ),
-      [query, getSongs],
+      [genre, query, getSongs],
     );
 
     return QueueContext(
       id: genre,
-      type: QueueContextType.album,
+      type: QueueContextType.genre,
       child: _SongsPage(
         query: query,
         getSongs: getSongs,
-        // onSongTap: (song, index) => play(index: index),
+        onSongTap: (song, index) => play(index: index),
         songImage: true,
         background: const BackgroundGradient(),
         fab: RadioPlayFab(

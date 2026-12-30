@@ -98,7 +98,14 @@ class _BottomNavBar extends HookConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        const NowPlayingBar(),
+        // 播放条点击播放后才出现：高度动画展开/收起，与各页
+        // FAB 抬升和列表留白共用时长曲线，同步平滑。
+        const AnimatedSize(
+          duration: kBottomOverlayAnimDuration,
+          curve: kBottomOverlayAnimCurve,
+          alignment: Alignment.bottomCenter,
+          child: NowPlayingBar(),
+        ),
         // ✨ 2. 使用 NavigationBarTheme 包裹，精确控制各个状态的颜色
         NavigationBarTheme(
           data: NavigationBarThemeData(

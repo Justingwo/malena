@@ -248,7 +248,12 @@ class PlayBarAwareFab extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Padding(
+    // 监听 mediaItem/账号状态：无播放条时只抬导航栏+安全区，
+    // 点击播放、播放条出现后自动再抬一个播放条高度，动画与
+    // 播放条本身、列表留白同步，不跳变。
+    return AnimatedPadding(
+      duration: kBottomOverlayAnimDuration,
+      curve: kBottomOverlayAnimCurve,
       padding: EdgeInsets.only(
         bottom: bottomOverlayHeight(context, hasBar: playBarVisible(ref)),
       ),
