@@ -9,6 +9,7 @@ import '../services/download_service.dart';
 import '../state/audio.dart';
 import '../state/music.dart';
 import '../state/theme.dart';
+import 'bottom_inset.dart';
 import 'context_menus.dart';
 import 'images.dart';
 import 'pages/songs_page.dart';
@@ -600,15 +601,14 @@ class _SongTitle extends HookConsumerWidget {
   }
 }
 
-class FabPadding extends HookConsumerWidget {
+/// 列表末尾留白：按底部悬浮层实际高度自动计算
+/// （见 bottom_inset.dart），刚好把最后一项顶到播放条之上。
+class FabPadding extends StatelessWidget {
   const FabPadding({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // extendBody 后列表延伸到悬浮播放条+导航栏后面，
-    // 末尾留白需把最后一项顶到播放条/FAB 之上。
-    final hasBar = ref.watch(mediaItemProvider).valueOrNull != null;
-    return SizedBox(height: hasBar ? 168 : 86);
+  Widget build(BuildContext context) {
+    return const BottomOverlaySpacer();
   }
 }
 

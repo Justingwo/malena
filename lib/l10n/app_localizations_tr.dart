@@ -487,6 +487,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get genreFolk => 'Folk';
 
   @override
+  String get genreIndie => 'Indie';
+
+  @override
+  String get genreVocaloid => 'Vocaloid';
+
+  @override
   String get genreOpera => 'Opera';
 
   @override
@@ -494,12 +500,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get genreFilm => 'Film';
-
-  @override
-  String get genreIndie => 'Indie';
-
-  @override
-  String get genreVocaloid => 'Vocaloid';
 
   @override
   String get genreUnknown => 'Unknown Genre';

@@ -467,6 +467,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get genreFolk => '民谣';
 
   @override
+  String get genreIndie => '独立音乐';
+
+  @override
+  String get genreVocaloid => '虚拟歌手';
+
+  @override
   String get genreOpera => '歌剧';
 
   @override
@@ -474,12 +480,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get genreFilm => '电影';
-
-  @override
-  String get genreIndie => '独立音乐';
-
-  @override
-  String get genreVocaloid => '虚拟歌手';
 
   @override
   String get genreUnknown => '未知流派';

@@ -894,6 +894,18 @@ abstract class AppLocalizations {
   /// **'Folk'**
   String get genreFolk;
 
+  /// No description provided for @genreIndie.
+  ///
+  /// In en, this message translates to:
+  /// **'Indie'**
+  String get genreIndie;
+
+  /// No description provided for @genreVocaloid.
+  ///
+  /// In en, this message translates to:
+  /// **'Vocaloid'**
+  String get genreVocaloid;
+
   /// No description provided for @genreOpera.
   ///
   /// In en, this message translates to:
@@ -911,18 +923,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Film'**
   String get genreFilm;
-
-  /// No description provided for @genreIndie.
-  ///
-  /// In en, this message translates to:
-  /// **'Indie'**
-  String get genreIndie;
-
-  /// No description provided for @genreVocaloid.
-  ///
-  /// In en, this message translates to:
-  /// **'Vocaloid'**
-  String get genreVocaloid;
 
   /// No description provided for @genreUnknown.
   ///

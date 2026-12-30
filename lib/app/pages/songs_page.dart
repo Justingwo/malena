@@ -412,7 +412,6 @@ class _SongsPage extends HookConsumerWidget {
               onTap: () => onSongTap != null ? onSongTap!(item, index) : null,
             ),
           ),
-          const SliverPadding(padding: EdgeInsets.only(bottom: 96)),
         ],
       ),
     );

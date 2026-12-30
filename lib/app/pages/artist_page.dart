@@ -14,6 +14,7 @@ import '../../services/audio_service.dart';
 import '../../state/music.dart';
 import '../../state/settings.dart';
 import '../app_router.dart';
+import '../bottom_inset.dart';
 import '../buttons.dart';
 import '../images.dart';
 import '../items.dart';
@@ -118,6 +119,7 @@ class ArtistPage extends HookConsumerWidget {
               child: CircularProgressIndicator(),
             ),
           ),
+          const SliverToBoxAdapter(child: BottomOverlaySpacer()),
         ],
       ),
     );

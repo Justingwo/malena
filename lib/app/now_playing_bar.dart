@@ -10,6 +10,7 @@ import '../services/settings_service.dart';
 import '../state/audio.dart';
 import '../state/theme.dart';
 import 'app_router.dart';
+import 'bottom_inset.dart';
 import 'images.dart';
 import 'pages/now_playing_page.dart';
 
@@ -33,7 +34,7 @@ class NowPlayingBar extends HookConsumerWidget {
         context.navigateTo(const NowPlayingRoute());
       },
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, kPlayBarBottomMargin),
         child: Material(
           elevation: 2,
           shadowColor: theme.colorScheme.shadow.withOpacity(0.18),
@@ -44,7 +45,7 @@ class NowPlayingBar extends HookConsumerWidget {
           child: Column(
           children: [
             SizedBox(
-              height: 70,
+              height: kPlayBarContentHeight,
               child: Row(
                 mainAxisSize: MainAxisSize.max,
                 children: const [
@@ -220,7 +221,7 @@ class _ProgressBar extends HookConsumerWidget {
     final theme = Theme.of(context); // ✨ 完全使用全局主题渲染底部条进度高光
 
     return Container(
-      height: 3, // 稍微收紧，让长条显得更灵动
+      height: kPlayBarProgressHeight, // 稍微收紧，让长条显得更灵动
       color: theme.colorScheme.surfaceContainerHighest,
       child: Row(
         children: [
@@ -234,10 +235,12 @@ class _ProgressBar extends HookConsumerWidget {
     );
   }
 }
-/// 内层页面 Scaffold 的 FAB 默认贴屏幕底边，会被外层
-/// 悬浮播放条(约81)+底部导航(72)整块盖住（首页随机播放、
-/// 媒体库排序按钮“不见了”即此因，extendBody 后更明显）。
-/// 按播放条是否显示把 FAB 抬到两者之上。
+/// 内层页面 Scaffold 的 FAB 默认贴屏幕底边，会被外层悬浮层
+/// （播放条+导航栏+系统安全区）盖住（首页随机播放、媒体库
+/// 排序按钮“不见了”即此因）。上一版写死 153/72 漏算了
+/// NavigationBar 内部 SafeArea 的系统底部安全区，按钮仍被
+/// 压在播放条下面；现按 bottomOverlayHeight 实际值抬升，
+/// Scaffold 自带的 16 边距即按钮与悬浮层之间的间距。
 class PlayBarAwareFab extends HookConsumerWidget {
   final Widget child;
 
@@ -245,12 +248,10 @@ class PlayBarAwareFab extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final hasBar = ref.watch(mediaItemProvider).valueOrNull != null &&
-        ref.watch(settingsServiceProvider.select(
-          (value) => value.activeSource != null,
-        ));
     return Padding(
-      padding: EdgeInsets.only(bottom: hasBar ? 153 : 72),
+      padding: EdgeInsets.only(
+        bottom: bottomOverlayHeight(context, hasBar: playBarVisible(ref)),
+      ),
       child: child,
     );
   }

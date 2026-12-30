@@ -12,6 +12,7 @@ import '../../database/database.dart';
 import '../../services/settings_service.dart';
 import '../../state/theme.dart';
 import '../app_router.dart';
+import '../bottom_inset.dart';
 import '../now_playing_bar.dart';
 
 part 'bottom_nav_page.g.dart';
@@ -129,7 +130,7 @@ class _BottomNavBar extends HookConsumerWidget {
           ),
           child: NavigationBar(
             elevation: 0,
-            height: 72,
+            height: kBottomNavBarHeight,
             backgroundColor: theme.colorScheme.surfaceContainer,
             surfaceTintColor: Colors.transparent,
             indicatorColor: theme.colorScheme.secondaryContainer,

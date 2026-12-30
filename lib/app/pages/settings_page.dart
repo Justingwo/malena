@@ -17,6 +17,7 @@ import '../../services/lyrics_service.dart';
 import '../../services/settings_service.dart';
 import '../../state/init.dart';
 import '../app_router.dart';
+import '../bottom_inset.dart';
 import '../dialogs.dart';
 import '../../state/theme.dart';
 
@@ -36,7 +37,6 @@ class SettingsPage extends HookConsumerWidget {
         title: Text(l.navigationTabsSettings),
       ),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: 32),
         children: [
           _SectionHeader(l.settingsServersName),
           const _Sources(),
@@ -50,6 +50,7 @@ class SettingsPage extends HookConsumerWidget {
             const SizedBox(height: 32),
             const _LogoutButton(),
           ],
+          const BottomOverlaySpacer(),
         ],
       ),
     );
