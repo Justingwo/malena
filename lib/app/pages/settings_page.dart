@@ -43,7 +43,7 @@ class SettingsPage extends HookConsumerWidget {
           _SectionHeader(l.settingsNetworkName),
           const _Network(),
           _SectionHeader(l.settingsPersonalizationName),
-          const _Section(children: [_ThemeSelector()]),
+          const _Section(children: [_ThemeSelector(), _LyricsSource()]),
           _SectionHeader(l.settingsAboutName),
           _About(),
           if (activeSource != null) ...[
@@ -115,7 +115,6 @@ class _Network extends StatelessWidget {
         _MaxBitrateWifi(),
         _MaxBitrateMobile(),
         _StreamFormat(),
-        _LyricsSource(),
       ],
     );
   }

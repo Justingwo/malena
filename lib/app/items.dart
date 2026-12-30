@@ -167,6 +167,130 @@ class _AlbumCardText extends StatelessWidget {
   }
 }
 
+/// 单曲卡片：封面 + 歌名加粗 + 歌手，首页分区用。
+class SongCard extends HookConsumerWidget {
+  final Song song;
+  final void Function()? onTap;
+
+  const SongCard({
+    super.key,
+    required this.song,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final textTheme = Theme.of(context).textTheme;
+    return ImageCard(
+      onTap: onTap,
+      onLongPress: () {
+        showContextMenu(
+          context: context,
+          ref: ref,
+          builder: (context) => BottomSheetMenu(
+            child: SongContextMenu(song: song),
+          ),
+        );
+      },
+      child: Column(
+        children: [
+          song.albumId != null
+              ? SongAlbumArt(song: song)
+              : const CardClip(child: PlaceholderImage()),
+          Container(
+            padding: const EdgeInsets.only(top: 4, bottom: 8),
+            width: double.infinity,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  song.title,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.fade,
+                  style: textTheme.bodyMedium!.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  song.artist ?? song.album ?? '',
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.fade,
+                  style: textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 歌单卡片：与 AlbumCard 同规格（封面 + 名称加粗 + 歌曲数），
+/// 媒体库播放列表网格用。
+class PlaylistCard extends HookConsumerWidget {
+  final Playlist playlist;
+  final void Function()? onTap;
+
+  const PlaylistCard({
+    super.key,
+    required this.playlist,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(playlistArtPaletteProvider(playlist.id));
+    final cache = ref.watch(cacheServiceProvider).playlistArt(playlist);
+    final textTheme = Theme.of(context).textTheme;
+    return ImageCard(
+      onTap: onTap,
+      onLongPress: () {
+        showContextMenu(
+          context: context,
+          ref: ref,
+          builder: (context) => BottomSheetMenu(
+            child: PlaylistContextMenu(playlist: playlist),
+          ),
+        );
+      },
+      child: Column(
+        children: [
+          CardClip(child: UriCacheInfoImage(cache: cache)),
+          Container(
+            padding: const EdgeInsets.only(top: 4, bottom: 8),
+            width: double.infinity,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  playlist.name,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.fade,
+                  style: textTheme.bodyMedium!.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  AppLocalizations.of(context)
+                      .resourcesSongCount(playlist.songCount),
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.fade,
+                  style: textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class AlbumListTile extends HookConsumerWidget {
   final Album album;
   final void Function()? onTap;
@@ -184,7 +308,12 @@ class AlbumListTile extends HookConsumerWidget {
     return ListTile(
       leading: AlbumArt(album: album),
       title: Text(album.name, style: const TextStyle(fontWeight: FontWeight.bold)),
-      subtitle: Text(album.albumArtist ?? artist!.name),
+      subtitle: Text(
+        [
+          album.albumArtist ?? artist?.name,
+          AppLocalizations.of(context).resourcesSongCount(album.songCount),
+        ].whereType<String>().where((e) => e.isNotEmpty).join(' · '),
+      ),
       onTap: onTap,
       onLongPress: () {
         showContextMenu(

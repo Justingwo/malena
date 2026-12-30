@@ -55,6 +55,31 @@ final _carouselSongsProvider = StreamProvider<List<Song>>((ref) {
       .watch();
 });
 
+// 首页「播放最多 / 最近播放 / 已收藏」单曲分区。
+// 播放排名在专辑表，frequent/recent 经专辑排名关联取单曲；
+// 已收藏直接按歌曲 starred 时间倒序。
+final _songsCategoryProvider =
+    StreamProvider.family<List<Song>, String>((ref, kind) {
+  final db = ref.watch(databaseProvider);
+  final sourceId = ref.watch(sourceIdProvider);
+  return switch (kind) {
+    'frequent' =>
+      db.songsByAlbumRank(sourceId, rankColumn: 'frequent_rank'),
+    'recent' => db.songsByAlbumRank(sourceId, rankColumn: 'recent_rank'),
+    _ => db
+        .songsList(
+          sourceId,
+          const ListQuery(
+            page: Pagination(limit: 20),
+            sort: SortBy(column: 'starred', dir: SortDirection.desc),
+            filters: IListConst(
+                [FilterWith.isNull(column: 'starred', invert: true)]),
+          ),
+        )
+        .watch(),
+  };
+});
+
 final _carouselAlbumsProvider = StreamProvider<List<Album>>((ref) {
   final db = ref.watch(databaseProvider);
   final sourceId = ref.watch(sourceIdProvider);
@@ -77,21 +102,9 @@ class BrowsePage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final frequentAsync = ref.watch(albumsCategoryListProvider(const ListQuery(
-      page: Pagination(limit: 20),
-      sort: SortBy(column: 'frequent_rank'),
-      filters: IListConst([FilterWith.isNull(column: 'frequent_rank', invert: true)]),
-    )));
-    final recentAsync = ref.watch(albumsCategoryListProvider(const ListQuery(
-      page: Pagination(limit: 20),
-      sort: SortBy(column: 'recent_rank'),
-      filters: IListConst([FilterWith.isNull(column: 'recent_rank', invert: true)]),
-    )));
-    final starredAsync = ref.watch(albumsCategoryListProvider(const ListQuery(
-      page: Pagination(limit: 20),
-      sort: SortBy(column: 'starred'),
-      filters: IListConst([FilterWith.isNull(column: 'starred', invert: true)]),
-    )));
+    final frequentAsync = ref.watch(_songsCategoryProvider('frequent'));
+    final recentAsync = ref.watch(_songsCategoryProvider('recent'));
+    final starredAsync = ref.watch(_songsCategoryProvider('starred'));
     final carouselSongs = ref.watch(_carouselSongsProvider).valueOrNull ?? [];
     final carouselAlbums =
         ref.watch(_carouselAlbumsProvider).valueOrNull ?? [];
@@ -150,19 +163,22 @@ class BrowsePage extends HookConsumerWidget {
                 songs: carouselSongs,
                 albums: carouselAlbums,
               ),
-              _AlbumCategory(
+              _SongCategory(
                 title: l.resourcesSortByFrequentlyPlayed,
                 icon: Icons.local_fire_department_rounded,
+                contextId: 'home-frequent',
                 items: frequent,
               ),
-              _AlbumCategory(
+              _SongCategory(
                 title: l.resourcesSortByRecentlyPlayed,
                 icon: Icons.history_rounded,
+                contextId: 'home-recent',
                 items: recent,
               ),
-              _AlbumCategory(
+              _SongCategory(
                 title: l.resourcesFilterStarred,
                 icon: Icons.favorite_rounded,
+                contextId: 'home-starred',
                 items: starred,
               ),
               const SliverToBoxAdapter(child: FabPadding()),
@@ -174,14 +190,16 @@ class BrowsePage extends HookConsumerWidget {
   }
 }
 
-class _AlbumCategory extends HookConsumerWidget {
+class _SongCategory extends HookConsumerWidget {
   final String title;
   final IconData icon;
-  final List<Album> items;
+  final String contextId;
+  final List<Song> items;
 
-  const _AlbumCategory({
+  const _SongCategory({
     required this.title,
     required this.icon,
+    required this.contextId,
     required this.items,
   });
 
@@ -192,18 +210,20 @@ class _AlbumCategory extends HookConsumerWidget {
       icon: icon,
       height: 198,
       itemWidth: 140,
-      items: items
-          .map(
-            (album) => AlbumCard(
-              album: album,
-              onTap: () => context.pushRoute(
-                AlbumSongsRoute(
-                  id: album.id,
+      items: [
+        for (var i = 0; i < items.length; i++)
+          SongCard(
+            song: items[i],
+            // 以本分区列表为队列上下文，从点击的单曲开始播放。
+            onTap: () => ref.read(audioControlProvider).playSongs(
+                  context: QueueContextType.library,
+                  contextId: contextId,
+                  query: const ListQuery(),
+                  getSongs: (_) async => items,
+                  startIndex: i,
                 ),
-              ),
-            ),
-          )
-          .toList(),
+          ),
+      ],
     );
   }
 }

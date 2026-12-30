@@ -119,6 +119,33 @@ class SubtracksDatabase extends _$SubtracksDatabase {
     );
   }
 
+  /// 首页「播放最多 / 最近播放」单曲：歌曲表没有播放排名，
+  /// 排名在专辑表（getAlbumList frequent/recent 同步写入）。
+  /// 按专辑排名关联取歌，并用窗口函数按曲序轮转，
+  /// 避免前 20 首全来自排名第一的专辑。
+  Stream<List<Song>> songsByAlbumRank(
+    int sourceId, {
+    required String rankColumn,
+    int limit = 20,
+  }) {
+    assert(rankColumn == 'frequent_rank' || rankColumn == 'recent_rank');
+    return customSelect(
+      'SELECT * FROM ('
+      'SELECT songs.*, albums.$rankColumn AS album_rank, '
+      'ROW_NUMBER() OVER (PARTITION BY songs.album_id '
+      'ORDER BY COALESCE(songs.disc, 1), COALESCE(songs.track, 9999), '
+      'songs.title) AS rn '
+      'FROM songs JOIN albums '
+      'ON albums.source_id = songs.source_id AND albums.id = songs.album_id '
+      'WHERE songs.source_id = ? AND albums.$rankColumn IS NOT NULL'
+      ') ORDER BY rn, album_rank LIMIT ?',
+      variables: [Variable.withInt(sourceId), Variable.withInt(limit)],
+      readsFrom: {songs, albums},
+    ).watch().asyncMap(
+          (rows) => Future.wait(rows.map(songs.mapFromRow)),
+        );
+  }
+
   Expression<bool> _filterPredicate(String table, int sourceId, ListQuery opt) {
     return opt.filters.map((filter) => buildFilter<bool>(filter)).fold(
           CustomExpression('$table.source_id = $sourceId'),

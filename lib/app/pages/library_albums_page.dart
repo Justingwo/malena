@@ -27,13 +27,12 @@ class LibraryAlbumsPage extends HookConsumerWidget {
       },
     );
 
-    return PagedGridQueryView(
+    // 与播放列表 tab 同视图：列表行，封面 + 名称 + 歌手/歌曲数。
+    return PagedListQueryView(
       pagingController: pagingController,
-      size: GridSize.large,
       refreshSyncAll: true,
-      itemBuilder: (context, item, index, size) => AlbumCard(
+      itemBuilder: (context, item, index) => AlbumListTile(
         album: item,
-        style: CardStyle.withText,
         onTap: () => context.pushRoute(AlbumSongsRoute(id: item.id)),
       ),
     );
