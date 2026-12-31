@@ -127,13 +127,17 @@ fun MalenaTheme(content: @Composable () -> Unit) {
 
 // Apple / Spotify 主题（对齐 Flutter：Apple 系统灰底白卡红、Spotify #161616 底绿）
 private val AppleLight = lightColorScheme(
+    // 对齐 Flutter theme.dart apple scheme：选中导航图标 onSecondaryContainer=Apple 红
     primary = Color(0xFFFF3B30), onPrimary = Color.White,
-    primaryContainer = Color(0xFFFFDAD6), onPrimaryContainer = Color(0xFF410001),
-    secondaryContainer = Color(0xFFE3E3E8), onSecondaryContainer = Color(0xFF1A1A1E),
+    primaryContainer = Color(0xFFFFE5E3), onPrimaryContainer = Color(0xFF8F1D16),
+    secondary = Color(0xFFFF3B30), onSecondary = Color.White,
+    secondaryContainer = Color(0xFFFFE5E3), onSecondaryContainer = Color(0xFFFF3B30),
     background = Color(0xFFF2F2F7), surface = Color(0xFFF2F2F7),
-    surfaceContainerLow = Color.White, surfaceContainer = Color(0xFFEDEDF2),
-    surfaceContainerHigh = Color(0xFFE3E3E8), onSurface = Color(0xFF1A1A1E),
-    onSurfaceVariant = Color(0xFF5A5A60), outlineVariant = Color(0xFFC6C6C8),
+    surfaceContainerLowest = Color.White, surfaceContainerLow = Color.White,
+    surfaceContainer = Color.White, surfaceContainerHigh = Color(0xFFE5E5EA),
+    surfaceContainerHighest = Color(0xFFD1D1D6),
+    onSurface = Color.Black, onSurfaceVariant = Color(0xFF8E8E93),
+    outline = Color(0xFFC6C6C8), outlineVariant = Color(0xFFE5E5EA),
 )
 private val AppleDark = darkColorScheme(
     primary = Color(0xFFFF453A), onPrimary = Color.White,
@@ -145,27 +149,31 @@ private val AppleDark = darkColorScheme(
     onSurfaceVariant = Color(0xFFAEAEB2), outlineVariant = Color(0xFF38383A),
 )
 private val SpotifyColors = darkColorScheme(
+    // 对齐 Flutter theme.dart spotify scheme：选中导航图标 onSecondaryContainer=Spotify 亮绿
     primary = Color(0xFF1DB954), onPrimary = Color.Black,
-    primaryContainer = Color(0xFF14532D), onPrimaryContainer = Color(0xFFB7F4CC),
-    secondaryContainer = Color(0xFF353535), onSecondaryContainer = Color.White,
+    primaryContainer = Color(0xFF14532D), onPrimaryContainer = Color(0xFF1ED760),
+    secondary = Color(0xFF1DB954), onSecondary = Color.Black,
+    secondaryContainer = Color(0xFF2A2A2A), onSecondaryContainer = Color(0xFF1ED760),
     background = Color(0xFF161616), surface = Color(0xFF161616),
-    surfaceContainerLow = Color(0xFF1F1F1F), surfaceContainer = Color(0xFF2A2A2A),
-    surfaceContainerHigh = Color(0xFF353535), onSurface = Color.White,
-    onSurfaceVariant = Color(0xFFB3B3B3), outlineVariant = Color(0xFF404040),
+    surfaceContainerLowest = Color(0xFF121212), surfaceContainerLow = Color(0xFF1F1F1F),
+    surfaceContainer = Color(0xFF1F1F1F), surfaceContainerHigh = Color(0xFF2A2A2A),
+    surfaceContainerHighest = Color(0xFF353535),
+    onSurface = Color.White, onSurfaceVariant = Color(0xFFB3B3B3),
+    outline = Color(0xFF535353), outlineVariant = Color(0xFF2A2A2A),
 )
 
 @Composable
 fun MalenaTheme(mode: String, content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
     val colors = when (mode) {
-        "apple" -> if (dark) AppleDark else AppleLight
+        "apple" -> AppleLight
         "spotify" -> SpotifyColors
         else -> if (dark) DarkColors else LightColors
     }
     // 系统栏适配（对齐 Flutter systemOverlay）：状态栏透明、图标明暗跟随主题；
     // 系统导航键背景 = app 导航栏容器色 surfaceContainer，图标明暗跟随主题。
     // Spotify 恒为深色，其余跟随系统深浅。
-    val effectiveDark = mode == "spotify" || dark
+    val effectiveDark = when (mode) { "spotify" -> true; "apple" -> false; else -> dark }
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
