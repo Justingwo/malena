@@ -94,7 +94,7 @@ fun DownloadsScreen(
             return@Column
         }
 
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomOverlay.current + 12.dp)) {
             // 下载队列：状态 + 进度 + 取消/重试
             items(tasks, key = { "task_${it.song.id}" }) { task ->
                 ListItem(

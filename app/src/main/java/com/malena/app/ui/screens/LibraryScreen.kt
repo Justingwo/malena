@@ -22,6 +22,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -48,6 +49,9 @@ fun LibraryScreen(
     onOpenNowPlaying: () -> Unit,
 ) {
     var tab by remember { mutableIntStateOf(0) }
+    // playbar 实测高度（单一数据源）：底部栏测量后提供给各列表算留白
+    var playBarHeight by remember { mutableStateOf(0.dp) }
+    val density = androidx.compose.ui.platform.LocalDensity.current
     // 底部导航图标对齐 Flutter：自制 PNG（assets/home.png 等），选中用填充版，24dp
     val tabs = listOf(
         Triple(stringResource(R.string.nav_home), com.malena.app.R.drawable.nav_home, com.malena.app.R.drawable.nav_home_fill),
@@ -63,7 +67,9 @@ fun LibraryScreen(
             // playbar 背后不垫任何背景：整列透明，悬浮条直接透出页面内容；
             // 只有导航栏与其下方系统导航键区域用 surfaceContainer（与系统导航键背景一致）
             Column {
-                NowPlayingBar(app = app, onOpen = onOpenNowPlaying)
+                Box(Modifier.onSizeChanged { playBarHeight = with(density) { it.height.toDp() } }) {
+                    NowPlayingBar(app = app, onOpen = onOpenNowPlaying)
+                }
                 NavigationBar(
                     modifier = Modifier.height(72.dp),
                     windowInsets = WindowInsets(0, 0, 0, 0),
@@ -99,11 +105,13 @@ fun LibraryScreen(
                 bottom = 72.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
             ),
         ) {
+            CompositionLocalProvider(LocalBottomOverlay provides playBarHeight) {
             when (tab) {
                 0 -> HomeScreen(app, onOpenAlbum, onOpenArtist)
                 1 -> LibraryTabs(app, onOpenAlbum, onOpenArtist, onOpenPlaylist)
                 2 -> SearchScreen(app, onOpenAlbum, onOpenArtist)
                 3 -> SettingsScreen(app, onLogout)
+            }
             }
         }
     }
@@ -299,7 +307,7 @@ private fun SongsTab(
                     },
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                 ) {
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {
+                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomOverlay.current + 12.dp)) {
                     error?.let { err -> item { ErrorBanner(err, onRetry = { scope.launch { loadSongs(progressive = false) } }) } }
                     if (sorted.isEmpty() && !loadingMore) {
                         item { EmptyState(stringResource(R.string.state_empty_songs), stringResource(R.string.state_empty_hint), fill = false) }
@@ -331,7 +339,7 @@ private fun SongsTab(
                 }
             },
             modifier = Modifier.align(Alignment.BottomEnd)
-                .padding(end = 16.dp, bottom = if (rememberPlayerState(app).hasMedia) 104.dp else 16.dp),
+                .padding(end = 16.dp, bottom = LocalBottomOverlay.current + 16.dp),
             shape = RoundedCornerShape(16.dp),
         ) {
             Icon(Icons.Rounded.Shuffle, contentDescription = null)
@@ -381,7 +389,7 @@ fun SongRow(app: MalenaApp, song: Song, onLongClick: (() -> Unit)? = null, onCli
         trailingContent = {
             Text(formatDuration(song.duration), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         },
-        modifier = Modifier.combinedClickable(
+        modifier = Modifier.height(64.dp).combinedClickable(
             onClick = onClick,
             onLongClick = onLongClick,
         ),
@@ -459,7 +467,7 @@ fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit, onOpenArtist: (Stri
             },
             modifier = Modifier.weight(1f).fillMaxWidth(),
         ) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomOverlay.current + 12.dp)) {
             error?.let { err -> item { ErrorBanner(err, onRetry = { loadMoreAlbums() }) } }
             if (albums.isEmpty()) {
                 item { EmptyState(stringResource(R.string.state_empty_albums), stringResource(R.string.state_empty_hint), fill = false) }
@@ -484,7 +492,7 @@ fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit, onOpenArtist: (Stri
                                 .background(MaterialTheme.colorScheme.surfaceVariant),
                         )
                     },
-                    modifier = Modifier.combinedClickable(
+                    modifier = Modifier.height(64.dp).combinedClickable(
                         onClick = { onOpenAlbum(album.id) },
                         onLongClick = { menuFor = album },
                     ),
@@ -564,7 +572,7 @@ fun ArtistsTab(app: MalenaApp, onOpenArtist: (String) -> Unit) {
             },
             modifier = Modifier.weight(1f).fillMaxWidth(),
         ) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomOverlay.current + 12.dp)) {
             error?.let { err -> item { ErrorBanner(err, onRetry = { scope.launch { loadArtists() } }) } }
             if (sorted.isEmpty()) {
                 item { EmptyState(stringResource(R.string.state_empty_artists), stringResource(R.string.state_empty_hint), fill = false) }
@@ -576,7 +584,7 @@ fun ArtistsTab(app: MalenaApp, onOpenArtist: (String) -> Unit) {
                 leadingContent = {
                     Icon(Icons.Rounded.Person, null, tint = MaterialTheme.colorScheme.primary)
                 },
-                modifier = Modifier.combinedClickable(
+                modifier = Modifier.height(64.dp).combinedClickable(
                     onClick = { onOpenArtist(artist.id) },
                     onLongClick = { menuFor = artist },
                 ),
@@ -639,7 +647,7 @@ fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
                     onRefresh = { refreshing = true; reload++ },
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                 ) {
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {
+                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomOverlay.current + 12.dp)) {
                     error?.let { err -> item { ErrorBanner(err, onRetry = { reload++ }) } }
                     if (sorted.isEmpty()) {
                         item { EmptyState(stringResource(R.string.no_playlists), fill = false) }
@@ -657,7 +665,7 @@ fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
                                 .background(MaterialTheme.colorScheme.surfaceVariant),
                         )
                     },
-                    modifier = Modifier.combinedClickable(
+                    modifier = Modifier.height(64.dp).combinedClickable(
                         onClick = { onOpenPlaylist(pl.id) },
                         onLongClick = { menuFor = pl },
                     ),
@@ -670,7 +678,7 @@ fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
         FloatingActionButton(
             onClick = { showCreate = true },
             modifier = Modifier.align(Alignment.BottomEnd)
-                .padding(end = 16.dp, bottom = if (rememberPlayerState(app).hasMedia) 104.dp else 16.dp),
+                .padding(end = 16.dp, bottom = LocalBottomOverlay.current + 16.dp),
             shape = RoundedCornerShape(16.dp),
         ) {
             Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.new_playlist))

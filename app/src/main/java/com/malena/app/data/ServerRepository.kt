@@ -128,6 +128,18 @@ class ServerRepository(private val context: Context) {
         }
     }
 
+    /** 服务器信息（ping 返回：类型/服务器版本/API 版本/OpenSubsonic），设置页地址后展示 */
+    suspend fun serverInfo(): String? = try {
+        val a = client.ping().attrs
+        val parts = mutableListOf<String>()
+        a["type"]?.takeIf { it.isNotBlank() }?.let { t ->
+            parts += t.replaceFirstChar { it.uppercase() } + (a["serverVersion"]?.let { " $it" } ?: "")
+        } ?: a["serverVersion"]?.let { parts += it }
+        a["version"]?.let { parts += "API $it" }
+        if (a["openSubsonic"] == "true") parts += "OpenSubsonic"
+        parts.joinToString(" · ").ifEmpty { null }
+    } catch (_: Exception) { null }
+
     suspend fun getArtists(): List<Artist> {
         val root = client.get("getArtists")
         val indexes = root.first("artists")?.all("index") ?: emptyList()

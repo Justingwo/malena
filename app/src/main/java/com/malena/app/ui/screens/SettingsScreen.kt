@@ -61,9 +61,11 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
     var showDonate by remember { mutableStateOf(false) }
     var showLicenses by remember { mutableStateOf(false) }
     var confirmLogout by remember { mutableStateOf(false) }
+    var serverInfo by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(config) { serverInfo = if (config != null) repo.serverInfo() else null }
 
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 96.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = LocalBottomOverlay.current + 12.dp)) {
             Text(
                 stringResource(R.string.nav_settings),
                 style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp),
@@ -71,9 +73,17 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
             )
 
             SectionHeader(stringResource(R.string.settings_server))
-            // 只显示服务器地址，不显示名称和绿点（对齐 Flutter）
+            // 服务器地址 + 服务器信息（类型/版本/API）+ 连接模式
             ListItem(
                 headlineContent = { Text(config?.address ?: stringResource(R.string.settings_not_connected)) },
+                supportingContent = {
+                    val modeLabel = when (config?.mode?.name) {
+                        "LAN" -> stringResource(R.string.login_mode_lan)
+                        "HYBRID" -> stringResource(R.string.login_mode_hybrid)
+                        else -> stringResource(R.string.login_mode_public)
+                    }
+                    Text(listOfNotNull(serverInfo, if (config != null) modeLabel else null).joinToString(" · "))
+                },
                 leadingContent = { Icon(Icons.Rounded.CloudQueue, null) },
             )
             SectionDivider()

@@ -415,7 +415,7 @@ fun ArtistDetailScreen(
             },
             modifier = Modifier.weight(1f).fillMaxWidth(),
         ) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomOverlay.current + 12.dp)) {
             info?.imageUrl?.let { url ->
                 item {
                     AsyncImage(

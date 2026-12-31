@@ -183,8 +183,10 @@ fun SearchScreen(
             // 流派卡片双列网格：圆角16高92、低饱和底色、右下角斜放代表封面、歌曲数
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                // weight(1f) 占满剩余高度保证可滚动（fillMaxSize 在 Column 内会把网格撑到
+                // 标题+搜索框之外，底部行被 playbar/导航栏挡住且拉不动）
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = LocalBottomOverlay.current + 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -196,12 +198,11 @@ fun SearchScreen(
                 items(genreGroups, key = { it.display }) { group ->
                     GenreCard(app, group) { openGenre = group }
                 }
-                item(span = { GridItemSpan(maxLineSpan) }) { Spacer(Modifier.height(12.dp)) }
             }
             return@Column
         }
 
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomOverlay.current + 12.dp)) {
             if (artists.isNotEmpty()) {
                 item { SectionHeader(stringResource(R.string.tab_artists)) }
                 items(artists, key = { "a_${it.id}" }) { artist ->
@@ -370,7 +371,7 @@ private fun GenreSongsScreen(
             ErrorState(error, onRetry = { retry++ })
             return@Column
         }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomOverlay.current + 12.dp)) {
             error?.let { err -> item { ErrorBanner(err, onRetry = { retry++ }) } }
             items(songs, key = { it.id }) { song ->
                 SongRow(app, song, onLongClick = { menuFor = song }) {

@@ -24,6 +24,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Casino
 import androidx.compose.material.icons.rounded.Radio
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.TrendingUp
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -96,7 +100,7 @@ fun HomeScreen(app: MalenaApp, onOpenAlbum: (String) -> Unit, onOpenArtist: (Str
             }
         },
     ) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomOverlay.current + 12.dp)) {
         item {
             Text(
                 stringResource(R.string.nav_home),
@@ -119,9 +123,9 @@ fun HomeScreen(app: MalenaApp, onOpenAlbum: (String) -> Unit, onOpenArtist: (Str
         } else if (!loading && error != null) {
             item { ErrorBanner(error, onRetry = { scope.launch { loadHome() } }) }
         }
-        if (frequent.isNotEmpty()) item { SongSection(app, stringResource(R.string.home_frequent), frequent) { menuFor = it } }
-        if (recent.isNotEmpty()) item { SongSection(app, stringResource(R.string.home_recent), recent) { menuFor = it } }
-        if (starred.isNotEmpty()) item { SongSection(app, stringResource(R.string.home_starred), starred) { menuFor = it } }
+        if (frequent.isNotEmpty()) item { SongSection(app, stringResource(R.string.home_frequent), frequent, Icons.Rounded.TrendingUp) { menuFor = it } }
+        if (recent.isNotEmpty()) item { SongSection(app, stringResource(R.string.home_recent), recent, Icons.Rounded.History) { menuFor = it } }
+        if (starred.isNotEmpty()) item { SongSection(app, stringResource(R.string.home_starred), starred, Icons.Rounded.Favorite) { menuFor = it } }
         if (!loading && error == null && homeEmpty) {
             item { EmptyState(stringResource(R.string.home_empty), fill = false) }
         }
@@ -139,7 +143,7 @@ fun HomeScreen(app: MalenaApp, onOpenAlbum: (String) -> Unit, onOpenArtist: (Str
             }
         },
         modifier = Modifier.align(Alignment.BottomEnd)
-            .padding(end = 16.dp, bottom = if (rememberPlayerState(app).hasMedia) 104.dp else 16.dp),
+            .padding(end = 16.dp, bottom = LocalBottomOverlay.current + 16.dp),
         shape = RoundedCornerShape(16.dp),
     ) {
         Icon(Icons.Rounded.Radio, contentDescription = stringResource(R.string.radio_play))
@@ -295,14 +299,17 @@ private fun ShuffleCarousel(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun SongSection(app: MalenaApp, title: String, songs: List<Song>, onLongClick: (Song) -> Unit = {}) {
+private fun SongSection(app: MalenaApp, title: String, songs: List<Song>, icon: ImageVector, onLongClick: (Song) -> Unit = {}) {
     val repo = app.serverRepository
     Column(Modifier.padding(top = 20.dp)) {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(start = 16.dp, bottom = 10.dp),
-        )
+        Row(
+            Modifier.padding(start = 16.dp, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(title, style = MaterialTheme.typography.titleMedium)
+        }
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),

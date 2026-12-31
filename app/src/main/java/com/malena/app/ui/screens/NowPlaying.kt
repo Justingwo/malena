@@ -48,6 +48,10 @@ fun Modifier.coverShadow(radius: androidx.compose.ui.unit.Dp = 14.dp, elevation:
     this.shadow(elevation, RoundedCornerShape(radius), clip = false,
         ambientColor = Color.Black.copy(alpha = 0.35f), spotColor = Color.Black.copy(alpha = 0.35f))
 
+/** 底部悬浮层实测高度（playbar 实际高度，单一数据源）：LibraryScreen 测量后提供，
+ *  各列表底部留白 = 该高度 + 12dp；无 playbar 时为 0，不重复计算 */
+val LocalBottomOverlay = compositionLocalOf { 0.dp }
+
 /** 播放状态快照 */
 data class PlayerUiState(
     val hasMedia: Boolean = false,
@@ -301,31 +305,27 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
         }
 
         Spacer(Modifier.height(12.dp))
-        var playMode by remember { mutableIntStateOf(0) } // 0关 1随机 2单曲循环 3列表循环
-        // 控制排：电台(最左) 模式合并 上一曲 播放 下一曲 桃心 歌词(最右)
+        var playMode by remember {
+            mutableIntStateOf(
+                when {
+                    controller?.shuffleModeEnabled == true -> 1
+                    controller?.repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE -> 2
+                    controller?.repeatMode == androidx.media3.common.Player.REPEAT_MODE_ALL -> 3
+                    else -> 0
+                }
+            )
+        } // 0关 1随机 2单曲循环 3列表循环
+        // 上一排：模式合并 上一曲 播放 下一曲 桃心
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // 随机/单曲循环/列表循环合并：按一次变一下 随机→单曲→列表→关。
+            // 电台模式下也可点：点击先退出电台再切模式（此前 enabled=!radioMode 导致点不动）
             IconButton(
                 onClick = {
                     if (radioMode) PlayerConnection.stopRadio()
-                    else PlayerConnection.startRadioFromCurrent(repo)
-                },
-                modifier = Modifier.size(40.dp),
-            ) {
-                Icon(
-                    Icons.Rounded.Radio,
-                    contentDescription = stringResource(if (radioMode) R.string.radio_stop else R.string.radio_play),
-                    modifier = Modifier.size(26.dp),
-                    tint = if (radioMode) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            // 随机/单曲循环/列表循环合并：按一次变一下 随机→单曲→列表→关
-            IconButton(
-                onClick = {
                     playMode = (playMode + 1) % 4
                     controller?.shuffleModeEnabled = playMode == 1
                     controller?.repeatMode = when (playMode) {
@@ -334,8 +334,7 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
                         else -> androidx.media3.common.Player.REPEAT_MODE_OFF
                     }
                 },
-                enabled = !radioMode,
-                modifier = Modifier.size(40.dp),
+                modifier = Modifier.size(48.dp),
             ) {
                 Icon(
                     when (playMode) {
@@ -344,7 +343,7 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
                         else -> Icons.Rounded.Repeat
                     },
                     contentDescription = stringResource(R.string.shuffle_play) + "/" + stringResource(R.string.repeat),
-                    modifier = Modifier.size(26.dp),
+                    modifier = Modifier.size(28.dp),
                     tint = if (playMode != 0 && !radioMode) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -372,7 +371,7 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
                         } catch (_: Exception) { }
                     }
                 }
-            }, modifier = Modifier.size(40.dp)) {
+            }, modifier = Modifier.size(48.dp)) {
                 Icon(
                     if (isStarred) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                     contentDescription = stringResource(R.string.star),
@@ -380,8 +379,30 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
                     modifier = Modifier.size(30.dp),
                 )
             }
-            IconButton(onClick = { showLyrics = true }, modifier = Modifier.size(40.dp)) {
-                Icon(Icons.Rounded.Mic, contentDescription = stringResource(R.string.lyrics), modifier = Modifier.size(26.dp))
+        }
+        // 下一排：电台(左) 歌词(右)
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(
+                onClick = {
+                    if (radioMode) PlayerConnection.stopRadio()
+                    else PlayerConnection.startRadioFromCurrent(repo)
+                },
+                modifier = Modifier.size(48.dp),
+            ) {
+                Icon(
+                    Icons.Rounded.Radio,
+                    contentDescription = stringResource(if (radioMode) R.string.radio_stop else R.string.radio_play),
+                    modifier = Modifier.size(28.dp),
+                    tint = if (radioMode) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            IconButton(onClick = { showLyrics = true }, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.Rounded.Mic, contentDescription = stringResource(R.string.lyrics), modifier = Modifier.size(28.dp))
             }
         }
         Spacer(Modifier.height(24.dp))
