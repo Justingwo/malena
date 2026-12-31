@@ -109,11 +109,12 @@ fun LoginScreen(app: MalenaApp, onDone: () -> Unit) {
         ) {
             // 双音符 logo
             Image(
-                painter = painterResource(R.mipmap.ic_launcher),
+                painter = painterResource(R.drawable.ic_launcher_foreground),
                 contentDescription = null,
                 modifier = Modifier.size(88.dp)
                     .shadow(12.dp, RoundedCornerShape(24.dp))
                     .clip(RoundedCornerShape(24.dp))
+                    .background(Color(0xFF7617B0))
                     .border(0.5.dp, if (dark) Color.White.copy(0.25f) else Color.Black.copy(0.14f), RoundedCornerShape(24.dp)),
             )
             Spacer(Modifier.height(16.dp))
