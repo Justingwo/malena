@@ -19,6 +19,7 @@ import androidx.media3.session.SessionToken
 import com.malena.app.data.DownloadManager
 import com.malena.app.data.Song
 import com.malena.app.data.SubsonicClient
+import kotlinx.coroutines.launch
 import java.io.File
 
 /** 播放服务：Media3 MediaSessionService + ExoPlayer，带通知栏媒体控制与流式缓存 */
@@ -75,8 +76,28 @@ object PlayerConnection {
     var controller: MediaController? = null
         private set
 
+    /** 当前服务器客户端（Scrobble 上报用，playSongs 时设置） */
+    var client: SubsonicClient? = null
+
     private val listeners = mutableListOf<Player.Listener>()
     private var pendingConnect: (() -> Unit)? = null
+
+    private val scope = kotlinx.coroutines.CoroutineScope(
+        kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO,
+    )
+
+    /** 最近一次已上报的歌曲 id，避免重复上报 */
+    private var lastScrobbledId: String? = null
+
+    private val scrobbleListener = object : Player.Listener {
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            val id = mediaItem?.mediaId ?: return
+            if (id == lastScrobbledId) return
+            lastScrobbledId = id
+            val c = client ?: return
+            scope.launch { c.scrobble(id) }
+        }
+    }
 
     fun connect(context: Context, onReady: () -> Unit = {}) {
         controller?.let { onReady(); return }
@@ -87,6 +108,7 @@ object PlayerConnection {
             try {
                 controller = future.get()
                 synchronized(listeners) {
+                    controller?.addListener(scrobbleListener)
                     listeners.forEach { controller?.addListener(it) }
                     pendingConnect?.invoke()
                     pendingConnect = null
@@ -126,6 +148,7 @@ object PlayerConnection {
 
     fun playSongs(songs: List<Song>, startIndex: Int, client: SubsonicClient) {
         val c = controller ?: return
+        this.client = client
         val dm = DownloadManager.instanceOrNull()
         val items = songs.map { song ->
             val local = dm?.localFile(song.id)

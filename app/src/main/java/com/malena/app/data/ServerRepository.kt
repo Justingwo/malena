@@ -84,9 +84,74 @@ class ServerRepository(private val context: Context) {
         }
     }
 
-    suspend fun getAlbumList(type: String, size: Int = 40, offset: Int = 0): List<Album> {
-        val root = client.get("getAlbumList2", mapOf("type" to type, "size" to size.toString(), "offset" to offset.toString()))
+    suspend fun getAlbumList(
+        type: String,
+        size: Int = 40,
+        offset: Int = 0,
+        genre: String? = null,
+    ): List<Album> {
+        val root = client.get(
+            "getAlbumList2",
+            mapOf("type" to type, "size" to size.toString(), "offset" to offset.toString(), "genre" to genre),
+        )
         return root.first("albumList2")?.all("album")?.map { it.toAlbum() } ?: emptyList()
+    }
+
+    /** 流派列表（媒体库筛选器用） */
+    suspend fun getGenres(): List<Genre> {
+        val root = client.get("getGenres")
+        return root.first("genres")?.all("genre")?.map {
+            Genre(
+                name = it.attrs["value"] ?: it.attrs["name"] ?: "",
+                albumCount = it.attrs["albumCount"]?.toIntOrNull() ?: 0,
+                songCount = it.attrs["songCount"]?.toIntOrNull() ?: 0,
+            )
+        }?.filter { it.name.isNotEmpty() } ?: emptyList()
+    }
+
+    // ---------- 收藏 ----------
+
+    /** 收藏（id 可重复传多个：歌曲/专辑/艺术家均可） */
+    suspend fun star(ids: List<String>) {
+        if (ids.isEmpty()) return
+        client.get("star", extraList = ids.map { "id" to it })
+    }
+
+    suspend fun unstar(ids: List<String>) {
+        if (ids.isEmpty()) return
+        client.get("unstar", extraList = ids.map { "id" to it })
+    }
+
+    /** 收藏的歌曲/专辑/艺术家（getStarred2） */
+    suspend fun getStarred(): StarredData {
+        val root = client.get("getStarred2")
+        val node = root.first("starred2")
+        return StarredData(
+            artists = node?.all("artist")?.map { Artist(it.attrs["id"] ?: "", it.attrs["name"] ?: "", it.attrs["albumCount"]?.toIntOrNull() ?: 0) } ?: emptyList(),
+            albums = node?.all("album")?.map { it.toAlbum() } ?: emptyList(),
+            songs = node?.all("song")?.map { it.toSong() } ?: emptyList(),
+        )
+    }
+
+    /** 当前收藏的全部 id 集合（判断某首歌是否已收藏用） */
+    suspend fun starredIds(): Set<String> {
+        val s = getStarred()
+        return buildSet {
+            addAll(s.songs.map { it.id })
+            addAll(s.albums.map { it.id })
+            addAll(s.artists.map { it.id })
+        }
+    }
+
+    // ---------- Scrobbling ----------
+
+    /** 上报播放记录（submission=false 表示正在播放，true 表示播放完成） */
+    suspend fun scrobble(songId: String, submission: Boolean = true) {
+        try {
+            client.get("scrobble", mapOf("id" to songId, "submission" to submission.toString()))
+        } catch (_: Exception) {
+            // 上报失败不影响播放
+        }
     }
 
     suspend fun getAlbum(id: String): Pair<Album, List<Song>> {

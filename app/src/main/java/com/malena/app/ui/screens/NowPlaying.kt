@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
@@ -23,6 +25,7 @@ import coil.compose.AsyncImage
 import com.malena.app.MalenaApp
 import com.malena.app.player.PlayerConnection
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** 播放状态快照 */
 data class PlayerUiState(
@@ -115,12 +118,22 @@ fun NowPlayingBar(app: MalenaApp, onOpen: () -> Unit) {
     }
 }
 
-/** 正在播放页：大封面 + 进度 + 控制 + 队列入口 */
+/** 正在播放页：大封面 + 进度 + 控制 + 收藏 + 队列入口 */
 @Composable
 fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
     val state = rememberPlayerState(app)
     val controller = PlayerConnection.controller
+    val repo = app.serverRepository
+    val scope = rememberCoroutineScope()
     var showQueue by remember { mutableStateOf(false) }
+    var starredIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+
+    LaunchedEffect(Unit) {
+        try { starredIds = repo.starredIds() } catch (_: Exception) { }
+    }
+
+    val currentSongId = controller?.currentMediaItem?.mediaId
+    val isStarred = currentSongId != null && starredIds.contains(currentSongId)
 
     Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         DetailTopBar("正在播放", onBack, actions = {
@@ -163,7 +176,25 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
         }
 
         Spacer(Modifier.height(12.dp))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            IconButton(onClick = {
+                if (currentSongId != null) {
+                    val wasStarred = isStarred
+                    starredIds = if (wasStarred) starredIds - currentSongId else starredIds + currentSongId
+                    scope.launch {
+                        try {
+                            if (wasStarred) repo.unstar(listOf(currentSongId)) else repo.star(listOf(currentSongId))
+                        } catch (_: Exception) { }
+                    }
+                }
+            }, modifier = Modifier.size(48.dp)) {
+                Icon(
+                    if (isStarred) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                    contentDescription = "收藏",
+                    tint = if (isStarred) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                    modifier = Modifier.size(28.dp),
+                )
+            }
             IconButton(onClick = { controller?.seekToPrevious() }, modifier = Modifier.size(56.dp)) {
                 Icon(Icons.Filled.SkipPrevious, contentDescription = "上一首", modifier = Modifier.size(40.dp))
             }

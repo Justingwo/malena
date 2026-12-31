@@ -15,6 +15,8 @@ import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.DownloadDone
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -142,14 +144,16 @@ fun AddToPlaylistDialog(app: MalenaApp, songs: List<Song>, onDismiss: () -> Unit
     }
 }
 
-/** 歌曲操作菜单：下载 / 加入播放列表 */
+/** 歌曲操作菜单：下载 / 加入播放列表 / 收藏 */
 @Composable
 fun SongActionMenu(
     expanded: Boolean,
     onDismiss: () -> Unit,
     downloaded: Boolean,
+    starred: Boolean,
     onDownload: () -> Unit,
     onAddToPlaylist: () -> Unit,
+    onToggleStar: () -> Unit,
 ) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         DropdownMenuItem(
@@ -162,6 +166,11 @@ fun SongActionMenu(
             text = { Text("添加到播放列表") },
             leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, null) },
             onClick = { onAddToPlaylist(); onDismiss() },
+        )
+        DropdownMenuItem(
+            text = { Text(if (starred) "取消收藏" else "收藏") },
+            leadingIcon = { Icon(if (starred) Icons.Filled.Star else Icons.Filled.StarBorder, null) },
+            onClick = { onToggleStar(); onDismiss() },
         )
     }
 }
@@ -180,6 +189,7 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
     var error by remember { mutableStateOf<String?>(null) }
     var menuFor by remember { mutableStateOf<Song?>(null) }
     var addToPlFor by remember { mutableStateOf<List<Song>?>(null) }
+    var starredIds by remember { mutableStateOf<Set<String>>(emptySet()) }
 
     LaunchedEffect(albumId) {
         try {
@@ -189,6 +199,7 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
         } catch (e: Exception) {
             error = e.message
         }
+        try { starredIds = repo.starredIds() } catch (_: Exception) { }
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -245,10 +256,20 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
                         expanded = menuFor == song,
                         onDismiss = { menuFor = null },
                         downloaded = downloaded,
+                        starred = starredIds.contains(song.id),
                         onDownload = {
                             scope.launch { dm.download(song, repo.client) }
                         },
                         onAddToPlaylist = { addToPlFor = listOf(song) },
+                        onToggleStar = {
+                            val wasStarred = starredIds.contains(song.id)
+                            starredIds = if (wasStarred) starredIds - song.id else starredIds + song.id
+                            scope.launch {
+                                try {
+                                    if (wasStarred) repo.unstar(listOf(song.id)) else repo.star(listOf(song.id))
+                                } catch (_: Exception) { }
+                            }
+                        },
                     )
                 }
             }

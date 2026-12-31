@@ -38,6 +38,19 @@ data class Playlist(
     val coverArt: String? = null,
 )
 
+data class Genre(
+    val name: String,
+    val albumCount: Int,
+    val songCount: Int,
+)
+
+/** 收藏数据（getStarred2 返回） */
+data class StarredData(
+    val artists: List<Artist> = emptyList(),
+    val albums: List<Album> = emptyList(),
+    val songs: List<Song> = emptyList(),
+)
+
 data class ServerConfig(
     val name: String,
     val address: String,

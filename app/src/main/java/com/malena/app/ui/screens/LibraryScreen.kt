@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.QueueMusic
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -45,6 +46,7 @@ fun LibraryScreen(
     val tabs = listOf(
         "专辑" to Icons.Filled.Album,
         "艺术家" to Icons.Filled.Person,
+        "收藏" to Icons.Filled.Star,
         "播放列表" to Icons.Filled.QueueMusic,
         "搜索" to Icons.Filled.Search,
         "设置" to Icons.Filled.Settings,
@@ -68,15 +70,16 @@ fun LibraryScreen(
             when (tab) {
                 0 -> AlbumsTab(app, onOpenAlbum)
                 1 -> ArtistsTab(app, onOpenArtist)
-                2 -> PlaylistsTab(app, onOpenPlaylist)
-                3 -> SearchScreen(app, onOpenAlbum, onOpenArtist)
-                4 -> SettingsScreen(app, onLogout)
+                2 -> FavoritesScreen(app, onOpenAlbum, onOpenArtist)
+                3 -> PlaylistsTab(app, onOpenPlaylist)
+                4 -> SearchScreen(app, onOpenAlbum, onOpenArtist)
+                5 -> SettingsScreen(app, onLogout)
             }
         }
     }
 }
 
-// ---------- 专辑网格 ----------
+// ---------- 专辑网格（带筛选器：排序类型 + 流派） ----------
 
 @Composable
 fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit) {
@@ -89,12 +92,26 @@ fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit) {
     var endReached by remember { mutableStateOf(false) }
     val gridState = rememberLazyGridState()
 
-    LaunchedEffect(Unit) {
+    // 筛选器状态：排序类型 + 流派
+    var listType by remember { mutableStateOf("newest") }
+    var genre by remember { mutableStateOf<String?>(null) }
+    var genres by remember { mutableStateOf<List<com.malena.app.data.Genre>>(emptyList()) }
+    var genreMenuOpen by remember { mutableStateOf(false) }
+
+    val typeLabels = listOf("newest" to "最新添加", "recent" to "最近播放", "frequent" to "最常播放", "random" to "随机")
+
+    LaunchedEffect(listType, genre) {
+        loading = true
+        endReached = false
         try {
-            albums = repo.getAlbumList("newest", 40, 0)
+            albums = repo.getAlbumList(listType, 40, 0, genre = genre)
             offset = 40
         } catch (_: Exception) { }
         loading = false
+    }
+
+    LaunchedEffect(Unit) {
+        try { genres = repo.getGenres() } catch (_: Exception) { }
     }
 
     fun loadMore() {
@@ -102,7 +119,7 @@ fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit) {
         loadingMore = true
         scope.launch {
             try {
-                val more = repo.getAlbumList("newest", 40, offset)
+                val more = repo.getAlbumList(listType, 40, offset, genre = genre)
                 albums = albums + more
                 offset += 40
                 if (more.isEmpty()) endReached = true
@@ -123,13 +140,55 @@ fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit) {
         return
     }
 
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
-        state = gridState,
-        contentPadding = PaddingValues(12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
+    Column(Modifier.fillMaxSize()) {
+        // 筛选行：排序类型 + 流派
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            typeLabels.forEach { (type, label) ->
+                FilterChip(
+                    selected = listType == type && genre == null,
+                    onClick = {
+                        listType = type
+                        genre = null
+                    },
+                    label = { Text(label, style = MaterialTheme.typography.bodySmall) },
+                )
+            }
+            Box {
+                FilterChip(
+                    selected = genre != null,
+                    onClick = { genreMenuOpen = true },
+                    label = { Text(genre ?: "流派", style = MaterialTheme.typography.bodySmall) },
+                )
+                DropdownMenu(expanded = genreMenuOpen, onDismissRequest = { genreMenuOpen = false }) {
+                    DropdownMenuItem(text = { Text("全部流派") }, onClick = {
+                        genre = null
+                        genreMenuOpen = false
+                    })
+                    genres.forEach { g ->
+                        DropdownMenuItem(
+                            text = { Text("${g.name} (${g.albumCount})") },
+                            onClick = {
+                                listType = "byGenre"
+                                genre = g.name
+                                genreMenuOpen = false
+                            },
+                        )
+                    }
+                }
+            }
+        }
+
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            state = gridState,
+            contentPadding = PaddingValues(12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
         items(albums, key = { it.id }) { album ->
             Column(Modifier.clickable { onOpenAlbum(album.id) }) {
                 AsyncImage(
@@ -151,6 +210,7 @@ fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit) {
         }
         if (loadingMore) {
             items(listOf("loading")) { Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
+        }
         }
     }
 }

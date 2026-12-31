@@ -121,6 +121,14 @@ class SubsonicClient {
 
     suspend fun ping(): XmlNode = get("ping")
 
+    /** 上报播放记录（Scrobbling，失败静默不影响播放） */
+    suspend fun scrobble(songId: String, submission: Boolean = true) {
+        try {
+            get("scrobble", mapOf("id" to songId, "submission" to submission.toString()))
+        } catch (_: Exception) {
+        }
+    }
+
     /** 流式下载歌曲到本地文件（先写临时文件再改名，避免半截文件） */
     suspend fun downloadToFile(songId: String, target: java.io.File) {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
