@@ -54,7 +54,8 @@ fun LibraryScreen(
 
     Scaffold(
         bottomBar = {
-            NavigationBar {
+            // 对齐原版：导航栏高度 72
+            NavigationBar(modifier = Modifier.height(72.dp)) {
                 tabs.forEachIndexed { i, (label, icon) ->
                     NavigationBarItem(
                         selected = tab == i,
@@ -195,7 +196,7 @@ fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit) {
                     model = repo.client.coverUri(album.coverArt),
                     contentDescription = album.name,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(8.dp))
+                    modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(14.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 )
                 Spacer(Modifier.height(6.dp))
@@ -286,7 +287,7 @@ fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
                             model = repo.client.coverUri(pl.coverArt, 200),
                             contentDescription = pl.name,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(6.dp))
+                            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
                                 .background(MaterialTheme.colorScheme.surfaceVariant),
                         )
                     },

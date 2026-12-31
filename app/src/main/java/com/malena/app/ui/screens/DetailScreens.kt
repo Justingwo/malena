@@ -45,7 +45,7 @@ fun DetailTopBar(title: String, onBack: () -> Unit, actions: @Composable RowScop
             title,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.weight(1f),
         )
         actions()
@@ -210,12 +210,12 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
                     model = repo.client.coverUri(a.coverArt),
                     contentDescription = a.name,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(140.dp).clip(RoundedCornerShape(10.dp))
+                    modifier = Modifier.size(140.dp).clip(RoundedCornerShape(14.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 )
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.align(Alignment.CenterVertically)) {
-                    Text(a.artist ?: "未知艺术家", style = MaterialTheme.typography.titleMedium,
+                    Text(a.artist ?: "未知艺术家", style = MaterialTheme.typography.titleLarge,
                         modifier = if (a.artistId != null) Modifier.clickable { onOpenArtist(a.artistId) } else Modifier)
                     if (a.year != null) Text("${a.year} 年", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f))
                     Text("${a.songCount} 首 · ${a.duration / 60} 分钟", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f))
@@ -309,7 +309,7 @@ fun ArtistDetailScreen(app: MalenaApp, artistId: String, onBack: () -> Unit, onO
                         model = repo.client.coverUri(album.coverArt, 200),
                         contentDescription = album.name,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(56.dp).clip(RoundedCornerShape(6.dp))
+                        modifier = Modifier.size(56.dp).clip(RoundedCornerShape(14.dp))
                             .background(MaterialTheme.colorScheme.surfaceVariant),
                     )
                     Spacer(Modifier.width(12.dp))
@@ -367,7 +367,7 @@ fun PlaylistDetailScreen(app: MalenaApp, playlistId: String, onBack: () -> Unit)
                                 model = repo.client.coverUri(song.coverArt, 100),
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
-                                modifier = Modifier.size(44.dp).clip(RoundedCornerShape(4.dp))
+                                modifier = Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
                                     .background(MaterialTheme.colorScheme.surfaceVariant),
                             )
                         },
