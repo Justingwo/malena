@@ -124,7 +124,7 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
                 },
             ) { showTheme = true }
             SettingRow(
-                icon = Icons.Rounded.Subtitles, title = stringResource(R.string.settings_lyrics_source),
+                icon = Icons.Outlined.Subtitles, title = stringResource(R.string.settings_lyrics_source),
                 value = when (lyricsSource) {
                     "lrclib" -> "LRCLIB"
                     "off" -> stringResource(R.string.action_close)

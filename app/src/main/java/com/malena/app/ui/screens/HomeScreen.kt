@@ -27,6 +27,8 @@ import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.TrendingUp
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Album
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -229,6 +231,7 @@ private fun ShuffleCarousel(
                 val title: String
                 val subtitle: String
                 val typeLabel: String
+                val typeIcon: ImageVector
                 val onClick: () -> Unit
                 when (item) {
                     is CarouselItem.OfSong -> {
@@ -236,6 +239,7 @@ private fun ShuffleCarousel(
                         title = item.song.title
                         subtitle = item.song.artist ?: ""
                         typeLabel = stringResource(R.string.carousel_song)
+                        typeIcon = Icons.Rounded.MusicNote
                         onClick = { PlayerConnection.playSongs(songs, songs.indexOf(item.song), repo.client) }
                     }
                     is CarouselItem.OfAlbum -> {
@@ -243,6 +247,7 @@ private fun ShuffleCarousel(
                         title = item.album.name
                         subtitle = item.album.artist ?: ""
                         typeLabel = stringResource(R.string.carousel_album)
+                        typeIcon = Icons.Rounded.Album
                         onClick = { onOpenAlbum(item.album.id) }
                     }
                 }
@@ -258,16 +263,19 @@ private fun ShuffleCarousel(
                             Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f))),
                         ),
                     )
-                    // 歌曲/专辑小标签
-                    Box(
-                        Modifier.align(Alignment.TopStart).padding(12.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(Color.Black.copy(alpha = 0.45f))
-                            .padding(horizontal = 10.dp, vertical = 4.dp),
-                    ) {
-                        Text(typeLabel, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.W600)
-                    }
                     Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
+                        // 歌曲/专辑标识：歌曲名/专辑名正上方，图标在前
+                        Row(
+                            Modifier.clip(RoundedCornerShape(50))
+                                .background(Color.Black.copy(alpha = 0.45f))
+                                .padding(horizontal = 10.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(typeIcon, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(typeLabel, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.W600)
+                        }
+                        Spacer(Modifier.height(6.dp))
                         Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         if (subtitle.isNotEmpty()) {
                             Text(subtitle, color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
