@@ -270,7 +270,7 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
                     model = repo.client.coverUri(a.coverArt),
                     contentDescription = a.name,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(140.dp).clip(RoundedCornerShape(14.dp))
+                    modifier = Modifier.size(140.dp).coverShadow(14.dp, 6.dp).clip(RoundedCornerShape(14.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 )
                 Spacer(Modifier.width(16.dp))
@@ -515,7 +515,7 @@ fun ArtistDetailScreen(
                         model = repo.client.coverUri(album.coverArt, 200),
                         contentDescription = album.name,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(56.dp).clip(RoundedCornerShape(14.dp))
+                        modifier = Modifier.size(56.dp).coverShadow(14.dp, 6.dp).clip(RoundedCornerShape(14.dp))
                             .background(MaterialTheme.colorScheme.surfaceVariant),
                     )
                     Spacer(Modifier.width(12.dp))
@@ -610,7 +610,7 @@ fun PlaylistDetailScreen(
                             model = repo.client.coverUri(song.coverArt, 100),
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
+                            modifier = Modifier.size(44.dp).coverShadow(14.dp, 5.dp).clip(RoundedCornerShape(14.dp))
                                 .background(MaterialTheme.colorScheme.surfaceVariant),
                         )
                     },

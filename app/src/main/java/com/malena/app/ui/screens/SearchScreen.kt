@@ -230,7 +230,7 @@ fun SearchScreen(
                                 model = repo.client.coverUri(album.coverArt, 200),
                                 contentDescription = album.name,
                                 contentScale = ContentScale.Crop,
-                                modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
+                                modifier = Modifier.size(48.dp).coverShadow(14.dp, 6.dp).clip(RoundedCornerShape(14.dp))
                                     .background(MaterialTheme.colorScheme.surfaceVariant),
                             )
                         },
@@ -306,7 +306,7 @@ private fun GenreCard(app: MalenaApp, group: GenreUtils.GenreGroup, onClick: () 
     val hue = (group.display.hashCode().mod(360)).toFloat()
     val bg = Color.hsl(hue, 0.35f, 0.36f)
     Box(
-        Modifier.fillMaxWidth().height(92.dp).clip(RoundedCornerShape(16.dp))
+        Modifier.fillMaxWidth().height(92.dp).coverShadow(16.dp, 8.dp).clip(RoundedCornerShape(16.dp))
             .background(bg).clickable { onClick() },
     ) {
         cover?.let {

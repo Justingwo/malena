@@ -117,7 +117,7 @@ fun FavoritesScreen(
                                 model = repo.client.coverUri(album.coverArt, 300),
                                 contentDescription = album.name,
                                 contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(8.dp))
+                                modifier = Modifier.fillMaxWidth().aspectRatio(1f).coverShadow(8.dp, 7.dp).clip(RoundedCornerShape(8.dp))
                                     .background(MaterialTheme.colorScheme.surfaceVariant),
                             )
                             Spacer(Modifier.height(4.dp))

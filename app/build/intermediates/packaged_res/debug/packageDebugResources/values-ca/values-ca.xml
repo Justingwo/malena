@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_save">Desar</string>
+    <string name="home_frequent">Escoltat freqüentment</string>
+    <string name="home_recent">Reproduït recentment</string>
+    <string name="home_starred">Favorits</string>
+    <string name="login_password">Contrasenya</string>
+    <string name="login_username">Nom d’usuari</string>
+    <string name="nav_home">Inici</string>
+    <string name="nav_library">Biblioteca</string>
+    <string name="nav_search">Cercar</string>
+    <string name="nav_settings">Paràmetres</string>
+    <string name="settings_about">Quant a</string>
+    <string name="settings_licenses">Llicències</string>
+    <string name="settings_network">Xarxa</string>
+    <string name="settings_project_homepage">Pàgina d\'inici del projecte</string>
+    <string name="settings_server">Servidors</string>
+    <string name="settings_unlimited">Il·limitat</string>
+    <string name="settings_version">versió %1$s</string>
+    <string name="sort_frequent">Escoltat freqüentment</string>
+    <string name="sort_name">Pel nom</string>
+    <string name="sort_newest">Afegit recentment</string>
+    <string name="sort_random">Aleatori</string>
+    <string name="star">Afegir als favorits</string>
+    <string name="tab_albums">Àlbums</string>
+    <string name="tab_playlists">Llistes de reproducció</string>
+    <string name="tab_songs">Cançons</string>
+    <string name="unstar">Retirar estrella</string>
+</resources>

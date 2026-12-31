@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_save">ਸੇਵ ਕਰੋ</string>
+    <string name="home_frequent">ਅਕਸਰ ਚਲਾਏ ਗਏ</string>
+    <string name="home_recent">ਹਾਲ ਹੀ ਵਿੱਚ ਚਲਾਏ ਗਏ</string>
+    <string name="home_starred">ਸਟਾਰ ਕੀਤੇ ਗਏ</string>
+    <string name="login_password">ਪਾਸਵਰਡ</string>
+    <string name="login_username">ਯੂਜ਼ਰਨੇਮ</string>
+    <string name="nav_home">ਘਰ</string>
+    <string name="nav_library">ਲਾਇਬ੍ਰੇਰੀ</string>
+    <string name="nav_search">ਖੋਜ</string>
+    <string name="nav_settings">ਸੈਟਿੰਗਾਂ</string>
+    <string name="settings_about">ਬਾਰੇ</string>
+    <string name="settings_licenses">ਲਾਇਸੰਸ</string>
+    <string name="settings_network">ਨੈੱਟਵਰਕ</string>
+    <string name="settings_project_homepage">ਪ੍ਰੋਜੈਕਟ ਹੋਮਪੇਜ</string>
+    <string name="settings_server">ਸਰਵਰ</string>
+    <string name="settings_unlimited">ਅਸੀਮਿਤ</string>
+    <string name="settings_version">ਸੰਸਕਰਣ %1$s</string>
+    <string name="sort_frequent">ਅਕਸਰ ਚਲਾਏ ਗਏ</string>
+    <string name="sort_name">ਨਾਮ ਦੁਆਰਾ</string>
+    <string name="sort_newest">ਤਾਜ਼ਾ ਸ਼ਾਮਿਲ</string>
+    <string name="sort_random">ਅਟਕਲ-ਪੱਚੂ</string>
+    <string name="star">ਤਾਰਾ</string>
+    <string name="tab_albums">ਐਲਬਮਾਂ</string>
+    <string name="tab_playlists">ਪਲੇਲਿਸਟਸ</string>
+    <string name="tab_songs">ਗਾਣੇ</string>
+    <string name="unstar">ਤਾਰਾ ਹਟਾਓ</string>
+</resources>

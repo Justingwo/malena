@@ -19,6 +19,8 @@
     <string name="nav_search">Search</string>
     <string name="nav_settings">Settings</string>
     <string name="tab_songs">Songs</string>
+    <string name="carousel_song">Song</string>
+    <string name="carousel_album">Album</string>
     <string name="tab_albums">Albums</string>
     <string name="tab_playlists">Playlists</string>
     <string name="tab_artists">Artists</string>

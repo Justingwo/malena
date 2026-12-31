@@ -24,6 +24,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -36,6 +42,11 @@ import com.malena.app.R
 import com.malena.app.player.PlayerConnection
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+/** 封面立体感（对齐 Flutter CardClip：黑 18% 模糊8 下移3）：Compose shadow 近似 */
+fun Modifier.coverShadow(radius: androidx.compose.ui.unit.Dp = 14.dp, elevation: androidx.compose.ui.unit.Dp = 6.dp): Modifier =
+    this.shadow(elevation, RoundedCornerShape(radius), clip = false,
+        ambientColor = Color.Black.copy(alpha = 0.35f), spotColor = Color.Black.copy(alpha = 0.35f))
 
 /** 播放状态快照 */
 data class PlayerUiState(
@@ -119,6 +130,35 @@ fun rememberPlayerState(app: MalenaApp): PlayerUiState {
     return state
 }
 
+/** 页面系统栏匹配：状态栏透明、图标明暗按页面底色；系统导航键背景 = 页面底，离开恢复 app 导航栏色 */
+@Composable
+fun SystemBarsForPage(pageColor: Color) {
+    val restoreColor = MaterialTheme.colorScheme.surfaceContainer
+    val view = LocalView.current
+    DisposableEffect(pageColor, restoreColor) {
+        val window = (view.context as? android.app.Activity)?.window
+        if (window != null && !view.isInEditMode) {
+            val darkPage = pageColor.luminance() < 0.5f
+            window.statusBarColor = android.graphics.Color.TRANSPARENT
+            window.navigationBarColor = pageColor.toArgb()
+            WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = !darkPage
+                isAppearanceLightNavigationBars = !darkPage
+            }
+        }
+        onDispose {
+            if (window != null && !view.isInEditMode) {
+                window.navigationBarColor = restoreColor.toArgb()
+                val darkNav = restoreColor.luminance() < 0.5f
+                WindowCompat.getInsetsController(window, view).apply {
+                    isAppearanceLightStatusBars = !darkNav
+                    isAppearanceLightNavigationBars = !darkNav
+                }
+            }
+        }
+    }
+}
+
 /** 底部迷你播放条：悬浮圆角20、左右12边距、底部进度线（对齐 Flutter） */
 @Composable
 fun NowPlayingBar(app: MalenaApp, onOpen: () -> Unit) {
@@ -139,7 +179,7 @@ fun NowPlayingBar(app: MalenaApp, onOpen: () -> Unit) {
                     model = state.artwork,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
+                    modifier = Modifier.size(48.dp).coverShadow(14.dp, 4.dp).clip(RoundedCornerShape(14.dp))
                         .background(MaterialTheme.colorScheme.surface),
                 )
                 Spacer(Modifier.width(12.dp))
@@ -182,6 +222,7 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
     val repo = app.serverRepository
     val scope = rememberCoroutineScope()
     var showQueue by remember { mutableStateOf(false) }
+    var showLyrics by remember { mutableStateOf(false) }
     var starredIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     val radioMode by PlayerConnection.radioMode.collectAsState()
 
@@ -192,9 +233,13 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
     val currentSongId = controller?.currentMediaItem?.mediaId
     val isStarred = currentSongId != null && starredIds.contains(currentSongId)
 
+    val surfaceColor = MaterialTheme.colorScheme.surface
+    SystemBarsForPage(surfaceColor)
+    Box(Modifier.fillMaxSize()) {
     // 背景对齐 Flutter：colorScheme.surface 纯色（封面取色渐变已砍，MediaItemGradient 为空）
     Column(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)
+        Modifier.fillMaxSize().background(surfaceColor)
+            .statusBarsPadding().navigationBarsPadding()
             .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -208,7 +253,7 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
             model = state.artwork,
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxWidth(0.85f).aspectRatio(1f).clip(RoundedCornerShape(20.dp))
+            modifier = Modifier.fillMaxWidth(0.85f).aspectRatio(1f).coverShadow(20.dp, 16.dp).clip(RoundedCornerShape(20.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         )
         Spacer(Modifier.weight(0.5f))
@@ -256,7 +301,67 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
         }
 
         Spacer(Modifier.height(12.dp))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+        var playMode by remember { mutableIntStateOf(0) } // 0关 1随机 2单曲循环 3列表循环
+        // 控制排：电台(最左) 模式合并 上一曲 播放 下一曲 桃心 歌词(最右)
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(
+                onClick = {
+                    if (radioMode) PlayerConnection.stopRadio()
+                    else PlayerConnection.startRadioFromCurrent(repo)
+                },
+                modifier = Modifier.size(40.dp),
+            ) {
+                Icon(
+                    Icons.Rounded.Radio,
+                    contentDescription = stringResource(if (radioMode) R.string.radio_stop else R.string.radio_play),
+                    modifier = Modifier.size(26.dp),
+                    tint = if (radioMode) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            // 随机/单曲循环/列表循环合并：按一次变一下 随机→单曲→列表→关
+            IconButton(
+                onClick = {
+                    playMode = (playMode + 1) % 4
+                    controller?.shuffleModeEnabled = playMode == 1
+                    controller?.repeatMode = when (playMode) {
+                        2 -> androidx.media3.common.Player.REPEAT_MODE_ONE
+                        3 -> androidx.media3.common.Player.REPEAT_MODE_ALL
+                        else -> androidx.media3.common.Player.REPEAT_MODE_OFF
+                    }
+                },
+                enabled = !radioMode,
+                modifier = Modifier.size(40.dp),
+            ) {
+                Icon(
+                    when (playMode) {
+                        1 -> Icons.Rounded.Shuffle
+                        2 -> Icons.Rounded.RepeatOne
+                        else -> Icons.Rounded.Repeat
+                    },
+                    contentDescription = stringResource(R.string.shuffle_play) + "/" + stringResource(R.string.repeat),
+                    modifier = Modifier.size(26.dp),
+                    tint = if (playMode != 0 && !radioMode) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            IconButton(onClick = { controller?.seekToPrevious() }, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.Rounded.SkipPrevious, contentDescription = stringResource(R.string.prev_track), modifier = Modifier.size(44.dp))
+            }
+            FilledIconButton(onClick = { PlayerConnection.togglePlayPause() }, modifier = Modifier.size(76.dp)) {
+                Icon(
+                    if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    contentDescription = stringResource(R.string.play_pause),
+                    modifier = Modifier.size(44.dp),
+                )
+            }
+            IconButton(onClick = { controller?.seekToNext() }, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.Rounded.SkipNext, contentDescription = stringResource(R.string.next_track), modifier = Modifier.size(44.dp))
+            }
             IconButton(onClick = {
                 if (currentSongId != null) {
                     val wasStarred = isStarred
@@ -267,103 +372,29 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
                         } catch (_: Exception) { }
                     }
                 }
-            }, modifier = Modifier.size(48.dp)) {
+            }, modifier = Modifier.size(40.dp)) {
                 Icon(
                     if (isStarred) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                     contentDescription = stringResource(R.string.star),
-                    tint = if (isStarred) androidx.compose.ui.graphics.Color(0xFFE53935) else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
-                    modifier = Modifier.size(36.dp),
-                )
-            }
-            IconButton(onClick = { controller?.seekToPrevious() }, modifier = Modifier.size(56.dp)) {
-                Icon(Icons.Rounded.SkipPrevious, contentDescription = stringResource(R.string.prev_track), modifier = Modifier.size(60.dp))
-            }
-            FilledIconButton(onClick = { PlayerConnection.togglePlayPause() }, modifier = Modifier.size(90.dp)) {
-                Icon(
-                    if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                    contentDescription = stringResource(R.string.play_pause),
-                    modifier = Modifier.size(52.dp),
-                )
-            }
-            IconButton(onClick = { controller?.seekToNext() }, modifier = Modifier.size(56.dp)) {
-                Icon(Icons.Rounded.SkipNext, contentDescription = stringResource(R.string.next_track), modifier = Modifier.size(60.dp))
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-        var shuffleOn by remember { mutableStateOf(false) }
-        var repeatMode by remember { mutableIntStateOf(0) }
-        var showLyrics by remember { mutableStateOf(false) }
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(
-                onClick = {
-                    shuffleOn = !shuffleOn
-                    controller?.shuffleModeEnabled = shuffleOn
-                },
-                enabled = !radioMode,
-            ) {
-                Icon(
-                    Icons.Rounded.Shuffle, contentDescription = stringResource(R.string.shuffle_play), modifier = Modifier.size(30.dp),
-                    tint = if (shuffleOn && !radioMode) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            IconButton(onClick = {
-                if (radioMode) {
-                    PlayerConnection.stopRadio()
-                } else {
-                    PlayerConnection.startRadioFromCurrent(repo)
-                }
-            }) {
-                Icon(
-                    Icons.Rounded.Radio,
-                    contentDescription = stringResource(
-                        if (radioMode) R.string.radio_stop else R.string.radio_play,
-                    ),
+                    tint = if (isStarred) Color(0xFFE53935) else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
                     modifier = Modifier.size(30.dp),
-                    tint = if (radioMode) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            IconButton(onClick = {
-                repeatMode = (repeatMode + 1) % 3
-                controller?.repeatMode = repeatMode
-            }) {
-                Icon(
-                    if (repeatMode == 1) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
-                    contentDescription = stringResource(R.string.repeat), modifier = Modifier.size(30.dp),
-                    tint = if (repeatMode != 0) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            IconButton(onClick = { showLyrics = true }) {
-                Icon(Icons.Rounded.Mic, contentDescription = stringResource(R.string.lyrics), modifier = Modifier.size(30.dp))
+            IconButton(onClick = { showLyrics = true }, modifier = Modifier.size(40.dp)) {
+                Icon(Icons.Rounded.Mic, contentDescription = stringResource(R.string.lyrics), modifier = Modifier.size(26.dp))
             }
         }
         Spacer(Modifier.height(24.dp))
-        if (showLyrics) {
-            androidx.compose.ui.window.Dialog(
-                onDismissRequest = { showLyrics = false },
-                properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
-            ) {
-                Surface(color = MaterialTheme.colorScheme.background) {
-                    LyricsScreen(app = app, onBack = { showLyrics = false })
-                }
-            }
-        }
+    }
+    if (showLyrics) {
+        Box(Modifier.fillMaxSize()) { LyricsScreen(app = app, onBack = { showLyrics = false }) }
     }
 
     if (showQueue) {
-        androidx.compose.ui.window.Dialog(
-            onDismissRequest = { showQueue = false },
-            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
-        ) {
-            Surface(color = MaterialTheme.colorScheme.background) {
-                QueueScreen(onClose = { showQueue = false })
-            }
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)
+            .statusBarsPadding().navigationBarsPadding()) {
+            QueueScreen(onClose = { showQueue = false })
         }
+    }
     }
 }

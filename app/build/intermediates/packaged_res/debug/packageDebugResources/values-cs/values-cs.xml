@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_cancel">Zrušit</string>
+    <string name="action_delete">Smazat</string>
+    <string name="action_download">Stáhnout</string>
+    <string name="action_save">Uložit</string>
+    <string name="home_frequent">Často přehrávané</string>
+    <string name="home_recent">Často přehrávané</string>
+    <string name="home_shuffle">Náhodně</string>
+    <string name="home_starred">Ohodnocené</string>
+    <string name="login_password">Heslo</string>
+    <string name="login_username">Uživ. jméno</string>
+    <string name="nav_home">Domů</string>
+    <string name="nav_library">Knihovna</string>
+    <string name="nav_search">Hledat</string>
+    <string name="nav_settings">Nastavení</string>
+    <string name="settings_about">O aplikaci</string>
+    <string name="settings_licenses">Licence</string>
+    <string name="settings_network">Síť</string>
+    <string name="settings_project_homepage">Stránka projektu</string>
+    <string name="settings_server">Servery</string>
+    <string name="settings_server_default">Použít nastavení serveru</string>
+    <string name="settings_stream_format">Preferovaný formát pro streamování</string>
+    <string name="settings_support">Podpořit vývojáře 💜</string>
+    <string name="settings_unlimited">Neomezeno</string>
+    <string name="settings_version">verze %1$s</string>
+    <string name="shuffle_play">Náhodně</string>
+    <string name="sort_frequent">Často přehrávané</string>
+    <string name="sort_name">Názvu</string>
+    <string name="sort_newest">Nedávno přidané</string>
+    <string name="sort_random">Náhodně</string>
+    <string name="star">Ohodnotit</string>
+    <string name="tab_albums">Alba</string>
+    <string name="tab_playlists">Seznamy skladeb</string>
+    <string name="tab_songs">Skladby</string>
+    <string name="unstar">Zrušit hodnocení</string>
+</resources>

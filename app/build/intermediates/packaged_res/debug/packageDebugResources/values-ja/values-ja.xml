@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_frequent">よく聴くアルバム</string>
+    <string name="home_recent">最近再生した</string>
+    <string name="home_starred">星付きアルバム</string>
+    <string name="nav_home">ホーム</string>
+    <string name="nav_library">ライブラリ</string>
+    <string name="nav_search">検索</string>
+    <string name="nav_settings">設定</string>
+    <string name="settings_network">ネット</string>
+    <string name="settings_project_homepage">ホームページ</string>
+    <string name="settings_server">サーバ</string>
+    <string name="sort_frequent">よく聴くアルバム</string>
+    <string name="sort_random">ランダムアルバム</string>
+    <string name="tab_albums">アルバム</string>
+    <string name="tab_playlists">プレイリスト</string>
+    <string name="tab_songs">歌</string>
+</resources>

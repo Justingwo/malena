@@ -51,8 +51,9 @@ fun MalenaNav(config: com.malena.app.data.ServerConfig?, loaded: Boolean) {
                         onOpenNowPlaying = { showNowPlaying = true },
                     )
             }
+            // 同窗口全屏覆盖（不用 Dialog 独立窗口），状态栏/系统导航键才能跟随主题适配
             if (showNowPlaying) {
-                NowPlayingDialog(onClose = { showNowPlaying = false }) {
+                androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
                     NowPlayingScreen(app = app, onBack = { showNowPlaying = false })
                 }
             }
@@ -90,12 +91,3 @@ fun MalenaNav(config: com.malena.app.data.ServerConfig?, loaded: Boolean) {
     }
 }
 
-@Composable
-private fun NowPlayingDialog(onClose: () -> Unit, content: @Composable () -> Unit) {
-    androidx.compose.ui.window.Dialog(
-        onDismissRequest = onClose,
-        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        content()
-    }
-}

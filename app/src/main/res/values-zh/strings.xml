@@ -19,6 +19,8 @@
     <string name="nav_search">搜索</string>
     <string name="nav_settings">设置</string>
     <string name="tab_songs">歌曲</string>
+    <string name="carousel_song">歌曲</string>
+    <string name="carousel_album">专辑</string>
     <string name="tab_albums">专辑</string>
     <string name="tab_playlists">播放列表</string>
     <string name="tab_artists">艺术家</string>

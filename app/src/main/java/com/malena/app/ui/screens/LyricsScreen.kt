@@ -1,5 +1,6 @@
 package com.malena.app.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -85,7 +86,12 @@ fun LyricsScreen(app: MalenaApp, onBack: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
+    val pageColor = MaterialTheme.colorScheme.surface
+    SystemBarsForPage(pageColor)
+    Column(
+        Modifier.fillMaxSize().background(pageColor)
+            .statusBarsPadding().navigationBarsPadding().padding(16.dp),
+    ) {
         DetailTopBar(meta?.title?.toString() ?: stringResource(R.string.lyrics), onBack)
         when {
             loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

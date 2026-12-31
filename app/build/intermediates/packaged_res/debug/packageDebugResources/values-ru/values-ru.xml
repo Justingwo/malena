@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_cancel">Отменить</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_download">Скачать</string>
+    <string name="action_save">Сохранить</string>
+    <string name="album_count">{count</string>
+    <string name="home_frequent">Часто проигрываемые</string>
+    <string name="home_recent">Недавно проигранные</string>
+    <string name="home_shuffle">Перемешать</string>
+    <string name="home_starred">Избранные</string>
+    <string name="login_password">Пароль</string>
+    <string name="login_username">Имя пользователя</string>
+    <string name="nav_home">Главная</string>
+    <string name="nav_library">Библиотека</string>
+    <string name="nav_search">Поиск</string>
+    <string name="nav_settings">Настройки</string>
+    <string name="settings_about">О Subtracks</string>
+    <string name="settings_licenses">Лицензии</string>
+    <string name="settings_network">Сеть</string>
+    <string name="settings_project_homepage">Сайт проекта</string>
+    <string name="settings_server">Серверы</string>
+    <string name="settings_server_default">Использовать сервер по умолчанию</string>
+    <string name="settings_stream_format">Предпочтительный формат потока</string>
+    <string name="settings_support">Поддержать разработчика</string>
+    <string name="settings_unlimited">Без ограничений</string>
+    <string name="settings_version">версия %1$s</string>
+    <string name="shuffle_play">Перемешать</string>
+    <string name="song_count">{count</string>
+    <string name="sort_frequent">Часто проигрываемые</string>
+    <string name="sort_name">По имени</string>
+    <string name="sort_newest">Недавно добавленные</string>
+    <string name="sort_random">Случайно</string>
+    <string name="star">Избранное</string>
+    <string name="tab_albums">Альбомов</string>
+    <string name="tab_playlists">Плейлистов</string>
+    <string name="tab_songs">Треков</string>
+    <string name="unstar">Убрать из избранного</string>
+</resources>

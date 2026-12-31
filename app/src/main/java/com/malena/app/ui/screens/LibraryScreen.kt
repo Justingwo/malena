@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Person
@@ -49,7 +48,6 @@ fun LibraryScreen(
     onOpenNowPlaying: () -> Unit,
 ) {
     var tab by remember { mutableIntStateOf(0) }
-    var showDownloads by remember { mutableStateOf(false) }
     // 底部导航图标对齐 Flutter：自制 PNG（assets/home.png 等），选中用填充版，24dp
     val tabs = listOf(
         Triple(stringResource(R.string.nav_home), com.malena.app.R.drawable.nav_home, com.malena.app.R.drawable.nav_home_fill),
@@ -103,24 +101,9 @@ fun LibraryScreen(
         ) {
             when (tab) {
                 0 -> HomeScreen(app, onOpenAlbum, onOpenArtist)
-                1 -> LibraryTabs(app, onOpenAlbum, onOpenArtist, onOpenPlaylist) { showDownloads = true }
+                1 -> LibraryTabs(app, onOpenAlbum, onOpenArtist, onOpenPlaylist)
                 2 -> SearchScreen(app, onOpenAlbum, onOpenArtist)
-                3 -> SettingsScreen(app, onLogout) { showDownloads = true }
-            }
-        }
-    }
-    if (showDownloads) {
-        androidx.compose.ui.window.Dialog(
-            onDismissRequest = { showDownloads = false },
-            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
-        ) {
-            Surface(color = MaterialTheme.colorScheme.background) {
-                DownloadsScreen(
-                    app = app,
-                    onBack = { showDownloads = false },
-                    onOpenArtist = { showDownloads = false; onOpenArtist(it) },
-                    onOpenAlbum = { showDownloads = false; onOpenAlbum(it) },
-                )
+                3 -> SettingsScreen(app, onLogout)
             }
         }
     }
@@ -133,7 +116,6 @@ private fun LibraryTabs(
     onOpenAlbum: (String) -> Unit,
     onOpenArtist: (String) -> Unit,
     onOpenPlaylist: (String) -> Unit,
-    onOpenDownloads: () -> Unit,
 ) {
     var tab by remember { mutableIntStateOf(0) }
     val labels = listOf(stringResource(R.string.tab_songs), stringResource(R.string.tab_albums), stringResource(R.string.tab_playlists), stringResource(R.string.tab_artists))
@@ -147,9 +129,6 @@ private fun LibraryTabs(
                 style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp),
                 modifier = Modifier.weight(1f).padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
             )
-            IconButton(onClick = onOpenDownloads, modifier = Modifier.padding(top = 12.dp)) {
-                Icon(Icons.Rounded.Download, contentDescription = stringResource(R.string.downloads))
-            }
         }
         TabRow(selectedTabIndex = tab) {
             labels.forEachIndexed { i, label ->
@@ -395,7 +374,7 @@ fun SongRow(app: MalenaApp, song: Song, onLongClick: (() -> Unit)? = null, onCli
                 model = repo.client.coverUri(song.coverArt, 200),
                 contentDescription = song.title,
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
+                modifier = Modifier.size(48.dp).coverShadow(14.dp, 6.dp).clip(RoundedCornerShape(14.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant),
             )
         },
@@ -501,7 +480,7 @@ fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit, onOpenArtist: (Stri
                             model = repo.client.coverUri(album.coverArt, 200),
                             contentDescription = album.name,
                             contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
+                            modifier = Modifier.size(48.dp).coverShadow(14.dp, 6.dp).clip(RoundedCornerShape(14.dp))
                                 .background(MaterialTheme.colorScheme.surfaceVariant),
                         )
                     },
@@ -674,7 +653,7 @@ fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
                             model = repo.client.coverUri(pl.coverArt, 200),
                             contentDescription = pl.name,
                             contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
+                            modifier = Modifier.size(48.dp).coverShadow(14.dp, 6.dp).clip(RoundedCornerShape(14.dp))
                                 .background(MaterialTheme.colorScheme.surfaceVariant),
                         )
                     },

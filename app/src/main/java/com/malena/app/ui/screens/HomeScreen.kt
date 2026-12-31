@@ -1,6 +1,17 @@
 package com.malena.app.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -8,8 +19,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -169,16 +178,12 @@ private fun ShuffleCarousel(
         }
     }
     if (items.isEmpty()) return
-    val pagerState = rememberPagerState(pageCount = { items.size })
-
-    // 自动轮播：7 秒一张
-    LaunchedEffect(pagerState.currentPage, items.size) {
+    // 内部轮换：固定卡片内内容交叉淡入+轻微横移，不整页滑动；左右拖动可手动切换
+    var index by remember(items) { mutableIntStateOf(0) }
+    LaunchedEffect(index, items.size) {
         delay(7000)
-        if (items.size > 1) {
-            pagerState.animateScrollToPage((pagerState.currentPage + 1) % items.size)
-        }
+        if (items.size > 1) index = (index + 1) % items.size
     }
-
     Column {
         Row(
             Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp),
@@ -188,65 +193,100 @@ private fun ShuffleCarousel(
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.home_shuffle), style = MaterialTheme.typography.titleMedium)
         }
-        HorizontalPager(
-            state = pagerState,
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            pageSpacing = 12.dp,
-            modifier = Modifier.fillMaxWidth().height(200.dp),
-        ) { page ->
-            val item = items[page]
-            val cover: String?
-            val title: String
-            val subtitle: String
-            val onClick: () -> Unit
-            when (item) {
-                is CarouselItem.OfSong -> {
-                    cover = repo.client.coverUri(item.song.coverArt)
-                    title = item.song.title
-                    subtitle = item.song.artist ?: ""
-                    onClick = { PlayerConnection.playSongs(songs, songs.indexOf(item.song), repo.client) }
+        Box(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(200.dp)
+                .coverShadow(20.dp, 12.dp).clip(RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .pointerInput(items.size) {
+                    var dragX = 0f
+                    detectHorizontalDragGestures(
+                        onDragStart = { dragX = 0f },
+                        onHorizontalDrag = { _, amount -> dragX += amount },
+                        onDragEnd = {
+                            if (items.size > 1 && kotlin.math.abs(dragX) > 60f) {
+                                index = if (dragX < 0) (index + 1) % items.size
+                                else (index - 1 + items.size) % items.size
+                            }
+                        },
+                    )
+                },
+        ) {
+            AnimatedContent(
+                targetState = index,
+                transitionSpec = {
+                    (fadeIn(tween(600)) + slideInHorizontally(tween(600)) { it / 8 }) togetherWith
+                        (fadeOut(tween(600)) + slideOutHorizontally(tween(600)) { -it / 8 })
+                },
+                label = "shuffleCarousel",
+            ) { page ->
+                val item = items[page]
+                val cover: String?
+                val title: String
+                val subtitle: String
+                val typeLabel: String
+                val onClick: () -> Unit
+                when (item) {
+                    is CarouselItem.OfSong -> {
+                        cover = repo.client.coverUri(item.song.coverArt)
+                        title = item.song.title
+                        subtitle = item.song.artist ?: ""
+                        typeLabel = stringResource(R.string.carousel_song)
+                        onClick = { PlayerConnection.playSongs(songs, songs.indexOf(item.song), repo.client) }
+                    }
+                    is CarouselItem.OfAlbum -> {
+                        cover = repo.client.coverUri(item.album.coverArt)
+                        title = item.album.name
+                        subtitle = item.album.artist ?: ""
+                        typeLabel = stringResource(R.string.carousel_album)
+                        onClick = { onOpenAlbum(item.album.id) }
+                    }
                 }
-                is CarouselItem.OfAlbum -> {
-                    cover = repo.client.coverUri(item.album.coverArt)
-                    title = item.album.name
-                    subtitle = item.album.artist ?: ""
-                    onClick = { onOpenAlbum(item.album.id) }
-                }
-            }
-            Box(
-                Modifier.fillMaxSize().clip(RoundedCornerShape(20.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .clickable { onClick() },
-            ) {
-                AsyncImage(
-                    model = cover, contentDescription = title, contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
-                Box(
-                    Modifier.fillMaxSize().background(
-                        Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f))),
-                    ),
-                )
-                Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
-                    Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (subtitle.isNotEmpty()) {
-                        Text(subtitle, color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Box(Modifier.fillMaxSize().clickable { onClick() }) {
+                    AsyncImage(
+                        model = cover, contentDescription = title, contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                    Box(
+                        Modifier.fillMaxSize().background(
+                            Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f))),
+                        ),
+                    )
+                    // 歌曲/专辑小标签
+                    Box(
+                        Modifier.align(Alignment.TopStart).padding(12.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(Color.Black.copy(alpha = 0.45f))
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                    ) {
+                        Text(typeLabel, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.W600)
+                    }
+                    Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
+                        Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (subtitle.isNotEmpty()) {
+                            Text(subtitle, color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
                     }
                 }
             }
         }
+        // 小点点：当前点拉长成胶囊，宽度/颜色平滑过渡
         Row(
             Modifier.fillMaxWidth().padding(top = 10.dp),
             horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             items.indices.forEach { i ->
+                val selected = i == index
+                val dotWidth by animateDpAsState(if (selected) 22.dp else 6.dp, tween(400), label = "dotWidth")
+                val dotColor by animateColorAsState(
+                    if (selected) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
+                    tween(400), label = "dotColor",
+                )
                 Box(
-                    Modifier.padding(horizontal = 3.dp).size(if (i == pagerState.currentPage) 8.dp else 6.dp)
-                        .clip(CircleShape)
-                        .background(
-                            if (i == pagerState.currentPage) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
-                        ),
+                    Modifier.padding(horizontal = 3.dp).width(dotWidth).height(6.dp)
+                        .clip(RoundedCornerShape(50)).background(dotColor)
+                        .clickable { index = i },
                 )
             }
         }
@@ -264,7 +304,7 @@ private fun SongSection(app: MalenaApp, title: String, songs: List<Song>, onLong
             modifier = Modifier.padding(start = 16.dp, bottom = 10.dp),
         )
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             items(songs, key = { it.id }) { song ->
@@ -280,7 +320,7 @@ private fun SongSection(app: MalenaApp, title: String, songs: List<Song>, onLong
                         model = repo.client.coverUri(song.coverArt, 400),
                         contentDescription = song.title,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(140.dp).clip(RoundedCornerShape(14.dp))
+                        modifier = Modifier.size(140.dp).coverShadow(14.dp, 8.dp).clip(RoundedCornerShape(14.dp))
                             .background(MaterialTheme.colorScheme.surfaceVariant),
                     )
                     Spacer(Modifier.height(6.dp))

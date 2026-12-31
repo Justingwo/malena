@@ -64,7 +64,7 @@ private fun MenuHeader(coverUrl: String?, title: String, subtitle: String?) {
             model = coverUrl,
             contentDescription = title,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.size(56.dp).clip(RoundedCornerShape(14.dp))
+            modifier = Modifier.size(56.dp).coverShadow(14.dp, 6.dp).clip(RoundedCornerShape(14.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         )
         Spacer(Modifier.width(12.dp))

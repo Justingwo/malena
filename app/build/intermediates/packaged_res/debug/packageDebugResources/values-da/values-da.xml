@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_save">Gem</string>
+    <string name="login_password">Adgangskode</string>
+    <string name="login_username">Brugernavn</string>
+    <string name="nav_home">Hjem</string>
+    <string name="nav_library">Bibliotek</string>
+    <string name="nav_search">Søg</string>
+    <string name="nav_settings">Indstillinger</string>
+    <string name="settings_about">Omkring</string>
+    <string name="settings_licenses">Licenser</string>
+    <string name="settings_network">Netværk</string>
+    <string name="settings_project_homepage">Projekt hjemmeside</string>
+    <string name="settings_server">Servere</string>
+    <string name="settings_unlimited">Ubegrænset</string>
+    <string name="settings_version">version %1$s</string>
+    <string name="sort_name">Efter navn</string>
+    <string name="sort_random">Tilfældig</string>
+    <string name="tab_albums">Albums</string>
+    <string name="tab_playlists">Spillelister</string>
+    <string name="tab_songs">Sange</string>
+</resources>

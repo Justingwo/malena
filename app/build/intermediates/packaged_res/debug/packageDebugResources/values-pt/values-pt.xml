@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_delete">Apagar</string>
+    <string name="action_download">Descarregar</string>
+    <string name="action_save">Guardar</string>
+    <string name="home_frequent">Mais Tocado</string>
+    <string name="home_recent">Ouviu recentemente</string>
+    <string name="home_shuffle">Aleatório</string>
+    <string name="home_starred">Favoritos</string>
+    <string name="login_password">Senha</string>
+    <string name="login_username">Nome de utilizador</string>
+    <string name="nav_home">Início</string>
+    <string name="nav_library">Biblioteca</string>
+    <string name="nav_search">Procurar</string>
+    <string name="nav_settings">Definições</string>
+    <string name="settings_about">Acerca</string>
+    <string name="settings_licenses">Licenças</string>
+    <string name="settings_network">Rede</string>
+    <string name="settings_project_homepage">Página do Projeto</string>
+    <string name="settings_server">Servidores</string>
+    <string name="settings_stream_format">Formato preferido de streaming</string>
+    <string name="settings_support">Apoie o programador 💜</string>
+    <string name="settings_unlimited">Ilimitado</string>
+    <string name="settings_version">versão %1$s</string>
+    <string name="shuffle_play">Aleatório</string>
+    <string name="sort_frequent">Mais Tocado</string>
+    <string name="sort_name">Por Nome</string>
+    <string name="sort_newest">Adicionado recentemente</string>
+    <string name="sort_random">Aleatório</string>
+    <string name="star">Favorito</string>
+    <string name="tab_albums">Álbuns</string>
+    <string name="tab_playlists">Listas</string>
+    <string name="tab_songs">Músicas</string>
+    <string name="unstar">Remover favorito</string>
+</resources>
