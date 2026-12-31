@@ -70,7 +70,7 @@ fun LibraryScreen(
         when (i) {
             0 -> HomeScreen(app, onOpenAlbum, onOpenArtist)
             1 -> LibraryTabs(app, onOpenAlbum, onOpenArtist, onOpenPlaylist)
-            2 -> SearchScreen(app, onOpenAlbum, onOpenArtist)
+            2 -> SearchScreen(app, active = tab == 2, onOpenAlbum = onOpenAlbum, onOpenArtist = onOpenArtist)
             3 -> SettingsScreen(app, onLogout)
         }
     }

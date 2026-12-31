@@ -1,5 +1,7 @@
 package com.malena.app.ui.screens
 
+import androidx.activity.compose.BackHandler
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
@@ -47,6 +49,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun SearchScreen(
     app: MalenaApp,
+    active: Boolean = true,
     onOpenAlbum: (String) -> Unit,
     onOpenArtist: (String) -> Unit,
 ) {
@@ -137,6 +140,8 @@ fun SearchScreen(
         }
     }
 
+    // 流派页是状态覆盖层不在返回栈里；保活的隐藏页不拦截
+    BackHandler(enabled = active && openGenre != null) { openGenre = null }
     val genre = openGenre
     if (genre != null) {
         GenreSongsScreen(app, genre, onBack = { openGenre = null }, onOpenAlbum = onOpenAlbum, onOpenArtist = onOpenArtist)

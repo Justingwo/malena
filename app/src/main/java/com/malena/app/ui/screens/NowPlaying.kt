@@ -1,5 +1,6 @@
 package com.malena.app.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -533,6 +534,7 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit, showLyrics: Boolean, on
         Box(Modifier.fillMaxSize()) { LyricsScreen(app = app, onBack = { onShowLyricsChange(false) }) }
     }
 
+    BackHandler(enabled = showQueue) { showQueue = false }
     if (showQueue) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)
             .statusBarsPadding()) {

@@ -1,5 +1,6 @@
 package com.malena.app.ui.nav
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -75,6 +76,16 @@ fun MalenaNav(config: com.malena.app.data.ServerConfig?, loaded: Boolean) {
     )
 
     if (!loaded) return
+
+    // 系统返回键：覆盖层（歌词/播放页）不在 NavHost 返回栈里，先关覆盖层；
+    // 主界面非首页先回首页；详情页由 NavHost 正常 pop；首页才退出
+    BackHandler(enabled = showLyrics || showNowPlaying || (route == "main" && tab != 0)) {
+        when {
+            showLyrics -> showLyrics = false
+            showNowPlaying -> showNowPlaying = false
+            else -> tab = 0
+        }
+    }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
