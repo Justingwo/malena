@@ -316,7 +316,8 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
 
     // 服务器信息弹窗（对齐 Flutter _showServerInfoBottomSheet）：
     // 连接模式（公网/局域网/混合）、地址、混合时局域网地址、用户名
-    if (showServerInfo && config != null) {
+    val cfg = config
+    if (showServerInfo && cfg != null) {
         ModalBottomSheet(
             onDismissRequest = { showServerInfo = false },
             containerColor = MaterialTheme.colorScheme.surface,
@@ -328,7 +329,7 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                     modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 24.dp),
                 )
-                val modeLabel = when (config.mode.name) {
+                val modeLabel = when (cfg.mode.name) {
                     "LAN" -> stringResource(R.string.login_mode_lan)
                     "HYBRID" -> stringResource(R.string.login_mode_hybrid)
                     else -> stringResource(R.string.login_mode_public)
@@ -336,15 +337,15 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
                 ServerInfoTile(Icons.Rounded.Lan, stringResource(R.string.server_info_mode), modeLabel)
                 ServerInfoTile(
                     Icons.Rounded.CloudQueue, stringResource(R.string.server_info_address),
-                    when (config.mode.name) {
-                        "LAN" -> config.lanAddress.ifEmpty { config.address }
-                        else -> config.publicAddress.ifEmpty { config.address }
+                    when (cfg.mode.name) {
+                        "LAN" -> cfg.lanAddress.ifEmpty { cfg.address }
+                        else -> cfg.publicAddress.ifEmpty { cfg.address }
                     },
                 )
-                if (config.mode.name == "HYBRID" && config.lanAddress.isNotBlank()) {
-                    ServerInfoTile(Icons.Rounded.Router, stringResource(R.string.server_info_lan_address), config.lanAddress)
+                if (cfg.mode.name == "HYBRID" && cfg.lanAddress.isNotBlank()) {
+                    ServerInfoTile(Icons.Rounded.Router, stringResource(R.string.server_info_lan_address), cfg.lanAddress)
                 }
-                ServerInfoTile(Icons.Rounded.PersonOutline, stringResource(R.string.server_info_username), config.username)
+                ServerInfoTile(Icons.Rounded.PersonOutline, stringResource(R.string.server_info_username), cfg.username)
             }
         }
     }
