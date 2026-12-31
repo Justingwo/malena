@@ -6,10 +6,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.compose.ui.graphics.Color
@@ -68,6 +71,15 @@ private val DarkColors = darkColorScheme(
     outlineVariant = Color(0xFF3D4946),
 )
 
+
+// Material 主题原生动态取色（跟随壁纸，API 31+）；低版本回退种子色硬编码方案
+@Composable
+private fun materialColors(dark: Boolean) =
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+        val context = LocalContext.current
+        if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    } else if (dark) DarkColors else LightColors
+
 // 统一形状尺度：标签 8 / 封面与卡片 14 / 容器 20 / 弹窗 28（对齐原版）
 private val MalenaShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
@@ -118,7 +130,7 @@ private val MalenaTypography = Typography(
 fun MalenaTheme(content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
     MaterialTheme(
-        colorScheme = if (dark) DarkColors else LightColors,
+        colorScheme = materialColors(dark),
         shapes = MalenaShapes,
         typography = MalenaTypography,
         content = content,
@@ -168,7 +180,7 @@ fun MalenaTheme(mode: String, content: @Composable () -> Unit) {
     val colors = when (mode) {
         "apple" -> AppleLight
         "spotify" -> SpotifyColors
-        else -> if (dark) DarkColors else LightColors
+        else -> materialColors(dark)
     }
     // 系统栏适配（对齐 Flutter systemOverlay）：状态栏透明、图标明暗跟随主题；
     // 系统导航键背景 = app 导航栏容器色 surfaceContainer，图标明暗跟随主题。
