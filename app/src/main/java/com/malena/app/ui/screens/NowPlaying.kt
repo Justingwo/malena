@@ -1,5 +1,13 @@
 package com.malena.app.ui.screens
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,7 +33,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
@@ -43,6 +54,8 @@ import com.malena.app.R
 import com.malena.app.player.PlayerConnection
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.PI
+import kotlin.math.sin
 
 /** 封面立体感（对齐 Flutter CardClip：黑 18% 模糊8 下移3）：Compose shadow 近似 */
 fun Modifier.coverShadow(radius: androidx.compose.ui.unit.Dp = 14.dp, elevation: androidx.compose.ui.unit.Dp = 6.dp): Modifier =
@@ -164,7 +177,102 @@ fun SystemBarsForPage(pageColor: Color) {
     }
 }
 
-/** 底部迷你播放条：悬浮圆角20、左右12边距、底部进度线（对齐 Flutter） */
+
+/**
+ * playbar 水波进度背景：水从左向右灌满整个 playbar 背景，
+ * 已播放比例决定水体宽度，右边缘是持续波动的水面（双层波 + 高光线 + 气泡）。
+ * 水色取主题色浅色（primary 低透明度叠在底色上，三主题自动跟随）。
+ */
+@Composable
+private fun WaterProgressBackground(progress: Float, isPlaying: Boolean, modifier: Modifier = Modifier) {
+    // 进度每 500ms 更新一次，用 550ms 线性动画衔接，水位平滑推进不跳格
+    val animatedProgress by animateFloatAsState(
+        targetValue = progress.coerceIn(0f, 1f),
+        animationSpec = tween(durationMillis = 550, easing = LinearEasing),
+        label = "waterProgress",
+    )
+    val transition = rememberInfiniteTransition(label = "waterWave")
+    val phase by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = (2 * PI).toFloat(),
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = if (isPlaying) 2000 else 6000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "wavePhase",
+    )
+    val bubblePhase by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 7000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "bubblePhase",
+    )
+    val primary = MaterialTheme.colorScheme.primary
+    Canvas(modifier) {
+        if (animatedProgress <= 0f) return@Canvas
+        val fillWidth = size.width * animatedProgress
+        val amplitude = 5.dp.toPx()
+        val wavelength = 34.dp.toPx()
+
+        fun waterPath(width: Float, phaseOffset: Float, amp: Float): Path {
+            val path = Path()
+            path.moveTo(0f, 0f)
+            var y = 0f
+            while (y <= size.height) {
+                val x = width + sin((y / wavelength) * 2f * PI.toFloat() + phase + phaseOffset) * amp
+                path.lineTo(x.coerceIn(0f, size.width), y)
+                y += 4f
+            }
+            path.lineTo((width + sin((size.height / wavelength) * 2f * PI.toFloat() + phase + phaseOffset) * amp).coerceIn(0f, size.width), size.height)
+            path.lineTo(0f, size.height)
+            path.close()
+            return path
+        }
+
+        if (animatedProgress >= 0.999f) {
+            drawRect(primary.copy(alpha = 0.26f))
+        } else {
+            // 后层波：更浅、相位错开，营造水体层次
+            drawPath(waterPath(fillWidth - 7.dp.toPx(), PI.toFloat() * 0.9f, amplitude * 0.75f), primary.copy(alpha = 0.14f))
+            // 主水体
+            drawPath(waterPath(fillWidth, 0f, amplitude), primary.copy(alpha = 0.26f))
+            // 水面高光线：沿波浪边缘描一笔稍深的主题色
+            val edge = Path()
+            var y = 0f
+            var first = true
+            while (y <= size.height) {
+                val x = (fillWidth + sin((y / wavelength) * 2f * PI.toFloat() + phase) * amplitude).coerceIn(0f, size.width)
+                if (first) { edge.moveTo(x, y); first = false } else edge.lineTo(x, y)
+                y += 4f
+            }
+            drawPath(edge, primary.copy(alpha = 0.45f), style = Stroke(width = 1.6.dp.toPx()))
+        }
+
+        // 气泡：在水体内缓缓上升，位置固定种子、大小不一，低透明度不抢文字
+        val bubbles = listOf(
+            0.10f to 2.2f, 0.24f to 1.4f, 0.38f to 2.8f, 0.52f to 1.6f,
+            0.66f to 2.4f, 0.80f to 1.3f, 0.92f to 2.0f,
+        )
+        bubbles.forEachIndexed { i, (xFraction, radiusDp) ->
+            val bx = fillWidth * xFraction
+            if (bx < 8.dp.toPx()) return@forEachIndexed
+            val speed = 0.55f + (i % 3) * 0.22f
+            val rise = ((bubblePhase * speed + i * 0.17f) % 1f)
+            val by = size.height * (1f - rise)
+            val wobble = sin(phase * 2f + i * 1.7f) * 1.5.dp.toPx()
+            drawCircle(
+                color = primary.copy(alpha = 0.20f),
+                radius = radiusDp.dp.toPx(),
+                center = Offset(bx + wobble, by),
+            )
+        }
+    }
+}
+
+/** 底部迷你播放条：悬浮圆角20、左右12边距，背景水波灌满表示进度 */
 @Composable
 fun NowPlayingBar(app: MalenaApp, onOpen: () -> Unit) {
     val state = rememberPlayerState(app)
@@ -175,7 +283,14 @@ fun NowPlayingBar(app: MalenaApp, onOpen: () -> Unit) {
         shadowElevation = 2.dp,
         modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
     ) {
-        Column {
+        Box(Modifier.clip(RoundedCornerShape(20.dp))) {
+            if (state.durationMs > 0) {
+                WaterProgressBackground(
+                    progress = (state.positionMs.toFloat() / state.durationMs).coerceIn(0f, 1f),
+                    isPlaying = state.isPlaying,
+                    modifier = Modifier.matchParentSize(),
+                )
+            }
             Row(
                 Modifier.fillMaxWidth().clickable { onOpen() }.padding(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -210,12 +325,6 @@ fun NowPlayingBar(app: MalenaApp, onOpen: () -> Unit) {
                 ) {
                     Icon(if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, contentDescription = stringResource(R.string.play_pause), modifier = Modifier.size(26.dp))
                 }
-            }
-            if (state.durationMs > 0) {
-                LinearProgressIndicator(
-                    progress = { (state.positionMs.toFloat() / state.durationMs).coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth().height(2.dp),
-                )
             }
         }
     }
