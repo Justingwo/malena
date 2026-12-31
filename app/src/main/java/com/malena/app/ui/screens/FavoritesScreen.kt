@@ -73,7 +73,7 @@ fun FavoritesScreen(
             }
             items(data.songs, key = { "s" + it.id }) { song ->
                 ListItem(
-                    headlineContent = { Text(song.title, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    headlineContent = { Text(song.title, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     supportingContent = { Text(song.artist ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     leadingContent = {
                         AsyncImage(
