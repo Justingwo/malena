@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_download">Descargar</string>
+    <string name="action_save">Gardar</string>
+    <string name="nav_home">Inicio</string>
+    <string name="nav_library">Biblioteca</string>
+    <string name="nav_search">Buscar</string>
+    <string name="nav_settings">Axustes</string>
+    <string name="tab_songs">Cancións</string>
+    <string name="tab_albums">Álbums</string>
+    <string name="tab_playlists">Listaxes</string>
+    <string name="album_count">{count</string>
+    <string name="song_count">{count</string>
+    <string name="star">Estrela</string>
+    <string name="unstar">Retirar</string>
+    <string name="home_frequent">Reproducidas a miúdo</string>
+    <string name="home_recent">Reproducidas a miúdo</string>
+    <string name="home_starred">Favoritas</string>
+    <string name="home_shuffle">Barallar</string>
+    <string name="login_username">Identificador</string>
+    <string name="login_password">Contrasinal</string>
+    <string name="shuffle_play">Barallar</string>
+    <string name="sort_name">Por nome</string>
+    <string name="sort_newest">Últimas engadidas</string>
+    <string name="sort_frequent">Reproducidas a miúdo</string>
+    <string name="sort_random">Ao chou</string>
+    <string name="settings_server">Servidores</string>
+    <string name="settings_network">Rede</string>
+    <string name="settings_stream_format">Modo de reprodución preferido</string>
+    <string name="settings_server_default">Usar por defecto do servidor</string>
+    <string name="settings_unlimited">Sen límite</string>
+    <string name="settings_about">Acerca de</string>
+    <string name="settings_version">versión %1$s</string>
+    <string name="settings_licenses">Licenzas</string>
+    <string name="settings_project_homepage">Web do Proxecto</string>
+    <string name="settings_support">Axuda ao desenvolvemento 💜</string>
+</resources>

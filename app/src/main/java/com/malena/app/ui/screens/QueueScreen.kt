@@ -1,5 +1,8 @@
 package com.malena.app.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.malena.app.R
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -34,13 +37,13 @@ fun QueueScreen(onClose: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onClose) {
-                Icon(Icons.Rounded.Close, contentDescription = "关闭")
+                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_close))
             }
-            Text("播放队列（${items.size} 首）", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.queue_title, items.size), style = MaterialTheme.typography.titleMedium)
         }
         if (items.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("队列为空", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f))
+                Text(stringResource(R.string.queue_empty), color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f))
             }
             return@Column
         }
@@ -51,7 +54,7 @@ fun QueueScreen(onClose: () -> Unit) {
                 ListItem(
                     headlineContent = {
                         Text(
-                            item.mediaMetadata.title?.toString() ?: "未知曲目",
+                            item.mediaMetadata.title?.toString() ?: stringResource(R.string.unknown_track),
                             maxLines = 1,
                             color = if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground,
                         )
@@ -79,7 +82,7 @@ fun QueueScreen(onClose: () -> Unit) {
                                     refresh()
                                 }
                             }, enabled = index > 0) {
-                                Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = "上移")
+                                Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = stringResource(R.string.action_move_up))
                             }
                             IconButton(onClick = {
                                 if (index < items.size - 1) {
@@ -87,13 +90,13 @@ fun QueueScreen(onClose: () -> Unit) {
                                     refresh()
                                 }
                             }, enabled = index < items.size - 1) {
-                                Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "下移")
+                                Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = stringResource(R.string.action_move_down))
                             }
                             IconButton(onClick = {
                                 PlayerConnection.removeFromQueue(index)
                                 refresh()
                             }) {
-                                Icon(Icons.Rounded.Close, contentDescription = "移除")
+                                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_remove))
                             }
                         }
                     },

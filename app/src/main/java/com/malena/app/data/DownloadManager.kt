@@ -1,5 +1,7 @@
 package com.malena.app.data
 
+import com.malena.app.R
+
 import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -116,7 +118,7 @@ class DownloadManager private constructor(private val context: Context) {
     suspend fun download(song: Song, client: SubsonicClient): Result<File> = withContext(Dispatchers.IO) {
         localFile(song.id)?.let { return@withContext Result.success(it) }
         if (_downloading.value.contains(song.id)) {
-            return@withContext Result.failure(Exception("已在下载队列中"))
+            return@withContext Result.failure(Exception(context.getString(R.string.error_already_downloading)))
         }
         _downloading.value = _downloading.value + song.id
         try {

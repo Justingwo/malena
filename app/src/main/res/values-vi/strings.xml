@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_save">Lưu</string>
+    <string name="nav_home">Trang chủ</string>
+    <string name="nav_library">Thư Viện</string>
+    <string name="nav_search">Tìm kiếm</string>
+    <string name="nav_settings">Thiết Lập</string>
+    <string name="tab_songs">Bài hát</string>
+    <string name="tab_albums">Album</string>
+    <string name="tab_playlists">Danh sách phát</string>
+    <string name="star">Đánh dấu sao</string>
+    <string name="unstar">Bỏ dấu sao</string>
+    <string name="home_frequent">Thường xuyên chơi</string>
+    <string name="home_recent">Đã phát gần đây</string>
+    <string name="home_starred">Có gắn dấu sao</string>
+    <string name="login_username">Tên đăng nhập</string>
+    <string name="login_password">Mật Khẩu</string>
+    <string name="sort_name">Theo tên</string>
+    <string name="sort_newest">Thêm vào gần đây</string>
+    <string name="sort_frequent">Thường xuyên chơi</string>
+    <string name="sort_random">Ngẫu Nhiên</string>
+    <string name="settings_server">Máy chủ</string>
+    <string name="settings_network">Mạng</string>
+    <string name="settings_unlimited">Không giới hạn</string>
+    <string name="settings_about">Giới thiệu</string>
+    <string name="settings_version">phiên bản %1$s</string>
+    <string name="settings_licenses">Giấy phép</string>
+    <string name="settings_project_homepage">Trang chủ Dự án</string>
+</resources>

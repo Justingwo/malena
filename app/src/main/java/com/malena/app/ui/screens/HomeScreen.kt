@@ -25,7 +25,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import androidx.compose.ui.res.stringResource
 import com.malena.app.MalenaApp
+import com.malena.app.R
 import com.malena.app.data.Album
 import com.malena.app.data.Song
 import com.malena.app.player.PlayerConnection
@@ -60,7 +62,7 @@ fun HomeScreen(app: MalenaApp, onOpenAlbum: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             Text(
-                "首页",
+                stringResource(R.string.nav_home),
                 style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp),
                 modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
             )
@@ -75,15 +77,15 @@ fun HomeScreen(app: MalenaApp, onOpenAlbum: (String) -> Unit) {
                 }
             }
         }
-        if (frequent.isNotEmpty()) item { SongSection(app, "播放最多", frequent) }
-        if (recent.isNotEmpty()) item { SongSection(app, "最近播放", recent) }
-        if (starred.isNotEmpty()) item { SongSection(app, "已收藏", starred) }
+        if (frequent.isNotEmpty()) item { SongSection(app, stringResource(R.string.home_frequent), frequent) }
+        if (recent.isNotEmpty()) item { SongSection(app, stringResource(R.string.home_recent), recent) }
+        if (starred.isNotEmpty()) item { SongSection(app, stringResource(R.string.home_starred), starred) }
         if (!loading && frequent.isEmpty() && recent.isEmpty() && starred.isEmpty() &&
             carouselSongs.isEmpty() && carouselAlbums.isEmpty()
         ) {
             item {
                 Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
-                    Text("暂无内容，同步完成后下拉刷新", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.home_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -128,7 +130,7 @@ private fun ShuffleCarousel(
         ) {
             Icon(Icons.Rounded.Casino, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(8.dp))
-            Text("随心听", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.home_shuffle), style = MaterialTheme.typography.titleMedium)
         }
         HorizontalPager(
             state = pagerState,

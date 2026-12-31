@@ -23,7 +23,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import androidx.compose.ui.res.stringResource
 import com.malena.app.MalenaApp
+import com.malena.app.R
 import com.malena.app.data.Album
 import com.malena.app.data.Artist
 import com.malena.app.data.GenreUtils
@@ -80,7 +82,7 @@ fun SearchScreen(
 
     Column(Modifier.fillMaxSize()) {
         Text(
-            "搜索",
+            stringResource(R.string.nav_search),
             style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp),
             modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
         )
@@ -88,7 +90,7 @@ fun SearchScreen(
             value = query,
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            placeholder = { Text("搜索歌曲、专辑、艺术家") },
+            placeholder = { Text(stringResource(R.string.search_hint)) },
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
             singleLine = true,
             shape = RoundedCornerShape(28.dp),
@@ -114,7 +116,7 @@ fun SearchScreen(
                 if (genreGroups.isEmpty()) {
                     item {
                         Text(
-                            "暂无流派",
+                            stringResource(R.string.genre_none),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(32.dp),
                         )
@@ -130,22 +132,22 @@ fun SearchScreen(
 
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
             if (artists.isNotEmpty()) {
-                item { SectionHeader("艺术家") }
+                item { SectionHeader(stringResource(R.string.tab_artists)) }
                 items(artists, key = { "a_${it.id}" }) { artist ->
                     ListItem(
                         headlineContent = { Text(artist.name, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        supportingContent = { Text("${artist.albumCount} 张专辑") },
+                        supportingContent = { Text(stringResource(R.string.album_count, artist.albumCount)) },
                         leadingContent = { Icon(Icons.Rounded.Person, null, tint = MaterialTheme.colorScheme.primary) },
                         modifier = Modifier.clickable { onOpenArtist(artist.id) },
                     )
                 }
             }
             if (albums.isNotEmpty()) {
-                item { SectionHeader("专辑") }
+                item { SectionHeader(stringResource(R.string.tab_albums)) }
                 items(albums, key = { "al_${it.id}" }) { album ->
                     ListItem(
                         headlineContent = { Text(album.name, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        supportingContent = { Text("${album.artist ?: "未知艺术家"} · ${album.songCount} 首歌曲", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        supportingContent = { Text((album.artist ?: stringResource(R.string.unknown_artist)) + " · " + stringResource(R.string.song_count, album.songCount), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         leadingContent = {
                             AsyncImage(
                                 model = repo.client.coverUri(album.coverArt, 200),
@@ -160,7 +162,7 @@ fun SearchScreen(
                 }
             }
             if (songs.isNotEmpty()) {
-                item { SectionHeader("歌曲") }
+                item { SectionHeader(stringResource(R.string.tab_songs)) }
                 items(songs, key = { "s_${it.id}" }) { song ->
                     SongRow(app, song) {
                         PlayerConnection.playSongs(songs, songs.indexOf(song), repo.client)
@@ -170,7 +172,7 @@ fun SearchScreen(
             if (artists.isEmpty() && albums.isEmpty() && songs.isEmpty()) {
                 item {
                     Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                        Text("没有找到相关内容", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.search_no_results), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -204,8 +206,8 @@ private fun GenreCard(app: MalenaApp, group: GenreUtils.GenreGroup, onClick: () 
             )
         }
         Column(Modifier.align(Alignment.CenterStart).padding(start = 16.dp)) {
-            Text(group.display, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-            Text("${group.songCount} 首歌曲", color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
+            Text(genreDisplayName(group.display), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text(stringResource(R.string.song_count, group.songCount), color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
         }
     }
 }
@@ -229,9 +231,9 @@ private fun GenreSongsScreen(app: MalenaApp, group: GenreUtils.GenreGroup, onBac
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.Rounded.ArrowBack, contentDescription = "返回")
+                Icon(Icons.Rounded.ArrowBack, contentDescription = stringResource(R.string.action_back))
             }
-            Text(group.display, style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp))
+            Text(genreDisplayName(group.display), style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp))
         }
         if (loading) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -246,7 +248,7 @@ private fun GenreSongsScreen(app: MalenaApp, group: GenreUtils.GenreGroup, onBac
             if (songs.isEmpty()) {
                 item {
                     Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                        Text("该流派暂无歌曲", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.genre_no_songs), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -264,3 +266,23 @@ private fun SectionHeader(title: String) {
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
     )
 }
+
+/** 流派白名单显示名本地化（GenreUtils 内部仍用中文名作键） */
+@androidx.compose.runtime.Composable
+private fun genreDisplayName(display: String): String = stringResource(
+    when (display) {
+        "摇滚" -> R.string.genre_rock
+        "古典" -> R.string.genre_classical
+        "流行" -> R.string.genre_pop
+        "新世纪" -> R.string.genre_new_age
+        "民谣" -> R.string.genre_folk
+        "歌剧" -> R.string.genre_opera
+        "迪斯科" -> R.string.genre_disco
+        "舞曲" -> R.string.genre_dance
+        "蓝调" -> R.string.genre_blues
+        "原声带" -> R.string.genre_soundtrack
+        "动漫" -> R.string.genre_anime
+        "电影" -> R.string.genre_film
+        else -> R.string.genre_none
+    }
+)

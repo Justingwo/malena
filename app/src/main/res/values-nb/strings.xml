@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_save">Lagre</string>
+    <string name="nav_home">Hjem</string>
+    <string name="nav_library">Bibliotek</string>
+    <string name="nav_search">Søk</string>
+    <string name="nav_settings">Innstillinger</string>
+    <string name="tab_songs">Spor</string>
+    <string name="tab_albums">Album</string>
+    <string name="tab_playlists">Spillelister</string>
+    <string name="star">Stjernemerk</string>
+    <string name="unstar">Fjern stjernemerking</string>
+    <string name="home_frequent">Ofte spilt</string>
+    <string name="home_recent">Nylig spilt</string>
+    <string name="home_starred">Stjernemerket</string>
+    <string name="login_username">Brukernavn</string>
+    <string name="login_password">Passord</string>
+    <string name="sort_name">Etter navn</string>
+    <string name="sort_newest">Nylig tillagt</string>
+    <string name="sort_frequent">Ofte spilt</string>
+    <string name="sort_random">Tilfeldig</string>
+    <string name="settings_server">Tjenere</string>
+    <string name="settings_network">Nettverk</string>
+    <string name="settings_unlimited">Ubegrenset</string>
+    <string name="settings_about">Om</string>
+    <string name="settings_version">versjon %1$s</string>
+    <string name="settings_licenses">Lisenser</string>
+    <string name="settings_project_homepage">Prosjekthjemmeside</string>
+</resources>

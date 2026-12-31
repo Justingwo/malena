@@ -12,7 +12,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import com.malena.app.MalenaApp
+import com.malena.app.R
 import com.malena.app.data.Song
 import com.malena.app.player.PlayerConnection
 import kotlinx.coroutines.delay
@@ -84,13 +86,13 @@ fun LyricsScreen(app: MalenaApp, onBack: () -> Unit) {
     }
 
     Column(Modifier.fillMaxSize().padding(16.dp)) {
-        DetailTopBar(meta?.title?.toString() ?: "歌词", onBack)
+        DetailTopBar(meta?.title?.toString() ?: stringResource(R.string.lyrics), onBack)
         when {
             loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
             lines.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("暂无歌词", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.lyrics_none), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             else -> LazyColumn(
                 state = listState,

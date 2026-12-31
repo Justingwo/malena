@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_save">حفظ</string>
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_library">المكتبة</string>
+    <string name="nav_search">بحث</string>
+    <string name="nav_settings">الإعدادات</string>
+    <string name="tab_songs"></string>
+    <string name="tab_albums"></string>
+    <string name="tab_playlists">قائمتان تشغيل</string>
+    <string name="star">مميز</string>
+    <string name="unstar">ازل التمييز</string>
+    <string name="home_frequent">مشغل كثيرا</string>
+    <string name="home_recent">شغل حديثا</string>
+    <string name="home_starred">موسوم</string>
+    <string name="login_username">إسم المستخدم</string>
+    <string name="login_password">كلمة المرور</string>
+    <string name="sort_name">حسب الاسم</string>
+    <string name="sort_newest">أضيف حديثا</string>
+    <string name="sort_frequent">مشغل كثيرا</string>
+    <string name="sort_random">عشوائي</string>
+    <string name="settings_server">السيرفرات</string>
+    <string name="settings_network">الشبكة</string>
+    <string name="settings_unlimited">غير محدود</string>
+    <string name="settings_about">حول</string>
+    <string name="settings_version">الإصدار %1$s</string>
+    <string name="settings_licenses">الرخص</string>
+    <string name="settings_project_homepage">موقع المشروع</string>
+</resources>

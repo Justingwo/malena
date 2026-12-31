@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_delete">Löschen</string>
+    <string name="action_download">Herunterladen</string>
+    <string name="action_save">Speichern</string>
+    <string name="nav_home">Startseite</string>
+    <string name="nav_library">Bibliothek</string>
+    <string name="nav_search">Suche</string>
+    <string name="nav_settings">Einstellungen</string>
+    <string name="tab_songs">Lieder</string>
+    <string name="tab_albums">Alben</string>
+    <string name="tab_playlists">Wiedergabelisten</string>
+    <string name="album_count">{count</string>
+    <string name="song_count">{count</string>
+    <string name="star">Markieren</string>
+    <string name="unstar">Markierung entfernen</string>
+    <string name="home_frequent">Häufig abgespielt</string>
+    <string name="home_recent">Kürzlich abgespielt</string>
+    <string name="home_starred">Favoriten</string>
+    <string name="home_shuffle">Zufall</string>
+    <string name="login_username">Nutzername</string>
+    <string name="login_password">Passwort</string>
+    <string name="shuffle_play">Zufall</string>
+    <string name="sort_name">Nach Name</string>
+    <string name="sort_newest">Kürzlich hinzugefügt</string>
+    <string name="sort_frequent">Häufig abgespielt</string>
+    <string name="sort_random">Zufällig</string>
+    <string name="settings_server">Server</string>
+    <string name="settings_network">Netzwerk</string>
+    <string name="settings_stream_format">Bevorzugtes Streaming-Format</string>
+    <string name="settings_server_default">Server-Standard verwenden</string>
+    <string name="settings_unlimited">Unbegrenzt</string>
+    <string name="settings_about">Über</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_licenses">Lizenzen</string>
+    <string name="settings_project_homepage">Projektseite</string>
+    <string name="settings_support">Den Entwickler unterstützen</string>
+</resources>

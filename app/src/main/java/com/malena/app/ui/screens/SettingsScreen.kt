@@ -30,7 +30,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import com.malena.app.MalenaApp
+import com.malena.app.R
 import kotlinx.coroutines.launch
 
 private const val DONATE_ADDRESS = "0x29740029786C508627b083e6fc0B48AFE9bd6C76"
@@ -59,36 +61,36 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             Text(
-                "设置",
+                stringResource(R.string.nav_settings),
                 style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp),
                 modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
             )
 
-            SectionHeader("服务器")
+            SectionHeader(stringResource(R.string.settings_server))
             // 只显示服务器地址，不显示名称和绿点（对齐 Flutter）
             ListItem(
-                headlineContent = { Text(config?.address ?: "未连接") },
+                headlineContent = { Text(config?.address ?: stringResource(R.string.settings_not_connected)) },
                 leadingContent = { Icon(Icons.Rounded.CloudQueue, null) },
             )
             SectionDivider()
 
-            SectionHeader("网络")
+            SectionHeader(stringResource(R.string.settings_network))
             SettingRow(
-                icon = Icons.Outlined.AudioFile, title = "首选流媒体格式",
+                icon = Icons.Outlined.AudioFile, title = stringResource(R.string.settings_stream_format),
                 value = when (streamFormat) {
-                    "" -> "服务器默认"
+                    "" -> stringResource(R.string.settings_server_default)
                     else -> streamFormat.uppercase()
                 },
             ) { showFormat = true }
             SettingRow(
-                icon = Icons.Rounded.Speed, title = "最大比特率",
-                value = if (maxBitRate == 0) "无限制" else "$maxBitRate kbps",
+                icon = Icons.Rounded.Speed, title = stringResource(R.string.settings_max_bitrate),
+                value = if (maxBitRate == 0) stringResource(R.string.settings_unlimited) else "$maxBitRate kbps",
             ) { showBitrate = true }
             SectionDivider()
 
-            SectionHeader("个性化")
+            SectionHeader(stringResource(R.string.settings_personalization))
             SettingRow(
-                icon = Icons.Outlined.Palette, title = "主题",
+                icon = Icons.Outlined.Palette, title = stringResource(R.string.settings_theme),
                 value = when (themeMode) {
                     "apple" -> "Apple"
                     "spotify" -> "Spotify"
@@ -96,30 +98,30 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
                 },
             ) { showTheme = true }
             SettingRow(
-                icon = Icons.Rounded.MicNone, title = "歌词源",
+                icon = Icons.Rounded.MicNone, title = stringResource(R.string.settings_lyrics_source),
                 value = when (lyricsSource) {
                     "lrclib" -> "LRCLIB"
-                    "off" -> "关闭"
-                    else -> "服务器"
+                    "off" -> stringResource(R.string.action_close)
+                    else -> stringResource(R.string.settings_server)
                 },
             ) { showLyrics = true }
             SectionDivider()
 
-            SectionHeader("关于")
+            SectionHeader(stringResource(R.string.settings_about))
             ListItem(
-                headlineContent = { Text("Malena") },
+                headlineContent = { Text(stringResource(R.string.app_name)) },
                 leadingContent = { Icon(Icons.Outlined.Info, null) },
                 trailingContent = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("版本 1.2.0-kotlin", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.settings_version, "1.2.0-kotlin"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.width(4.dp))
                         Icon(Icons.Rounded.ChevronRight, null, modifier = Modifier.size(20.dp), tint = Color.Gray)
                     }
                 },
             )
-            SettingRow(icon = Icons.Rounded.Gavel, title = "许可", value = null) { showLicenses = true }
+            SettingRow(icon = Icons.Rounded.Gavel, title = stringResource(R.string.settings_licenses), value = null) { showLicenses = true }
             ListItem(
-                headlineContent = { Text("项目主页") },
+                headlineContent = { Text(stringResource(R.string.settings_project_homepage)) },
                 leadingContent = { Icon(Icons.Rounded.Home, null) },
                 trailingContent = {
                     Icon(Icons.Rounded.OpenInNew, null, modifier = Modifier.size(20.dp), tint = Color.Gray)
@@ -129,7 +131,7 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
                 },
             )
             ListItem(
-                headlineContent = { Text("支持开发者") },
+                headlineContent = { Text(stringResource(R.string.settings_support)) },
                 leadingContent = { Icon(Icons.Rounded.FavoriteBorder, null) },
                 trailingContent = {
                     Icon(Icons.Rounded.ChevronRight, null, modifier = Modifier.size(20.dp), tint = Color.Gray)
@@ -149,7 +151,7 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
                     ) {
                         Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("退出当前账户", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.settings_logout), fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 Spacer(Modifier.height(32.dp))
@@ -160,7 +162,7 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
 
     if (showTheme) {
         ChoiceDialog(
-            title = "主题",
+            title = stringResource(R.string.settings_theme),
             options = listOf("material3" to "Material 3", "apple" to "Apple", "spotify" to "Spotify"),
             current = themeMode,
             onDismiss = { showTheme = false },
@@ -168,24 +170,24 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
     }
     if (showLyrics) {
         ChoiceDialog(
-            title = "歌词源",
-            options = listOf("server" to "服务器", "lrclib" to "LRCLIB", "off" to "关闭"),
+            title = stringResource(R.string.settings_lyrics_source),
+            options = listOf("server" to stringResource(R.string.settings_server), "lrclib" to "LRCLIB", "off" to stringResource(R.string.action_close)),
             current = lyricsSource,
             onDismiss = { showLyrics = false },
         ) { v -> scope.launch { repo.setLyricsSource(v) }; showLyrics = false }
     }
     if (showFormat) {
         ChoiceDialog(
-            title = "首选流媒体格式",
-            options = listOf("" to "服务器默认", "mp3" to "MP3", "opus" to "OPUS", "ogg" to "OGG"),
+            title = stringResource(R.string.settings_stream_format),
+            options = listOf("" to stringResource(R.string.settings_server_default), "mp3" to "MP3", "opus" to "OPUS", "ogg" to "OGG"),
             current = streamFormat,
             onDismiss = { showFormat = false },
         ) { v -> scope.launch { repo.setStreamFormat(v) }; showFormat = false }
     }
     if (showBitrate) {
         ChoiceDialog(
-            title = "最大比特率",
-            options = listOf("0" to "无限制", "128" to "128 kbps", "192" to "192 kbps", "256" to "256 kbps", "320" to "320 kbps"),
+            title = stringResource(R.string.settings_max_bitrate),
+            options = listOf("0" to stringResource(R.string.settings_unlimited), "128" to "128 kbps", "192" to "192 kbps", "256" to "256 kbps", "320" to "320 kbps"),
             current = maxBitRate.toString(),
             onDismiss = { showBitrate = false },
         ) { v -> scope.launch { repo.setMaxBitRate(v.toIntOrNull() ?: 0) }; showBitrate = false }
@@ -194,21 +196,21 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
         AlertDialog(
             onDismissRequest = { showLicenses = false },
             shape = RoundedCornerShape(28.dp),
-            title = { Text("许可") },
+            title = { Text(stringResource(R.string.settings_licenses)) },
             text = {
-                Text("Malena is free software licensed under the GNU General Public License v3.0. Based on Subtracks.")
+                Text(stringResource(R.string.license_text))
             },
-            confirmButton = { TextButton(onClick = { showLicenses = false }) { Text("关闭") } },
+            confirmButton = { TextButton(onClick = { showLicenses = false }) { Text(stringResource(R.string.action_close)) } },
         )
     }
     if (showDonate) {
         AlertDialog(
             onDismissRequest = { showDonate = false },
             shape = RoundedCornerShape(28.dp),
-            title = { Text("支持开发者") },
+            title = { Text(stringResource(R.string.settings_support)) },
             text = {
                 Column {
-                    Text("Malena 是自由软件。如果它陪你听过好歌，欢迎用加密货币支持开发者继续维护。")
+                    Text(stringResource(R.string.donate_message))
                     Spacer(Modifier.height(16.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         CoinBadge("Ξ", "ETH", Color(0xFF627EEA))
@@ -222,20 +224,20 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
                         Text(DONATE_ADDRESS, fontFamily = FontFamily.Monospace, fontSize = 13.sp)
                     }
                     Spacer(Modifier.height(8.dp))
-                    Text("EVM 地址（以太坊及兼容链）")
+                    Text(stringResource(R.string.donate_evm))
                 }
             },
-            dismissButton = { TextButton(onClick = { showDonate = false }) { Text("关闭") } },
+            dismissButton = { TextButton(onClick = { showDonate = false }) { Text(stringResource(R.string.action_close)) } },
             confirmButton = {
                 Button(onClick = {
                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     cm.setPrimaryClip(ClipData.newPlainText("donate", DONATE_ADDRESS))
                     showDonate = false
-                    scope.launch { snackbar.showSnackbar("捐赠地址已复制") }
+                    scope.launch { snackbar.showSnackbar(context.getString(R.string.donate_copied)) }
                 }) {
                     Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("复制地址")
+                    Text(stringResource(R.string.donate_copy))
                 }
             },
         )
@@ -244,9 +246,9 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
         AlertDialog(
             onDismissRequest = { confirmLogout = false },
             shape = RoundedCornerShape(28.dp),
-            title = { Text("退出当前账户") },
-            text = { Text("确定要断开与服务器的连接吗？") },
-            dismissButton = { TextButton(onClick = { confirmLogout = false }) { Text("取消") } },
+            title = { Text(stringResource(R.string.settings_logout)) },
+            text = { Text(stringResource(R.string.settings_logout_confirm)) },
+            dismissButton = { TextButton(onClick = { confirmLogout = false }) { Text(stringResource(R.string.action_cancel)) } },
             confirmButton = {
                 TextButton(onClick = {
                     confirmLogout = false
@@ -254,7 +256,7 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
                         repo.clear()
                         onLogout()
                     }
-                }) { Text("退出") }
+                }) { Text(stringResource(R.string.action_exit)) }
             },
         )
     }
@@ -335,6 +337,6 @@ private fun ChoiceDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }

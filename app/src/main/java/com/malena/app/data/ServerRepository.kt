@@ -1,6 +1,7 @@
 package com.malena.app.data
 
 import android.content.Context
+import com.malena.app.R
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -26,7 +27,7 @@ class ServerRepository(private val context: Context) {
         val MAX_BITRATE = stringPreferencesKey("max_bitrate")
     }
 
-    val client = SubsonicClient()
+    val client = SubsonicClient(context)
 
     private val _configFlow = MutableStateFlow<ServerConfig?>(null)
     val configFlow: kotlinx.coroutines.flow.StateFlow<ServerConfig?> = _configFlow
@@ -184,13 +185,13 @@ class ServerRepository(private val context: Context) {
 
     suspend fun getAlbum(id: String): Pair<Album, List<Song>> {
         val root = client.get("getAlbum", mapOf("id" to id))
-        val albumNode = root.first("album") ?: throw SubsonicException(-1, "专辑不存在")
+        val albumNode = root.first("album") ?: throw SubsonicException(-1, context.getString(R.string.error_album_missing))
         return albumNode.toAlbum() to albumNode.all("song").map { it.toSong() }
     }
 
     suspend fun getArtist(id: String): Pair<Artist, List<Album>> {
         val root = client.get("getArtist", mapOf("id" to id))
-        val artistNode = root.first("artist") ?: throw SubsonicException(-1, "艺术家不存在")
+        val artistNode = root.first("artist") ?: throw SubsonicException(-1, context.getString(R.string.error_artist_missing))
         val artist = Artist(
             id = artistNode.attrs["id"] ?: id,
             name = artistNode.attrs["name"] ?: "",

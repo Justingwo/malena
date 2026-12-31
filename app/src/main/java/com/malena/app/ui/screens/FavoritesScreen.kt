@@ -22,7 +22,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import androidx.compose.ui.res.stringResource
 import com.malena.app.MalenaApp
+import com.malena.app.R
 import com.malena.app.data.StarredData
 import com.malena.app.player.PlayerConnection
 
@@ -55,8 +57,8 @@ fun FavoritesScreen(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(Icons.Rounded.Favorite, null, tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.3f), modifier = Modifier.size(48.dp))
                 Spacer(Modifier.height(8.dp))
-                Text("还没有收藏", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f))
-                Text("在歌曲或专辑上长按即可收藏", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f))
+                Text(stringResource(R.string.no_favorites), color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f))
+                Text(stringResource(R.string.no_favorites_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f))
             }
         }
         return
@@ -64,12 +66,12 @@ fun FavoritesScreen(
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {
         error?.let {
-            item { Text("加载失败: $it", Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error) }
+            item { Text(stringResource(R.string.load_failed, it), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error) }
         }
 
         if (data.songs.isNotEmpty()) {
             item {
-                Text("歌曲", Modifier.padding(horizontal = 16.dp, vertical = 6.dp), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.tab_songs), Modifier.padding(horizontal = 16.dp, vertical = 6.dp), style = MaterialTheme.typography.titleMedium)
             }
             items(data.songs, key = { "s" + it.id }) { song ->
                 ListItem(
@@ -94,7 +96,7 @@ fun FavoritesScreen(
 
         if (data.albums.isNotEmpty()) {
             item {
-                Text("专辑", Modifier.padding(horizontal = 16.dp, vertical = 6.dp), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.tab_albums), Modifier.padding(horizontal = 16.dp, vertical = 6.dp), style = MaterialTheme.typography.titleMedium)
             }
             item {
                 LazyVerticalGrid(
@@ -117,7 +119,7 @@ fun FavoritesScreen(
                             Spacer(Modifier.height(4.dp))
                             Text(album.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
                             Text(
-                                album.artist ?: "未知艺术家",
+                                album.artist ?: stringResource(R.string.unknown_artist),
                                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
@@ -130,12 +132,12 @@ fun FavoritesScreen(
 
         if (data.artists.isNotEmpty()) {
             item {
-                Text("艺术家", Modifier.padding(horizontal = 16.dp, vertical = 6.dp), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.tab_artists), Modifier.padding(horizontal = 16.dp, vertical = 6.dp), style = MaterialTheme.typography.titleMedium)
             }
             items(data.artists, key = { "r" + it.id }) { artist ->
                 ListItem(
                     headlineContent = { Text(artist.name) },
-                    supportingContent = { Text("${artist.albumCount} 张专辑") },
+                    supportingContent = { Text(stringResource(R.string.album_count, artist.albumCount)) },
                     leadingContent = { Icon(Icons.Rounded.Person, null, tint = MaterialTheme.colorScheme.primary) },
                     modifier = Modifier.clickable { onOpenArtist(artist.id) },
                 )

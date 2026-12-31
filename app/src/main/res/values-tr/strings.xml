@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_save">Kaydet</string>
+    <string name="nav_home">Giriş</string>
+    <string name="nav_library">Kütüphane</string>
+    <string name="nav_search">Arama</string>
+    <string name="nav_settings">Ayarlar</string>
+    <string name="tab_songs">Şarkılar</string>
+    <string name="tab_albums">Albümler</string>
+    <string name="tab_playlists">Çalma Listeleri</string>
+    <string name="star">Yıldızla</string>
+    <string name="unstar">Yıldızı Kaldır</string>
+    <string name="home_frequent">Sık Dinlenenler</string>
+    <string name="home_recent">Yeni Dinleneler</string>
+    <string name="home_starred">Yıldızlı</string>
+    <string name="login_username">Kullanıcı Adı</string>
+    <string name="login_password">Şifre</string>
+    <string name="sort_name">İsme göre</string>
+    <string name="sort_newest">Son Eklenenler</string>
+    <string name="sort_frequent">Sık Dinlenenler</string>
+    <string name="sort_random">Rastgele</string>
+    <string name="settings_server">Sunucular</string>
+    <string name="settings_network">Ağ</string>
+    <string name="settings_unlimited">Sınırsız</string>
+    <string name="settings_about">Hakkında</string>
+    <string name="settings_version">sürüm %1$s</string>
+    <string name="settings_licenses">Lisanslar</string>
+    <string name="settings_project_homepage">Proje Ana Sayfası</string>
+</resources>

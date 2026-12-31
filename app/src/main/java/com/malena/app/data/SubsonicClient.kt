@@ -1,6 +1,8 @@
 package com.malena.app.data
 
+import android.content.Context
 import android.util.Xml
+import com.malena.app.R
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -50,7 +52,11 @@ private fun parse(stream: InputStream): XmlNode {
 }
 
 /** Subsonic API 客户端：鉴权（token = md5(password + salt)）+ XML 请求 */
-class SubsonicClient {
+class SubsonicClient(private val context: Context? = null) {
+
+    private fun str(id: Int, vararg args: Any?): String =
+        context?.getString(id, *args) ?: id.toString()
+
 
     var config: ServerConfig? = null
 
@@ -69,7 +75,7 @@ class SubsonicClient {
             .joinToString("") { "%02x".format(it) }
 
     private fun authParams(): MutableMap<String, String> {
-        val c = config ?: throw SubsonicException(-1, "未配置服务器")
+        val c = config ?: throw SubsonicException(-1, str(R.string.error_no_server))
         val p = mutableMapOf(
             "u" to c.username,
             "v" to "1.13.0",
@@ -87,8 +93,8 @@ class SubsonicClient {
     }
 
     fun uri(method: String, extra: Map<String, String?> = emptyMap(), extraList: List<Pair<String, String?>> = emptyList()): okhttp3.HttpUrl {
-        val c = config ?: throw SubsonicException(-1, "未配置服务器")
-        val base = c.address.toHttpUrlOrNull() ?: throw SubsonicException(-1, "服务器地址无效: ${c.address}")
+        val c = config ?: throw SubsonicException(-1, str(R.string.error_no_server))
+        val base = c.address.toHttpUrlOrNull() ?: throw SubsonicException(-1, str(R.string.error_bad_address, c.address))
         val path = base.encodedPath.trimEnd('/') + "/rest/" + method + ".view"
         val b = base.newBuilder().encodedPath(path)
         authParams().forEach { (k, v) -> b.addQueryParameter(k, v) }
@@ -131,7 +137,7 @@ class SubsonicClient {
                     val err = root.first("error")
                     throw SubsonicException(
                         err?.attrs?.get("code")?.toIntOrNull() ?: -1,
-                        err?.attrs?.get("message") ?: "未知错误",
+                        err?.attrs?.get("message") ?: str(R.string.error_unknown),
                     )
                 }
                 root
@@ -162,7 +168,7 @@ class SubsonicClient {
                 }
                 if (!tmp.renameTo(target)) {
                     tmp.delete()
-                    throw SubsonicException(-1, "下载保存失败")
+                    throw SubsonicException(-1, str(R.string.error_download_save))
                 }
             }
         }

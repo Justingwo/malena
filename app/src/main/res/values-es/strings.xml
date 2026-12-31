@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_delete">Borrar</string>
+    <string name="action_download">Descargar</string>
+    <string name="action_save">Enviar</string>
+    <string name="nav_home">Casa</string>
+    <string name="nav_library">Biblioteca</string>
+    <string name="nav_search">Buscar</string>
+    <string name="nav_settings">Entorno</string>
+    <string name="tab_songs">Canciones</string>
+    <string name="tab_albums">Álbumes</string>
+    <string name="tab_playlists">Listas de reproducción</string>
+    <string name="star">Favorito</string>
+    <string name="unstar">Retirar favorito</string>
+    <string name="home_frequent">Jugado Frecuentemente</string>
+    <string name="home_recent">Recientemente Jugado</string>
+    <string name="home_starred">Estrellas</string>
+    <string name="home_shuffle">Reproducir aleatoriamente</string>
+    <string name="login_username">Nombre de usuario</string>
+    <string name="login_password">La contraseña</string>
+    <string name="shuffle_play">Reproducir aleatoriamente</string>
+    <string name="sort_name">Por Nombre</string>
+    <string name="sort_newest">Recientemente Añadido</string>
+    <string name="sort_frequent">Jugado Frecuentemente</string>
+    <string name="sort_random">Aleatorio</string>
+    <string name="settings_server">Servidores</string>
+    <string name="settings_network">Sitio</string>
+    <string name="settings_unlimited">Ilimitados</string>
+    <string name="settings_about">Información</string>
+    <string name="settings_version">versión %1$s</string>
+    <string name="settings_licenses">Licencias</string>
+    <string name="settings_project_homepage">Página de inicio del proyecto</string>
+</resources>

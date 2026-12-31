@@ -28,7 +28,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import coil.compose.AsyncImage
+import androidx.compose.ui.res.stringResource
 import com.malena.app.MalenaApp
+import com.malena.app.R
 import com.malena.app.data.Album
 import com.malena.app.data.Playlist
 import com.malena.app.data.Song
@@ -39,7 +41,7 @@ import kotlinx.coroutines.launch
 fun DetailTopBar(title: String, onBack: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(4.dp)) {
         IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回")
+            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.action_back))
         }
         Text(
             title,
@@ -74,7 +76,7 @@ fun AddToPlaylistDialog(app: MalenaApp, songs: List<Song>, onDismiss: () -> Unit
                 repo.addToPlaylist(pl.id, songs.map { it.id })
                 onDismiss()
             } catch (e: Exception) {
-                error = "添加失败: ${e.message}"
+                error = app.getString(R.string.add_failed, e.message)
             }
         }
     }
@@ -85,7 +87,7 @@ fun AddToPlaylistDialog(app: MalenaApp, songs: List<Song>, onDismiss: () -> Unit
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, null, tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(8.dp))
-                    Text("添加到播放列表（${songs.size} 首）", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.add_to_playlist_count, songs.size), style = MaterialTheme.typography.titleMedium)
                 }
                 Spacer(Modifier.height(12.dp))
                 if (loading) {
@@ -97,15 +99,15 @@ fun AddToPlaylistDialog(app: MalenaApp, songs: List<Song>, onDismiss: () -> Unit
                         items(playlists, key = { it.id }) { pl ->
                             ListItem(
                                 headlineContent = { Text(pl.name, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                                supportingContent = { Text("${pl.songCount} 首") },
+                                supportingContent = { Text(stringResource(R.string.song_count_short, pl.songCount)) },
                                 modifier = Modifier.clickable { addTo(pl) },
                             )
                         }
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { showCreate = !showCreate }) { Text("新建播放列表") }
-                    TextButton(onClick = onDismiss) { Text("取消") }
+                    TextButton(onClick = { showCreate = !showCreate }) { Text(stringResource(R.string.new_playlist)) }
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
                 }
                 if (showCreate) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -113,7 +115,7 @@ fun AddToPlaylistDialog(app: MalenaApp, songs: List<Song>, onDismiss: () -> Unit
                             value = newName,
                             onValueChange = { newName = it },
                             modifier = Modifier.weight(1f),
-                            placeholder = { Text("列表名称") },
+                            placeholder = { Text(stringResource(R.string.playlist_name_hint)) },
                             singleLine = true,
                         )
                         Button(
@@ -126,14 +128,14 @@ fun AddToPlaylistDialog(app: MalenaApp, songs: List<Song>, onDismiss: () -> Unit
                                             repo.addToPlaylist(id, songs.map { it.id })
                                             onDismiss()
                                         } else {
-                                            error = "创建失败"
+                                            error = app.getString(R.string.create_failed)
                                         }
                                     } catch (e: Exception) {
-                                        error = "创建失败: ${e.message}"
+                                        error = app.getString(R.string.create_failed_detail, e.message)
                                     }
                                 }
                             },
-                        ) { Text("创建") }
+                        ) { Text(stringResource(R.string.action_create)) }
                     }
                 }
                 error?.let {
@@ -157,18 +159,18 @@ fun SongActionMenu(
 ) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         DropdownMenuItem(
-            text = { Text(if (downloaded) "已下载" else "下载") },
+            text = { Text(if (downloaded) stringResource(R.string.action_downloaded) else stringResource(R.string.action_download)) },
             leadingIcon = { Icon(if (downloaded) Icons.Rounded.DownloadDone else Icons.Rounded.Download, null) },
             onClick = { if (!downloaded) onDownload(); onDismiss() },
             enabled = !downloaded,
         )
         DropdownMenuItem(
-            text = { Text("添加到播放列表") },
+            text = { Text(stringResource(R.string.add_to_playlist)) },
             leadingIcon = { Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, null) },
             onClick = { onAddToPlaylist(); onDismiss() },
         )
         DropdownMenuItem(
-            text = { Text(if (starred) "取消收藏" else "收藏") },
+            text = { Text(if (starred) stringResource(R.string.unstar) else stringResource(R.string.star)) },
             leadingIcon = { Icon(if (starred) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, null) },
             onClick = { onToggleStar(); onDismiss() },
         )
@@ -203,7 +205,7 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
     }
 
     Column(Modifier.fillMaxSize()) {
-        DetailTopBar(album?.name ?: "专辑", onBack)
+        DetailTopBar(album?.name ?: stringResource(R.string.tab_albums), onBack)
         album?.let { a ->
             Row(Modifier.padding(horizontal = 16.dp)) {
                 AsyncImage(
@@ -215,16 +217,16 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
                 )
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.align(Alignment.CenterVertically)) {
-                    Text(a.artist ?: "未知艺术家", style = MaterialTheme.typography.titleLarge,
+                    Text(a.artist ?: stringResource(R.string.unknown_artist), style = MaterialTheme.typography.titleLarge,
                         modifier = if (a.artistId != null) Modifier.clickable { onOpenArtist(a.artistId) } else Modifier)
-                    if (a.year != null) Text("${a.year} 年", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f))
-                    Text("${a.songCount} 首 · ${a.duration / 60} 分钟", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f))
+                    if (a.year != null) Text(stringResource(R.string.year_label, a.year), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f))
+                    Text(stringResource(R.string.album_meta, a.songCount, a.duration / 60), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f))
                 }
             }
         }
         Spacer(Modifier.height(8.dp))
         if (error != null) {
-            Text("加载失败: $error", Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
+            Text(stringResource(R.string.load_failed, error), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
         }
         LazyColumn(Modifier.fillMaxSize()) {
             items(songs, key = { it.id }) { song ->
@@ -241,7 +243,7 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
                                 if (inProgress) {
                                     CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                                 } else if (downloaded) {
-                                    Icon(Icons.Rounded.DownloadDone, contentDescription = "已下载", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Rounded.DownloadDone, contentDescription = stringResource(R.string.action_downloaded), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                                 }
                                 Spacer(Modifier.width(4.dp))
                                 Text(formatDuration(song.duration), fontSize = 12.sp, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f))
@@ -285,7 +287,7 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
 @Composable
 fun ArtistDetailScreen(app: MalenaApp, artistId: String, onBack: () -> Unit, onOpenAlbum: (String) -> Unit) {
     val repo = app.serverRepository
-    var name by remember { mutableStateOf("艺术家") }
+    var name by remember { mutableStateOf(stringResource(R.string.tab_artists)) }
     var albums by remember { mutableStateOf<List<Album>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -301,7 +303,7 @@ fun ArtistDetailScreen(app: MalenaApp, artistId: String, onBack: () -> Unit, onO
 
     Column(Modifier.fillMaxSize()) {
         DetailTopBar(name, onBack)
-        if (error != null) Text("加载失败: $error", Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
+        if (error != null) Text(stringResource(R.string.load_failed, error), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp)) {
             items(albums, key = { it.id }) { album ->
                 Row(Modifier.fillMaxWidth().clickable { onOpenAlbum(album.id) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -345,15 +347,15 @@ fun PlaylistDetailScreen(app: MalenaApp, playlistId: String, onBack: () -> Unit)
 
     Column(Modifier.fillMaxSize()) {
         DetailTopBar(
-            "播放列表",
+            stringResource(R.string.tab_playlists),
             onBack,
             actions = {
                 IconButton(onClick = { confirmDelete = true }) {
-                    Icon(Icons.Rounded.DeleteForever, contentDescription = "删除播放列表", tint = MaterialTheme.colorScheme.error)
+                    Icon(Icons.Rounded.DeleteForever, contentDescription = stringResource(R.string.delete_playlist), tint = MaterialTheme.colorScheme.error)
                 }
             },
         )
-        if (error != null) Text("加载失败: $error", Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
+        if (error != null) Text(stringResource(R.string.load_failed, error), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
         LazyColumn(Modifier.fillMaxSize()) {
             itemsIndexed(songs, key = { i, s -> "${s.id}_$i" }) { index, song ->
                 val downloaded = downloads.any { it.song.id == song.id }
@@ -375,7 +377,7 @@ fun PlaylistDetailScreen(app: MalenaApp, playlistId: String, onBack: () -> Unit)
                             if (inProgress) {
                                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                             } else if (downloaded) {
-                                Icon(Icons.Rounded.DownloadDone, contentDescription = "已下载", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Rounded.DownloadDone, contentDescription = stringResource(R.string.action_downloaded), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                             }
                         },
                         modifier = Modifier.combinedClickable(
@@ -385,7 +387,7 @@ fun PlaylistDetailScreen(app: MalenaApp, playlistId: String, onBack: () -> Unit)
                     )
                     DropdownMenu(expanded = menuFor == song, onDismissRequest = { menuFor = null }) {
                         DropdownMenuItem(
-                            text = { Text(if (downloaded) "已下载" else "下载") },
+                            text = { Text(if (downloaded) stringResource(R.string.action_downloaded) else stringResource(R.string.action_download)) },
                             onClick = {
                                 menuFor = null
                                 if (!downloaded) scope.launch { dm.download(song, repo.client) }
@@ -393,14 +395,14 @@ fun PlaylistDetailScreen(app: MalenaApp, playlistId: String, onBack: () -> Unit)
                             enabled = !downloaded,
                         )
                         DropdownMenuItem(
-                            text = { Text("添加到播放列表") },
+                            text = { Text(stringResource(R.string.add_to_playlist)) },
                             onClick = {
                                 menuFor = null
                                 addToPlFor = listOf(song)
                             },
                         )
                         DropdownMenuItem(
-                            text = { Text("从本列表移除") },
+                            text = { Text(stringResource(R.string.remove_from_playlist)) },
                             onClick = {
                                 menuFor = null
                                 scope.launch {
@@ -426,8 +428,8 @@ fun PlaylistDetailScreen(app: MalenaApp, playlistId: String, onBack: () -> Unit)
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("删除播放列表") },
-            text = { Text("确定删除这个播放列表吗？此操作不可撤销。") },
+            title = { Text(stringResource(R.string.delete_playlist)) },
+            text = { Text(stringResource(R.string.delete_playlist_confirm)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
@@ -439,9 +441,9 @@ fun PlaylistDetailScreen(app: MalenaApp, playlistId: String, onBack: () -> Unit)
                             error = e.message
                         }
                     }
-                }) { Text("删除", color = MaterialTheme.colorScheme.error) }
+                }) { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("取消") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }

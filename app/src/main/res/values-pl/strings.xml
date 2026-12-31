@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_save">Zapisz</string>
+    <string name="nav_home">Strona główna</string>
+    <string name="nav_library">Kolekcja</string>
+    <string name="nav_search">Wyszukaj</string>
+    <string name="nav_settings">Ustawienia</string>
+    <string name="tab_songs">Utworów</string>
+    <string name="tab_albums">Albumów</string>
+    <string name="tab_playlists">Playlist</string>
+    <string name="star">Ulubione</string>
+    <string name="unstar">Usuń ulubione</string>
+    <string name="home_frequent">Często odtwarzane</string>
+    <string name="home_recent">Ostatnio odtwarzane</string>
+    <string name="home_starred">Ulubione</string>
+    <string name="login_username">Nazwa użytkownika</string>
+    <string name="login_password">Hasło</string>
+    <string name="sort_name">Wg nazwy</string>
+    <string name="sort_newest">Ostatnio dodane</string>
+    <string name="sort_frequent">Często odtwarzane</string>
+    <string name="sort_random">Losowo</string>
+    <string name="settings_server">Serwery</string>
+    <string name="settings_network">Sieć</string>
+    <string name="settings_unlimited">Bez ograniczeń</string>
+    <string name="settings_about">Informacje o projekcie</string>
+    <string name="settings_version">wersja %1$s</string>
+    <string name="settings_licenses">Licencje</string>
+    <string name="settings_project_homepage">Strona główna projektu</string>
+</resources>

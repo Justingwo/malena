@@ -24,7 +24,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import androidx.compose.ui.res.stringResource
 import com.malena.app.MalenaApp
+import com.malena.app.R
 import com.malena.app.data.Album
 import com.malena.app.data.Artist
 import com.malena.app.data.Playlist
@@ -45,10 +47,10 @@ fun LibraryScreen(
     var tab by remember { mutableIntStateOf(0) }
     // 底部导航图标对齐 Flutter：自制 PNG（assets/home.png 等），选中用填充版，24dp
     val tabs = listOf(
-        Triple("首页", com.malena.app.R.drawable.nav_home, com.malena.app.R.drawable.nav_home_fill),
-        Triple("媒体库", com.malena.app.R.drawable.nav_library, com.malena.app.R.drawable.nav_library_fill),
-        Triple("搜索", com.malena.app.R.drawable.nav_search, com.malena.app.R.drawable.nav_search_fill),
-        Triple("设置", com.malena.app.R.drawable.nav_settings, com.malena.app.R.drawable.nav_settings_fill),
+        Triple(stringResource(R.string.nav_home), com.malena.app.R.drawable.nav_home, com.malena.app.R.drawable.nav_home_fill),
+        Triple(stringResource(R.string.nav_library), com.malena.app.R.drawable.nav_library, com.malena.app.R.drawable.nav_library_fill),
+        Triple(stringResource(R.string.nav_search), com.malena.app.R.drawable.nav_search, com.malena.app.R.drawable.nav_search_fill),
+        Triple(stringResource(R.string.nav_settings), com.malena.app.R.drawable.nav_settings, com.malena.app.R.drawable.nav_settings_fill),
     )
     Scaffold(
         bottomBar = {
@@ -103,10 +105,10 @@ private fun LibraryTabs(
     onOpenPlaylist: (String) -> Unit,
 ) {
     var tab by remember { mutableIntStateOf(0) }
-    val labels = listOf("歌曲", "专辑", "播放列表", "艺术家")
+    val labels = listOf(stringResource(R.string.tab_songs), stringResource(R.string.tab_albums), stringResource(R.string.tab_playlists), stringResource(R.string.tab_artists))
     Column(Modifier.fillMaxSize()) {
         Text(
-            "媒体库",
+            stringResource(R.string.nav_library),
             style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp),
             modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
         )
@@ -162,7 +164,7 @@ private fun SongsTab(app: MalenaApp) {
         ) {
             Icon(Icons.Rounded.Shuffle, contentDescription = null)
             Spacer(Modifier.width(8.dp))
-            Text("随机播放")
+            Text(stringResource(R.string.shuffle_play))
         }
     }
 }
@@ -221,8 +223,8 @@ fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit) {
     var listType by remember { mutableStateOf("alphabeticalByName") }
     val scope = rememberCoroutineScope()
     val typeLabels = listOf(
-        "alphabeticalByName" to "名称", "newest" to "最新添加",
-        "recent" to "最近播放", "frequent" to "最常播放", "random" to "随机",
+        "alphabeticalByName" to stringResource(R.string.sort_name), "newest" to stringResource(R.string.sort_newest),
+        "recent" to stringResource(R.string.home_recent), "frequent" to stringResource(R.string.sort_frequent), "random" to stringResource(R.string.sort_random),
     )
 
     LaunchedEffect(listType) {
@@ -260,7 +262,7 @@ fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit) {
                     },
                     supportingContent = {
                         Text(
-                            "${album.artist ?: "未知艺术家"} · ${album.songCount} 首歌曲",
+                            (album.artist ?: stringResource(R.string.unknown_artist)) + " · " + stringResource(R.string.song_count, album.songCount),
                             maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                     },
@@ -293,7 +295,7 @@ fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit) {
                                     } catch (_: Exception) { }
                                     loadingMore = false
                                 }
-                            }) { Text("加载更多") }
+                            }) { Text(stringResource(R.string.action_load_more)) }
                         }
                     }
                 }
@@ -319,7 +321,7 @@ fun ArtistsTab(app: MalenaApp, onOpenArtist: (String) -> Unit) {
         items(artists, key = { it.id }) { artist ->
             ListItem(
                 headlineContent = { Text(artist.name, fontWeight = FontWeight.Bold) },
-                supportingContent = { Text("${artist.albumCount} 张专辑") },
+                supportingContent = { Text(stringResource(R.string.album_count, artist.albumCount)) },
                 leadingContent = {
                     Icon(Icons.Rounded.Person, null, tint = MaterialTheme.colorScheme.primary)
                 },
@@ -353,14 +355,14 @@ fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
             if (playlists.isEmpty()) {
                 item {
                     Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                        Text("还没有播放列表，点右下角新建", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.no_playlists), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
             items(playlists, key = { it.id }) { pl ->
                 ListItem(
                     headlineContent = { Text(pl.name, fontWeight = FontWeight.Bold) },
-                    supportingContent = { Text("${pl.songCount} 首歌曲") },
+                    supportingContent = { Text(stringResource(R.string.song_count, pl.songCount)) },
                     leadingContent = {
                         AsyncImage(
                             model = repo.client.coverUri(pl.coverArt, 200),
@@ -379,7 +381,7 @@ fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
             shape = RoundedCornerShape(16.dp),
         ) {
-            Icon(Icons.Rounded.Add, contentDescription = "新建播放列表")
+            Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.new_playlist))
         }
     }
 
@@ -387,12 +389,12 @@ fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
         AlertDialog(
             onDismissRequest = { showCreate = false },
             shape = RoundedCornerShape(28.dp),
-            title = { Text("新建播放列表") },
+            title = { Text(stringResource(R.string.new_playlist)) },
             text = {
                 OutlinedTextField(
                     value = newName,
                     onValueChange = { newName = it },
-                    placeholder = { Text("列表名称") },
+                    placeholder = { Text(stringResource(R.string.playlist_name_hint)) },
                     singleLine = true,
                 )
             },
@@ -410,9 +412,9 @@ fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
                             } catch (_: Exception) { }
                         }
                     },
-                ) { Text("创建") }
+                ) { Text(stringResource(R.string.action_create)) }
             },
-            dismissButton = { TextButton(onClick = { showCreate = false }) { Text("取消") } },
+            dismissButton = { TextButton(onClick = { showCreate = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }

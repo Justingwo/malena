@@ -15,7 +15,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import com.malena.app.MalenaApp
+import com.malena.app.R
 import com.malena.app.data.ServerConfig
 import kotlinx.coroutines.launch
 import java.net.URI
@@ -37,9 +39,9 @@ fun LoginScreen(app: MalenaApp, onDone: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("Malena", fontSize = 40.sp, fontWeight = FontWeight.W600, color = MaterialTheme.colorScheme.primary)
+        Text(stringResource(R.string.app_name), fontSize = 40.sp, fontWeight = FontWeight.W600, color = MaterialTheme.colorScheme.primary)
         Text(
-            "Subsonic / Navidrome 音乐播放器",
+            stringResource(R.string.login_subtitle),
             fontSize = 14.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -47,7 +49,7 @@ fun LoginScreen(app: MalenaApp, onDone: () -> Unit) {
 
         OutlinedTextField(
             value = address, onValueChange = { address = it },
-            label = { Text("服务器地址 (http://...)") },
+            label = { Text(stringResource(R.string.login_address)) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             shape = RoundedCornerShape(28.dp),
@@ -56,7 +58,7 @@ fun LoginScreen(app: MalenaApp, onDone: () -> Unit) {
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(
             value = username, onValueChange = { username = it },
-            label = { Text("用户名") },
+            label = { Text(stringResource(R.string.login_username)) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             shape = RoundedCornerShape(28.dp),
@@ -64,7 +66,7 @@ fun LoginScreen(app: MalenaApp, onDone: () -> Unit) {
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(
             value = password, onValueChange = { password = it },
-            label = { Text("密码") },
+            label = { Text(stringResource(R.string.login_password)) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             shape = RoundedCornerShape(28.dp),
@@ -82,7 +84,7 @@ fun LoginScreen(app: MalenaApp, onDone: () -> Unit) {
         OutlinedButton(
             onClick = {
                 if (address.isBlank() || username.isBlank() || password.isBlank()) {
-                    error = "请填写完整信息"
+                    error = app.getString(R.string.login_fill_all)
                     return@OutlinedButton
                 }
                 testing = true
@@ -102,7 +104,7 @@ fun LoginScreen(app: MalenaApp, onDone: () -> Unit) {
                         repo.save(cfg)
                         onDone()
                     } catch (e: Exception) {
-                        error = "连接失败: ${e.message}"
+                        error = app.getString(R.string.login_connect_failed, e.message)
                     }
                     testing = false
                 }
@@ -117,7 +119,7 @@ fun LoginScreen(app: MalenaApp, onDone: () -> Unit) {
             } else {
                 Icon(Icons.AutoMirrored.Rounded.Login, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("保存", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.action_save), fontSize = 15.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
