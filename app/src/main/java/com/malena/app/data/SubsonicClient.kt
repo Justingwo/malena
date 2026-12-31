@@ -83,13 +83,14 @@ class SubsonicClient {
         return p
     }
 
-    fun uri(method: String, extra: Map<String, String?> = emptyMap()): okhttp3.HttpUrl {
+    fun uri(method: String, extra: Map<String, String?> = emptyMap(), extraList: List<Pair<String, String?>> = emptyList()): okhttp3.HttpUrl {
         val c = config ?: throw SubsonicException(-1, "未配置服务器")
         val base = c.address.toHttpUrlOrNull() ?: throw SubsonicException(-1, "服务器地址无效: ${c.address}")
         val path = base.encodedPath.trimEnd('/') + "/rest/" + method + ".view"
         val b = base.newBuilder().encodedPath(path)
         authParams().forEach { (k, v) -> b.addQueryParameter(k, v) }
         extra.forEach { (k, v) -> if (v != null) b.addQueryParameter(k, v) }
+        extraList.forEach { (k, v) -> if (v != null) b.addQueryParameter(k, v) }
         return b.build()
     }
 
@@ -99,8 +100,8 @@ class SubsonicClient {
     fun coverUri(coverArt: String?, size: Int = 500): String? =
         coverArt?.let { uri("getCoverArt", mapOf("id" to it, "size" to size.toString())).toString() }
 
-    suspend fun get(method: String, extra: Map<String, String?> = emptyMap()): XmlNode {
-        val url = uri(method, extra)
+    suspend fun get(method: String, extra: Map<String, String?> = emptyMap(), extraList: List<Pair<String, String?>> = emptyList()): XmlNode {
+        val url = uri(method, extra, extraList)
         val req = Request.Builder().url(url).build()
         return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             http.newCall(req).execute().use { resp ->
@@ -119,4 +120,23 @@ class SubsonicClient {
     }
 
     suspend fun ping(): XmlNode = get("ping")
+
+    /** 流式下载歌曲到本地文件（先写临时文件再改名，避免半截文件） */
+    suspend fun downloadToFile(songId: String, target: java.io.File) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val url = uri("stream", mapOf("id" to songId))
+            val req = Request.Builder().url(url).build()
+            http.newCall(req).execute().use { resp ->
+                if (!resp.isSuccessful) throw SubsonicException(-1, "HTTP ${resp.code}")
+                val tmp = java.io.File(target.absolutePath + ".tmp")
+                resp.body!!.byteStream().use { input ->
+                    tmp.outputStream().use { output -> input.copyTo(output) }
+                }
+                if (!tmp.renameTo(target)) {
+                    tmp.delete()
+                    throw SubsonicException(-1, "下载保存失败")
+                }
+            }
+        }
+    }
 }

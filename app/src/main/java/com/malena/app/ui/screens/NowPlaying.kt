@@ -115,14 +115,19 @@ fun NowPlayingBar(app: MalenaApp, onOpen: () -> Unit) {
     }
 }
 
-/** 正在播放页：大封面 + 进度 + 控制 */
+/** 正在播放页：大封面 + 进度 + 控制 + 队列入口 */
 @Composable
 fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
     val state = rememberPlayerState(app)
     val controller = PlayerConnection.controller
+    var showQueue by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        DetailTopBar("正在播放", onBack)
+        DetailTopBar("正在播放", onBack, actions = {
+            IconButton(onClick = { showQueue = true }) {
+                Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = "播放队列")
+            }
+        })
         Spacer(Modifier.weight(0.5f))
         AsyncImage(
             model = state.artwork,
@@ -174,5 +179,16 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
             }
         }
         Spacer(Modifier.height(24.dp))
+    }
+
+    if (showQueue) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { showQueue = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            Surface(color = MaterialTheme.colorScheme.background) {
+                QueueScreen(onClose = { showQueue = false })
+            }
+        }
     }
 }

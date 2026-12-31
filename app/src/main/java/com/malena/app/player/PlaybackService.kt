@@ -6,19 +6,40 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.cache.CacheDataSource
+import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
+import androidx.media3.datasource.cache.SimpleCache
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.MediaController
+import androidx.media3.session.MediaSession
+import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionToken
+import com.malena.app.data.DownloadManager
 import com.malena.app.data.Song
 import com.malena.app.data.SubsonicClient
+import java.io.File
 
-/** 播放服务：Media3 MediaSessionService + ExoPlayer，带通知栏媒体控制 */
-class PlaybackService : androidx.media3.session.MediaSessionService() {
+/** 播放服务：Media3 MediaSessionService + ExoPlayer，带通知栏媒体控制与流式缓存 */
+class PlaybackService : MediaSessionService() {
 
-    private var session: androidx.media3.session.MediaSession? = null
+    private var session: MediaSession? = null
+    private var cache: SimpleCache? = null
 
     override fun onCreate() {
         super.onCreate()
-        val player = androidx.media3.exoplayer.ExoPlayer.Builder(this)
+        // 边下边播缓存：最多 256MB，超出自动淘汰最久未用
+        cache = SimpleCache(
+            File(cacheDir, "stream_cache"),
+            LeastRecentlyUsedCacheEvictor(256L * 1024 * 1024),
+            androidx.media3.database.StandaloneDatabaseProvider(this),
+        )
+        val dataSourceFactory = CacheDataSource.Factory()
+            .setCache(cache!!)
+            .setUpstreamDataSourceFactory(DefaultDataSource.Factory(this))
+        val player = ExoPlayer.Builder(this)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(dataSourceFactory))
             .setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(androidx.media3.common.C.USAGE_MEDIA)
@@ -28,7 +49,7 @@ class PlaybackService : androidx.media3.session.MediaSessionService() {
             )
             .setHandleAudioBecomingNoisy(true)
             .build()
-        session = androidx.media3.session.MediaSession.Builder(this, player).build()
+        session = MediaSession.Builder(this, player).build()
     }
 
     override fun onGetSession(controllerInfo: androidx.media3.session.MediaSession.ControllerInfo) = session
@@ -39,6 +60,11 @@ class PlaybackService : androidx.media3.session.MediaSessionService() {
             release()
         }
         session = null
+        try {
+            cache?.release()
+        } catch (_: Exception) {
+        }
+        cache = null
         super.onDestroy()
     }
 }
@@ -80,12 +106,33 @@ object PlayerConnection {
         controller?.removeListener(listener)
     }
 
+    /** 组装 MediaItem：已下载的歌用本地文件，否则走服务器流（由 SimpleCache 边下边播） */
+    fun buildItem(song: Song, client: SubsonicClient): MediaItem {
+        val local = DownloadManager.instanceOrNull()?.localFile(song.id)
+        val uri = if (local != null) android.net.Uri.fromFile(local) else android.net.Uri.parse(client.streamUri(song.id))
+        return MediaItem.Builder()
+            .setMediaId(song.id)
+            .setUri(uri)
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(song.title)
+                    .setArtist(song.artist)
+                    .setAlbumTitle(song.album)
+                    .setArtworkUri(client.coverUri(song.coverArt)?.let { android.net.Uri.parse(it) })
+                    .build(),
+            )
+            .build()
+    }
+
     fun playSongs(songs: List<Song>, startIndex: Int, client: SubsonicClient) {
         val c = controller ?: return
+        val dm = DownloadManager.instanceOrNull()
         val items = songs.map { song ->
+            val local = dm?.localFile(song.id)
+            val uri = if (local != null) android.net.Uri.fromFile(local) else android.net.Uri.parse(client.streamUri(song.id))
             MediaItem.Builder()
                 .setMediaId(song.id)
-                .setUri(client.streamUri(song.id))
+                .setUri(uri)
                 .setMediaMetadata(
                     MediaMetadata.Builder()
                         .setTitle(song.title)
@@ -104,5 +151,26 @@ object PlayerConnection {
     fun togglePlayPause() {
         val c = controller ?: return
         if (c.isPlaying) c.pause() else c.play()
+    }
+
+    // ---------- 队列管理 ----------
+
+    fun queueItems(): List<MediaItem> =
+        controller?.let { c -> (0 until c.mediaItemCount).map { c.getMediaItemAt(it) } } ?: emptyList()
+
+    fun currentIndex(): Int = controller?.currentMediaItemIndex ?: 0
+
+    fun playIndex(index: Int) {
+        val c = controller ?: return
+        c.seekTo(index, 0)
+        c.play()
+    }
+
+    fun removeFromQueue(index: Int) {
+        controller?.removeMediaItem(index)
+    }
+
+    fun moveInQueue(from: Int, to: Int) {
+        controller?.moveMediaItem(from, to)
     }
 }

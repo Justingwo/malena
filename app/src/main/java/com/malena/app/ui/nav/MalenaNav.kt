@@ -40,6 +40,11 @@ fun MalenaNav(config: com.malena.app.data.ServerConfig?, loaded: Boolean) {
                         onOpenAlbum = { navController.navigate("album/$it") },
                         onOpenArtist = { navController.navigate("artist/$it") },
                         onOpenPlaylist = { navController.navigate("playlist/$it") },
+                        onLogout = {
+                            navController.navigate("login") {
+                                popUpTo("main") { inclusive = true }
+                            }
+                        },
                     )
                 }
                 NowPlayingBar(app = app, onOpen = { showNowPlaying = true })

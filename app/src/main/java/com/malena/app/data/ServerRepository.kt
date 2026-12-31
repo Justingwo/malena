@@ -123,6 +123,36 @@ class ServerRepository(private val context: Context) {
         return root.first("playlist")?.all("entry")?.map { it.toSong() } ?: emptyList()
     }
 
+    /** 新建播放列表，返回新列表 id */
+    suspend fun createPlaylist(name: String): String {
+        val root = client.get("createPlaylist", mapOf("name" to name))
+        return root.first("playlist")?.attrs?.get("id") ?: ""
+    }
+
+    suspend fun deletePlaylist(id: String) {
+        client.get("deletePlaylist", mapOf("id" to id))
+    }
+
+    /** 向播放列表追加歌曲（先取现有曲目再 updatePlaylist） */
+    suspend fun addToPlaylist(playlistId: String, songIds: List<String>) {
+        if (songIds.isEmpty()) return
+        val existing = getPlaylistSongs(playlistId)
+        val extraList = buildList {
+            add("playlistId" to playlistId)
+            existing.forEach { add("songIdToAdd" to it.id) }
+            songIds.forEach { add("songIdToAdd" to it) }
+        }
+        client.get("updatePlaylist", extraList = extraList)
+    }
+
+    /** 从播放列表移除指定位置的曲目（songIndex 为 getPlaylistSongs 中的下标） */
+    suspend fun removeFromPlaylist(playlistId: String, songIndex: Int) {
+        client.get(
+            "updatePlaylist",
+            extraList = listOf("playlistId" to playlistId, "songIndexToRemove" to songIndex.toString()),
+        )
+    }
+
     suspend fun search(query: String): Triple<List<Artist>, List<Album>, List<Song>> {
         val root = client.get("search3", mapOf("query" to query, "artistCount" to "10", "albumCount" to "20", "songCount" to "30"))
         val res = root.first("searchResult3")
