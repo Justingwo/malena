@@ -226,7 +226,7 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
         }
         Spacer(Modifier.height(8.dp))
         if (error != null) {
-            Text(stringResource(R.string.load_failed, error), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
+            Text(stringResource(R.string.load_failed, error.orEmpty()), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
         }
         LazyColumn(Modifier.fillMaxSize()) {
             items(songs, key = { it.id }) { song ->
@@ -287,7 +287,7 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
 @Composable
 fun ArtistDetailScreen(app: MalenaApp, artistId: String, onBack: () -> Unit, onOpenAlbum: (String) -> Unit) {
     val repo = app.serverRepository
-    var name by remember { mutableStateOf(stringResource(R.string.tab_artists)) }
+    var name by remember { mutableStateOf(app.getString(R.string.tab_artists)) }
     var albums by remember { mutableStateOf<List<Album>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -303,7 +303,7 @@ fun ArtistDetailScreen(app: MalenaApp, artistId: String, onBack: () -> Unit, onO
 
     Column(Modifier.fillMaxSize()) {
         DetailTopBar(name, onBack)
-        if (error != null) Text(stringResource(R.string.load_failed, error), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
+        if (error != null) Text(stringResource(R.string.load_failed, error.orEmpty()), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp)) {
             items(albums, key = { it.id }) { album ->
                 Row(Modifier.fillMaxWidth().clickable { onOpenAlbum(album.id) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -355,7 +355,7 @@ fun PlaylistDetailScreen(app: MalenaApp, playlistId: String, onBack: () -> Unit)
                 }
             },
         )
-        if (error != null) Text(stringResource(R.string.load_failed, error), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
+        if (error != null) Text(stringResource(R.string.load_failed, error.orEmpty()), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
         LazyColumn(Modifier.fillMaxSize()) {
             itemsIndexed(songs, key = { i, s -> "${s.id}_$i" }) { index, song ->
                 val downloaded = downloads.any { it.song.id == song.id }
