@@ -102,7 +102,7 @@ fun LyricsScreen(app: MalenaApp, onBack: () -> Unit) {
                     val active = i == currentIndex
                     Text(
                         line.text,
-                        fontSize = if (active) 24.sp else 17.sp,
+                        fontSize = if (active) 24.sp else 20.sp,
                         fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
                         color = if (active) MaterialTheme.colorScheme.primary
                         else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),

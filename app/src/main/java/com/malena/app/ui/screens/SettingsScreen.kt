@@ -15,7 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -59,7 +59,7 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             Text(
                 "设置",
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp),
                 modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
             )
 
@@ -67,27 +67,27 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
             // 只显示服务器地址，不显示名称和绿点（对齐 Flutter）
             ListItem(
                 headlineContent = { Text(config?.address ?: "未连接") },
-                leadingContent = { Icon(Icons.Filled.Cloud, null) },
+                leadingContent = { Icon(Icons.Rounded.CloudQueue, null) },
             )
             SectionDivider()
 
             SectionHeader("网络")
             SettingRow(
-                icon = Icons.Filled.AudioFile, title = "首选流媒体格式",
+                icon = Icons.Outlined.AudioFile, title = "首选流媒体格式",
                 value = when (streamFormat) {
                     "" -> "服务器默认"
                     else -> streamFormat.uppercase()
                 },
             ) { showFormat = true }
             SettingRow(
-                icon = Icons.Filled.Speed, title = "最大比特率",
+                icon = Icons.Rounded.Speed, title = "最大比特率",
                 value = if (maxBitRate == 0) "无限制" else "$maxBitRate kbps",
             ) { showBitrate = true }
             SectionDivider()
 
             SectionHeader("个性化")
             SettingRow(
-                icon = Icons.Filled.Palette, title = "主题",
+                icon = Icons.Outlined.Palette, title = "主题",
                 value = when (themeMode) {
                     "apple" -> "Apple"
                     "spotify" -> "Spotify"
@@ -95,7 +95,7 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
                 },
             ) { showTheme = true }
             SettingRow(
-                icon = Icons.Filled.MicNone, title = "歌词源",
+                icon = Icons.Rounded.MicNone, title = "歌词源",
                 value = when (lyricsSource) {
                     "lrclib" -> "LRCLIB"
                     "off" -> "关闭"
@@ -107,21 +107,21 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
             SectionHeader("关于")
             ListItem(
                 headlineContent = { Text("Malena") },
-                leadingContent = { Icon(Icons.Filled.Info, null) },
+                leadingContent = { Icon(Icons.Outlined.Info, null) },
                 trailingContent = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("版本 1.2.0-kotlin", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.width(4.dp))
-                        Icon(Icons.Filled.ChevronRight, null, modifier = Modifier.size(20.dp), tint = Color.Gray)
+                        Icon(Icons.Rounded.ChevronRight, null, modifier = Modifier.size(20.dp), tint = Color.Gray)
                     }
                 },
             )
-            SettingRow(icon = Icons.Filled.Gavel, title = "许可", value = null) { showLicenses = true }
+            SettingRow(icon = Icons.Rounded.Gavel, title = "许可", value = null) { showLicenses = true }
             ListItem(
                 headlineContent = { Text("项目主页") },
-                leadingContent = { Icon(Icons.Filled.Home, null) },
+                leadingContent = { Icon(Icons.Rounded.Home, null) },
                 trailingContent = {
-                    Icon(Icons.Filled.OpenInNew, null, modifier = Modifier.size(20.dp), tint = Color.Gray)
+                    Icon(Icons.Rounded.OpenInNew, null, modifier = Modifier.size(20.dp), tint = Color.Gray)
                 },
                 modifier = Modifier.clickable {
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Justingwo/malena")))
@@ -129,9 +129,9 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
             )
             ListItem(
                 headlineContent = { Text("支持开发者") },
-                leadingContent = { Icon(Icons.Filled.FavoriteBorder, null) },
+                leadingContent = { Icon(Icons.Rounded.FavoriteBorder, null) },
                 trailingContent = {
-                    Icon(Icons.Filled.ChevronRight, null, modifier = Modifier.size(20.dp), tint = Color.Gray)
+                    Icon(Icons.Rounded.ChevronRight, null, modifier = Modifier.size(20.dp), tint = Color.Gray)
                 },
                 modifier = Modifier.clickable { showDonate = true },
             )
@@ -146,7 +146,7 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
                         border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
                         contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(8.dp))
                         Text("退出当前账户", fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     }
@@ -232,7 +232,7 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
                     showDonate = false
                     scope.launch { snackbar.showSnackbar("捐赠地址已复制") }
                 }) {
-                    Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("复制地址")
                 }
@@ -301,7 +301,7 @@ private fun SettingRow(icon: ImageVector, title: String, value: String?, onClick
                     Text(value, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
                     Spacer(Modifier.width(4.dp))
                 }
-                Icon(Icons.Filled.ChevronRight, null, modifier = Modifier.size(20.dp), tint = Color.Gray)
+                Icon(Icons.Rounded.ChevronRight, null, modifier = Modifier.size(20.dp), tint = Color.Gray)
             }
         },
         modifier = Modifier.clickable { onClick() },

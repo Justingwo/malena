@@ -7,9 +7,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -81,7 +81,7 @@ fun SearchScreen(
     Column(Modifier.fillMaxSize()) {
         Text(
             "搜索",
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp),
             modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
         )
         TextField(
@@ -89,7 +89,7 @@ fun SearchScreen(
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             placeholder = { Text("搜索歌曲、专辑、艺术家") },
-            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
             singleLine = true,
             shape = RoundedCornerShape(28.dp),
             colors = TextFieldDefaults.colors(
@@ -126,7 +126,7 @@ fun SearchScreen(
                     ListItem(
                         headlineContent = { Text(artist.name, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         supportingContent = { Text("${artist.albumCount} 张专辑") },
-                        leadingContent = { Icon(Icons.Filled.Person, null, tint = MaterialTheme.colorScheme.primary) },
+                        leadingContent = { Icon(Icons.Rounded.Person, null, tint = MaterialTheme.colorScheme.primary) },
                         modifier = Modifier.clickable { onOpenArtist(artist.id) },
                     )
                 }
@@ -195,7 +195,7 @@ private fun GenreCard(app: MalenaApp, group: GenreUtils.GenreGroup, onClick: () 
             )
         }
         Column(Modifier.align(Alignment.CenterStart).padding(start = 16.dp)) {
-            Text(group.display, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text(group.display, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
             Text("${group.songCount} 首歌曲", color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
         }
     }
@@ -220,9 +220,9 @@ private fun GenreSongsScreen(app: MalenaApp, group: GenreUtils.GenreGroup, onBac
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.Filled.ArrowBack, contentDescription = "返回")
+                Icon(Icons.Rounded.ArrowBack, contentDescription = "返回")
             }
-            Text(group.display, style = MaterialTheme.typography.titleLarge)
+            Text(group.display, style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp))
         }
         if (loading) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }

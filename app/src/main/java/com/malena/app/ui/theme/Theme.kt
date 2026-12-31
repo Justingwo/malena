@@ -10,7 +10,12 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.ExperimentalTextApi
+import com.malena.app.R
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -68,14 +73,41 @@ private val MalenaShapes = Shapes(
     extraLarge = RoundedCornerShape(28.dp),
 )
 
+// 字体对齐 Flutter：GoogleSansFlex 可变字体（theme.dart fontFamily），字重走 wght 轴
+@OptIn(ExperimentalTextApi::class)
+private fun flexFont(weight: FontWeight) = Font(
+    R.font.google_sans_flex, weight,
+    variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
+)
+private val GoogleSansFlex = FontFamily(
+    flexFont(FontWeight.Normal), flexFont(FontWeight.Medium),
+    flexFont(FontWeight.SemiBold), flexFont(FontWeight.Bold),
+)
+
+private fun style(size: Int, weight: FontWeight, ls: Float, lh: Int) = TextStyle(
+    fontFamily = GoogleSansFlex, fontSize = size.sp, fontWeight = weight,
+    letterSpacing = ls.sp, lineHeight = lh.sp,
+)
+
+// 逐项对齐 Flutter Material3 TextTheme 默认值 + theme.dart 覆盖
+// （headline/title/label 加粗 w600、bodyMedium 行高 1.45；titleLarge 为 22，
+//  AppBar 的 24 由各页标题单独 copy，不进全局）
 private val MalenaTypography = Typography(
-    headlineMedium = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.W600, letterSpacing = (-0.5).sp),
-    headlineSmall = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.W600, letterSpacing = (-0.3).sp),
-    titleLarge = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.W600, letterSpacing = (-0.2).sp),
-    titleMedium = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.W600, letterSpacing = 0.1.sp),
-    bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 20.sp),
-    labelLarge = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.W600),
-    labelMedium = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.W500),
+    displayLarge = style(57, FontWeight.Normal, -0.25f, 64),
+    displayMedium = style(45, FontWeight.Normal, 0f, 52),
+    displaySmall = style(36, FontWeight.Normal, 0f, 44),
+    headlineLarge = style(32, FontWeight.Normal, 0f, 40),
+    headlineMedium = style(28, FontWeight.W600, -0.5f, 36),
+    headlineSmall = style(24, FontWeight.W600, -0.3f, 32),
+    titleLarge = style(22, FontWeight.W600, -0.2f, 28),
+    titleMedium = style(16, FontWeight.W600, 0.1f, 24),
+    titleSmall = style(14, FontWeight.Medium, 0.1f, 20),
+    bodyLarge = style(16, FontWeight.Normal, 0.5f, 24),
+    bodyMedium = TextStyle(fontFamily = GoogleSansFlex, fontSize = 14.sp, letterSpacing = 0.25.sp, lineHeight = 20.3.sp),
+    bodySmall = style(12, FontWeight.Normal, 0.4f, 16),
+    labelLarge = style(14, FontWeight.W600, 0.1f, 20),
+    labelMedium = style(12, FontWeight.Medium, 0.5f, 16),
+    labelSmall = style(11, FontWeight.Medium, 0.5f, 16),
 )
 
 @Composable

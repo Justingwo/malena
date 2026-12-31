@@ -5,17 +5,17 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.QueueMusic
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Repeat
-import androidx.compose.material.icons.filled.RepeatOne
-import androidx.compose.material.icons.filled.Shuffle
-import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material.icons.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Repeat
+import androidx.compose.material.icons.rounded.RepeatOne
+import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -120,7 +120,7 @@ fun NowPlayingBar(app: MalenaApp, onOpen: () -> Unit) {
                     Text(state.artist, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 IconButton(onClick = { PlayerConnection.togglePlayPause() }, modifier = Modifier.size(48.dp)) {
-                    Icon(if (state.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, contentDescription = "播放/暂停")
+                    Icon(if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, contentDescription = "播放/暂停", modifier = Modifier.size(28.dp))
                 }
             }
             if (state.durationMs > 0) {
@@ -153,7 +153,7 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         DetailTopBar("正在播放", onBack, actions = {
             IconButton(onClick = { showQueue = true }) {
-                Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = "播放队列")
+                Icon(Icons.Rounded.QueueMusic, contentDescription = "播放队列", modifier = Modifier.size(30.dp))
             }
         })
         Spacer(Modifier.weight(0.5f))
@@ -165,8 +165,8 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         )
         Spacer(Modifier.weight(0.5f))
-        Text(state.title.ifEmpty { "未在播放" }, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(state.artist, fontSize = 15.sp, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(state.title.ifEmpty { "未在播放" }, fontSize = 24.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(state.artist, fontSize = 16.sp, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(20.dp))
 
         if (state.durationMs > 0) {
@@ -204,24 +204,24 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
                 }
             }, modifier = Modifier.size(48.dp)) {
                 Icon(
-                    if (isStarred) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                    if (isStarred) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                     contentDescription = "收藏",
                     tint = if (isStarred) androidx.compose.ui.graphics.Color(0xFFE53935) else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
-                    modifier = Modifier.size(28.dp),
+                    modifier = Modifier.size(36.dp),
                 )
             }
             IconButton(onClick = { controller?.seekToPrevious() }, modifier = Modifier.size(56.dp)) {
-                Icon(Icons.Filled.SkipPrevious, contentDescription = "上一首", modifier = Modifier.size(40.dp))
+                Icon(Icons.Rounded.SkipPrevious, contentDescription = "上一首", modifier = Modifier.size(60.dp))
             }
-            FilledIconButton(onClick = { PlayerConnection.togglePlayPause() }, modifier = Modifier.size(72.dp)) {
+            FilledIconButton(onClick = { PlayerConnection.togglePlayPause() }, modifier = Modifier.size(90.dp)) {
                 Icon(
-                    if (state.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                    if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                     contentDescription = "播放/暂停",
-                    modifier = Modifier.size(40.dp),
+                    modifier = Modifier.size(52.dp),
                 )
             }
             IconButton(onClick = { controller?.seekToNext() }, modifier = Modifier.size(56.dp)) {
-                Icon(Icons.Filled.SkipNext, contentDescription = "下一首", modifier = Modifier.size(40.dp))
+                Icon(Icons.Rounded.SkipNext, contentDescription = "下一首", modifier = Modifier.size(60.dp))
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -238,7 +238,7 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
                 controller?.shuffleModeEnabled = shuffleOn
             }) {
                 Icon(
-                    Icons.Filled.Shuffle, contentDescription = "随机播放",
+                    Icons.Rounded.Shuffle, contentDescription = "随机播放", modifier = Modifier.size(30.dp),
                     tint = if (shuffleOn) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -248,14 +248,14 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
                 controller?.repeatMode = repeatMode
             }) {
                 Icon(
-                    if (repeatMode == 1) Icons.Filled.RepeatOne else Icons.Filled.Repeat,
-                    contentDescription = "循环",
+                    if (repeatMode == 1) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
+                    contentDescription = "循环", modifier = Modifier.size(30.dp),
                     tint = if (repeatMode != 0) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             IconButton(onClick = { showLyrics = true }) {
-                Icon(Icons.Filled.Mic, contentDescription = "歌词")
+                Icon(Icons.Rounded.Mic, contentDescription = "歌词", modifier = Modifier.size(30.dp))
             }
         }
         Spacer(Modifier.height(24.dp))

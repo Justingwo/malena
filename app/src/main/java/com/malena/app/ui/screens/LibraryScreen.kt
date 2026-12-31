@@ -7,13 +7,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -43,11 +43,12 @@ fun LibraryScreen(
     onOpenNowPlaying: () -> Unit,
 ) {
     var tab by remember { mutableIntStateOf(0) }
+    // 底部导航图标对齐 Flutter：自制 PNG（assets/home.png 等），选中用填充版，24dp
     val tabs = listOf(
-        "首页" to Icons.Filled.Home,
-        "媒体库" to Icons.Filled.LibraryMusic,
-        "搜索" to Icons.Filled.Search,
-        "设置" to Icons.Filled.Settings,
+        Triple("首页", com.malena.app.R.drawable.nav_home, com.malena.app.R.drawable.nav_home_fill),
+        Triple("媒体库", com.malena.app.R.drawable.nav_library, com.malena.app.R.drawable.nav_library_fill),
+        Triple("搜索", com.malena.app.R.drawable.nav_search, com.malena.app.R.drawable.nav_search_fill),
+        Triple("设置", com.malena.app.R.drawable.nav_settings, com.malena.app.R.drawable.nav_settings_fill),
     )
     Scaffold(
         bottomBar = {
@@ -57,11 +58,17 @@ fun LibraryScreen(
                     modifier = Modifier.height(72.dp),
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 ) {
-                    tabs.forEachIndexed { i, (label, icon) ->
+                    tabs.forEachIndexed { i, (label, icon, iconFill) ->
                         NavigationBarItem(
                             selected = tab == i,
                             onClick = { tab = i },
-                            icon = { Icon(icon, contentDescription = label) },
+                            icon = {
+                                Icon(
+                                    androidx.compose.ui.res.painterResource(if (tab == i) iconFill else icon),
+                                    contentDescription = label,
+                                    modifier = Modifier.size(24.dp),
+                                )
+                            },
                             label = { Text(label, fontSize = 12.sp, fontWeight = if (tab == i) FontWeight.W600 else FontWeight.W500) },
                         )
                     }
@@ -93,7 +100,7 @@ private fun LibraryTabs(
     Column(Modifier.fillMaxSize()) {
         Text(
             "媒体库",
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp),
             modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
         )
         TabRow(selectedTabIndex = tab) {
@@ -146,7 +153,7 @@ private fun SongsTab(app: MalenaApp) {
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
             shape = RoundedCornerShape(16.dp),
         ) {
-            Icon(Icons.Filled.Shuffle, contentDescription = null)
+            Icon(Icons.Rounded.Shuffle, contentDescription = null)
             Spacer(Modifier.width(8.dp))
             Text("随机播放")
         }
@@ -307,7 +314,7 @@ fun ArtistsTab(app: MalenaApp, onOpenArtist: (String) -> Unit) {
                 headlineContent = { Text(artist.name, fontWeight = FontWeight.Bold) },
                 supportingContent = { Text("${artist.albumCount} 张专辑") },
                 leadingContent = {
-                    Icon(Icons.Filled.Person, null, tint = MaterialTheme.colorScheme.primary)
+                    Icon(Icons.Rounded.Person, null, tint = MaterialTheme.colorScheme.primary)
                 },
                 modifier = Modifier.clickable { onOpenArtist(artist.id) },
             )
@@ -365,7 +372,7 @@ fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
             shape = RoundedCornerShape(16.dp),
         ) {
-            Icon(Icons.Filled.Add, contentDescription = "新建播放列表")
+            Icon(Icons.Rounded.Add, contentDescription = "新建播放列表")
         }
     }
 

@@ -5,10 +5,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -34,7 +34,7 @@ fun QueueScreen(onClose: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onClose) {
-                Icon(Icons.Filled.Close, contentDescription = "关闭")
+                Icon(Icons.Rounded.Close, contentDescription = "关闭")
             }
             Text("播放队列（${items.size} 首）", style = MaterialTheme.typography.titleMedium)
         }
@@ -66,7 +66,7 @@ fun QueueScreen(onClose: () -> Unit) {
                     },
                     leadingContent = {
                         Icon(
-                            Icons.Filled.MusicNote,
+                            Icons.Rounded.MusicNote,
                             null,
                             tint = if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f),
                         )
@@ -79,7 +79,7 @@ fun QueueScreen(onClose: () -> Unit) {
                                     refresh()
                                 }
                             }, enabled = index > 0) {
-                                Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "上移")
+                                Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = "上移")
                             }
                             IconButton(onClick = {
                                 if (index < items.size - 1) {
@@ -87,13 +87,13 @@ fun QueueScreen(onClose: () -> Unit) {
                                     refresh()
                                 }
                             }, enabled = index < items.size - 1) {
-                                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "下移")
+                                Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "下移")
                             }
                             IconButton(onClick = {
                                 PlayerConnection.removeFromQueue(index)
                                 refresh()
                             }) {
-                                Icon(Icons.Filled.Close, contentDescription = "移除")
+                                Icon(Icons.Rounded.Close, contentDescription = "移除")
                             }
                         }
                     },

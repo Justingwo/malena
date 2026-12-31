@@ -10,13 +10,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.DownloadDone
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
+import androidx.compose.material.icons.rounded.DeleteForever
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.DownloadDone
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -39,13 +39,13 @@ import kotlinx.coroutines.launch
 fun DetailTopBar(title: String, onBack: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(4.dp)) {
         IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回")
         }
         Text(
             title,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp),
             modifier = Modifier.weight(1f),
         )
         actions()
@@ -83,7 +83,7 @@ fun AddToPlaylistDialog(app: MalenaApp, songs: List<Song>, onDismiss: () -> Unit
         Surface(shape = RoundedCornerShape(16.dp)) {
             Column(Modifier.padding(16.dp).fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.AutoMirrored.Filled.PlaylistAdd, null, tint = MaterialTheme.colorScheme.primary)
+                    Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, null, tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(8.dp))
                     Text("添加到播放列表（${songs.size} 首）", style = MaterialTheme.typography.titleMedium)
                 }
@@ -158,18 +158,18 @@ fun SongActionMenu(
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         DropdownMenuItem(
             text = { Text(if (downloaded) "已下载" else "下载") },
-            leadingIcon = { Icon(if (downloaded) Icons.Filled.DownloadDone else Icons.Filled.Download, null) },
+            leadingIcon = { Icon(if (downloaded) Icons.Rounded.DownloadDone else Icons.Rounded.Download, null) },
             onClick = { if (!downloaded) onDownload(); onDismiss() },
             enabled = !downloaded,
         )
         DropdownMenuItem(
             text = { Text("添加到播放列表") },
-            leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, null) },
+            leadingIcon = { Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, null) },
             onClick = { onAddToPlaylist(); onDismiss() },
         )
         DropdownMenuItem(
             text = { Text(if (starred) "取消收藏" else "收藏") },
-            leadingIcon = { Icon(if (starred) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, null) },
+            leadingIcon = { Icon(if (starred) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, null) },
             onClick = { onToggleStar(); onDismiss() },
         )
     }
@@ -241,7 +241,7 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
                                 if (inProgress) {
                                     CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                                 } else if (downloaded) {
-                                    Icon(Icons.Filled.DownloadDone, contentDescription = "已下载", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Rounded.DownloadDone, contentDescription = "已下载", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                                 }
                                 Spacer(Modifier.width(4.dp))
                                 Text(formatDuration(song.duration), fontSize = 12.sp, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f))
@@ -349,7 +349,7 @@ fun PlaylistDetailScreen(app: MalenaApp, playlistId: String, onBack: () -> Unit)
             onBack,
             actions = {
                 IconButton(onClick = { confirmDelete = true }) {
-                    Icon(Icons.Filled.Delete, contentDescription = "删除播放列表", tint = MaterialTheme.colorScheme.error)
+                    Icon(Icons.Rounded.DeleteForever, contentDescription = "删除播放列表", tint = MaterialTheme.colorScheme.error)
                 }
             },
         )
@@ -375,7 +375,7 @@ fun PlaylistDetailScreen(app: MalenaApp, playlistId: String, onBack: () -> Unit)
                             if (inProgress) {
                                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                             } else if (downloaded) {
-                                Icon(Icons.Filled.DownloadDone, contentDescription = "已下载", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Rounded.DownloadDone, contentDescription = "已下载", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                             }
                         },
                         modifier = Modifier.combinedClickable(
