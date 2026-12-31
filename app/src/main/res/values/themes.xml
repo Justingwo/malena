@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- 系统栏颜色由 Theme.kt 按当前主题动态同步（状态栏透明、导航键=surfaceContainer），
+         这里只给启动期占位，避免写死颜色与主题不一致 -->
     <style name="Theme.Malena" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">#121212</item>
-        <item name="android:statusBarColor">#121212</item>
-        <item name="android:navigationBarColor">#121212</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 </resources>

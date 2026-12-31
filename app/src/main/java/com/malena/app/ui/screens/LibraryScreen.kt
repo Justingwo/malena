@@ -1,6 +1,7 @@
 package com.malena.app.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -57,10 +58,9 @@ fun LibraryScreen(
             // 对齐 Flutter 底部实测：播放条悬浮在导航栏上方（81dp），
             // 导航栏 72dp，系统安全区垫在最下方，三者纵向排布不重叠；
             // Scaffold 自动把总高度计入 content padding，内容不被挡。
-            Column(
-                Modifier.background(MaterialTheme.colorScheme.surfaceContainer)
-                    .navigationBarsPadding()
-            ) {
+            // playbar 背后不垫任何背景：整列透明，悬浮条直接透出页面内容；
+            // 只有导航栏与其下方系统导航键区域用 surfaceContainer（与系统导航键背景一致）
+            Column {
                 NowPlayingBar(app = app, onOpen = onOpenNowPlaying)
                 NavigationBar(
                     modifier = Modifier.height(72.dp),
@@ -82,10 +82,21 @@ fun LibraryScreen(
                         )
                     }
                 }
+                Box(
+                    Modifier.fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .navigationBarsPadding(),
+                )
             }
         },
     ) { padding ->
-        Box(Modifier.padding(padding)) {
+        // 内容只避开顶部与导航栏(72dp+系统区)，纵向延伸到 playbar 背后（对齐 Flutter extendBody）
+        Box(
+            Modifier.padding(
+                top = padding.calculateTopPadding(),
+                bottom = 72.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+            ),
+        ) {
             when (tab) {
                 0 -> HomeScreen(app, onOpenAlbum)
                 1 -> LibraryTabs(app, onOpenAlbum, onOpenArtist, onOpenPlaylist)
@@ -159,7 +170,8 @@ private fun SongsTab(app: MalenaApp) {
                     PlayerConnection.playSongs(songs.shuffled(), 0, repo.client)
                 }
             },
-            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+            modifier = Modifier.align(Alignment.BottomEnd)
+                .padding(end = 16.dp, bottom = if (rememberPlayerState(app).hasMedia) 104.dp else 16.dp),
             shape = RoundedCornerShape(16.dp),
         ) {
             Icon(Icons.Rounded.Shuffle, contentDescription = null)
@@ -179,15 +191,19 @@ fun SongRow(app: MalenaApp, song: Song, onClick: () -> Unit) {
         },
         supportingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                song.suffix?.let { suffix ->
-                    Surface(
-                        shape = RoundedCornerShape(4.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                // 音质 tag 对齐 Flutter AudioQualityBadge：透明底、primary 60% 透明 0.8dp 边框、
+                // 圆角4、内边距 h4/v1、右距6上距1、9sp 加粗 primary、文案「MP3 320K」
+                song.suffix?.takeIf { it.isNotEmpty() }?.let { suffix ->
+                    Box(
+                        Modifier.padding(top = 1.dp)
+                            .border(0.8.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f), RoundedCornerShape(4.dp))
+                            .padding(horizontal = 4.dp, vertical = 1.dp),
                     ) {
                         Text(
-                            suffix.uppercase(),
+                            if (song.bitRate != null) "${suffix.uppercase()} ${song.bitRate}K" else suffix.uppercase(),
                             fontSize = 9.sp, fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                            lineHeight = 9.9.sp,
+                            color = MaterialTheme.colorScheme.primary,
                         )
                     }
                     Spacer(Modifier.width(6.dp))
@@ -254,7 +270,7 @@ fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             return@Column
         }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
             items(albums, key = { it.id }) { album ->
                 ListItem(
                     headlineContent = {
@@ -317,7 +333,7 @@ fun ArtistsTab(app: MalenaApp, onOpenArtist: (String) -> Unit) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         return
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
         items(artists, key = { it.id }) { artist ->
             ListItem(
                 headlineContent = { Text(artist.name, fontWeight = FontWeight.Bold) },
@@ -378,7 +394,8 @@ fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
         }
         FloatingActionButton(
             onClick = { showCreate = true },
-            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+            modifier = Modifier.align(Alignment.BottomEnd)
+                .padding(end = 16.dp, bottom = if (rememberPlayerState(app).hasMedia) 104.dp else 16.dp),
             shape = RoundedCornerShape(16.dp),
         ) {
             Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.new_playlist))

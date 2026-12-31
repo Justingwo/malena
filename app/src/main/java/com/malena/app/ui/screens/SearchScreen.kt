@@ -136,7 +136,7 @@ fun SearchScreen(
             return@Column
         }
 
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
             if (artists.isNotEmpty()) {
                 item { SectionHeader(stringResource(R.string.tab_artists)) }
                 items(artists, key = { "a_${it.id}" }) { artist ->
@@ -245,7 +245,7 @@ private fun GenreSongsScreen(app: MalenaApp, group: GenreUtils.GenreGroup, onBac
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             return@Column
         }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
             items(songs, key = { it.id }) { song ->
                 SongRow(app, song) {
                     PlayerConnection.playSongs(songs, songs.indexOf(song), repo.client)

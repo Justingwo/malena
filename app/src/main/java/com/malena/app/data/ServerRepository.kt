@@ -321,5 +321,6 @@ class ServerRepository(private val context: Context) {
         coverArt = attrs["coverArt"],
         genre = attrs["genre"],
         suffix = attrs["suffix"],
+        bitRate = attrs["bitRate"]?.toIntOrNull(),
     )
 }

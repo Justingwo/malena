@@ -59,7 +59,7 @@ fun HomeScreen(app: MalenaApp, onOpenAlbum: (String) -> Unit) {
         loading = false
     }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
         item {
             Text(
                 stringResource(R.string.nav_home),

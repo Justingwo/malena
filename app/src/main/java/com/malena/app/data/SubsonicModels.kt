@@ -31,6 +31,7 @@ data class Song(
     val coverArt: String? = null,
     val genre: String? = null,
     val suffix: String? = null,
+    val bitRate: Int? = null,
 )
 
 data class Playlist(

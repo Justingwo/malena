@@ -50,7 +50,21 @@ class PlaybackService : MediaSessionService() {
             )
             .setHandleAudioBecomingNoisy(true)
             .build()
-        session = MediaSession.Builder(this, player).build()
+        // 通知栏适配：小图标用 ic_stat_name 白色剪影（对齐 Flutter audio_service），
+        // 点通知打开 MainActivity
+        setMediaNotificationProvider(
+            androidx.media3.session.DefaultMediaNotificationProvider(this).apply {
+                setSmallIcon(com.malena.app.R.drawable.ic_stat_name)
+            },
+        )
+        val sessionActivity = android.app.PendingIntent.getActivity(
+            this, 0,
+            android.content.Intent(this, com.malena.app.MainActivity::class.java),
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE,
+        )
+        session = MediaSession.Builder(this, player)
+            .setSessionActivity(sessionActivity)
+            .build()
     }
 
     override fun onGetSession(controllerInfo: androidx.media3.session.MediaSession.ControllerInfo) = session

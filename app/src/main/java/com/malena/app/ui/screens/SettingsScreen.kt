@@ -59,7 +59,7 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
     var confirmLogout by remember { mutableStateOf(false) }
 
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 96.dp)) {
             Text(
                 stringResource(R.string.nav_settings),
                 style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp),

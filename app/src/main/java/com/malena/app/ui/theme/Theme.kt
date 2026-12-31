@@ -8,6 +8,10 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -157,6 +161,22 @@ fun MalenaTheme(mode: String, content: @Composable () -> Unit) {
         "apple" -> if (dark) AppleDark else AppleLight
         "spotify" -> SpotifyColors
         else -> if (dark) DarkColors else LightColors
+    }
+    // 系统栏适配（对齐 Flutter systemOverlay）：状态栏透明、图标明暗跟随主题；
+    // 系统导航键背景 = app 导航栏容器色 surfaceContainer，图标明暗跟随主题。
+    // Spotify 恒为深色，其余跟随系统深浅。
+    val effectiveDark = mode == "spotify" || dark
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as android.app.Activity).window
+            window.statusBarColor = android.graphics.Color.TRANSPARENT
+            window.navigationBarColor = colors.surfaceContainer.toArgb()
+            WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = !effectiveDark
+                isAppearanceLightNavigationBars = !effectiveDark
+            }
+        }
     }
     MaterialTheme(colorScheme = colors, shapes = MalenaShapes, typography = MalenaTypography, content = content)
 }
