@@ -41,6 +41,20 @@ import com.malena.app.data.Song
 import com.malena.app.player.PlayerConnection
 import kotlinx.coroutines.launch
 
+
+@Composable
+private fun KeepAliveTabs(tab: Int, count: Int, content: @Composable (Int) -> Unit) {
+    val visited = remember { mutableStateListOf(tab) }
+    if (tab !in visited) visited.add(tab)
+    Box(Modifier.fillMaxSize()) {
+        for (i in 0 until count) {
+            if (i in visited) {
+                Box(if (i == tab) Modifier.fillMaxSize() else Modifier.size(0.dp)) { content(i) }
+            }
+        }
+    }
+}
+
 /** 主界面四页（对齐 Flutter）：首页 / 媒体库 / 搜索 / 设置，播放条悬浮在导航栏上方 */
 @Composable
 fun LibraryScreen(
@@ -121,11 +135,13 @@ fun LibraryScreen(
             ),
         ) {
             CompositionLocalProvider(LocalBottomOverlay provides playBarHeight) {
-            when (tab) {
-                0 -> HomeScreen(app, onOpenAlbum, onOpenArtist)
-                1 -> LibraryTabs(app, onOpenAlbum, onOpenArtist, onOpenPlaylist)
-                2 -> SearchScreen(app, onOpenAlbum, onOpenArtist)
-                3 -> SettingsScreen(app, onLogout)
+            KeepAliveTabs(tab, 4) { i ->
+                when (i) {
+                    0 -> HomeScreen(app, onOpenAlbum, onOpenArtist)
+                    1 -> LibraryTabs(app, onOpenAlbum, onOpenArtist, onOpenPlaylist)
+                    2 -> SearchScreen(app, onOpenAlbum, onOpenArtist)
+                    3 -> SettingsScreen(app, onLogout)
+                }
             }
             }
         }
@@ -163,11 +179,13 @@ private fun LibraryTabs(
             }
         }
         Box(Modifier.weight(1f)) {
-            when (tab) {
-                0 -> SongsTab(app, onOpenAlbum, onOpenArtist)
-                1 -> AlbumsTab(app, onOpenAlbum, onOpenArtist)
-                2 -> PlaylistsTab(app, onOpenPlaylist)
-                3 -> ArtistsTab(app, onOpenArtist)
+            KeepAliveTabs(tab, 4) { i ->
+                when (i) {
+                    0 -> SongsTab(app, onOpenAlbum, onOpenArtist)
+                    1 -> AlbumsTab(app, onOpenAlbum, onOpenArtist)
+                    2 -> PlaylistsTab(app, onOpenPlaylist)
+                    3 -> ArtistsTab(app, onOpenArtist)
+                }
             }
         }
     }
