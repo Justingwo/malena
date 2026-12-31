@@ -277,8 +277,8 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 )
                 Spacer(Modifier.width(16.dp))
-                Column(Modifier.align(Alignment.CenterVertically)) {
-                    Text(a.artist ?: stringResource(R.string.unknown_artist), style = MaterialTheme.typography.titleLarge,
+                Column(Modifier.weight(1f).align(Alignment.CenterVertically)) {
+                    Text(a.artist ?: stringResource(R.string.unknown_artist), style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         modifier = if (a.artistId != null) Modifier.clickable { onOpenArtist(a.artistId) } else Modifier)
                     if (a.year != null) Text(stringResource(R.string.year_label, a.year), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f))
                     Text(stringResource(R.string.album_meta, a.songCount, a.duration / 60), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f))
@@ -308,12 +308,12 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
             },
             modifier = Modifier.weight(1f).fillMaxWidth(),
         ) {
-        LazyColumn(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomOverlay.current + 12.dp)) {
             if (songs.isEmpty()) {
                 item { EmptyState(stringResource(R.string.state_empty_songs), fill = false) }
             }
-            items(songs, key = { it.id }) { song ->
-                val idx = songs.indexOf(song) + 1
+            itemsIndexed(songs, key = { i, song -> "${song.id}_$i" }) { index, song ->
+                val idx = index + 1
                 val downloaded = downloads.any { it.song.id == song.id }
                 val inProgress = downloading.contains(song.id)
                 ListItem(
@@ -332,7 +332,7 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
                         }
                     },
                     modifier = Modifier.combinedClickable(
-                        onClick = { PlayerConnection.playSongs(songs, songs.indexOf(song), repo.client) },
+                        onClick = { PlayerConnection.playSongs(songs, index, repo.client) },
                         onLongClick = { menuFor = song },
                     ),
                 )
@@ -351,7 +351,7 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
     }
 }
 
-/** 艺术家详情：图片/简介/相似歌手（getArtistInfo2）+ 操作排 + 专辑列表（长按底部菜单），下拉刷新 */
+/** 艺术家详情：圆形头像 + 简介/相似歌手 + 全部歌曲（不显示专辑列表） */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ArtistDetailScreen(
@@ -365,10 +365,9 @@ fun ArtistDetailScreen(
     val scope = rememberCoroutineScope()
     var artist by remember { mutableStateOf<com.malena.app.data.Artist?>(null) }
     var info by remember { mutableStateOf<ArtistInfo?>(null) }
-    var albums by remember { mutableStateOf<List<Album>>(emptyList()) }
     var allSongs by remember { mutableStateOf<List<Song>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
-    var menuFor by remember { mutableStateOf<Album?>(null) }
+    var menuFor by remember { mutableStateOf<Song?>(null) }
     var refreshing by remember { mutableStateOf(false) }
     var bioExpanded by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
@@ -377,14 +376,11 @@ fun ArtistDetailScreen(
         try {
             val (a, als) = repo.getArtist(artistId)
             artist = a
-            albums = als
             error = null
-            // 歌手信息失败（服务器无 Last.fm 数据等）不影响专辑列表
             info = try { repo.getArtistInfo(artistId) } catch (_: Exception) { null }
-            // 下载全部/播放全部需要全部歌曲：后台逐张专辑取
             allSongs = als.flatMap { album ->
                 try { repo.getAlbum(album.id).second } catch (_: Exception) { emptyList() }
-            }
+            }.distinctBy { it.id }
         } catch (e: Exception) {
             error = e.message
         }
@@ -398,11 +394,11 @@ fun ArtistDetailScreen(
         DetailActionRow(app, allSongs) {
             PlayerConnection.playSongs(allSongs, 0, repo.client)
         }
-        if (loading && albums.isEmpty()) {
+        if (loading && allSongs.isEmpty()) {
             LoadingState(Modifier.weight(1f))
             return@Column
         }
-        if (error != null && albums.isEmpty()) {
+        if (error != null && allSongs.isEmpty()) {
             ErrorState(error, onRetry = { scope.launch { loading = true; loadArtist() } }, modifier = Modifier.weight(1f))
             return@Column
         }
@@ -419,17 +415,36 @@ fun ArtistDetailScreen(
             modifier = Modifier.weight(1f).fillMaxWidth(),
         ) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomOverlay.current + 12.dp)) {
-            info?.imageUrl?.let { url ->
-                item {
+            item {
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
                     AsyncImage(
                         placeholder = painterResource(R.drawable.placeholder_thumb),
                         error = painterResource(R.drawable.placeholder_thumb),
-                        model = url,
+                        model = info?.imageUrl ?: repo.client.coverUri(artist?.coverArt, 400),
                         contentDescription = artist?.name,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxWidth().height(240.dp)
+                        modifier = Modifier.size(140.dp)
+                            .clip(androidx.compose.foundation.shape.CircleShape)
                             .background(MaterialTheme.colorScheme.surfaceVariant),
                     )
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        artist?.name ?: "",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (allSongs.isNotEmpty()) {
+                        Text(
+                            stringResource(R.string.song_count_short, allSongs.size),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
             info?.biography?.let { bio ->
@@ -492,57 +507,30 @@ fun ArtistDetailScreen(
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                                     )
-                                    if (sim.albumCount > 0) {
-                                        Text(
-                                            stringResource(R.string.album_count, sim.albumCount),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-            if (albums.isEmpty()) {
-                item { EmptyState(stringResource(R.string.state_empty_albums), fill = false) }
+            if (allSongs.isEmpty()) {
+                item { EmptyState(stringResource(R.string.state_empty_songs), fill = false) }
             }
-            items(albums, key = { it.id }) { album ->
-                Row(
-                    Modifier.fillMaxWidth()
-                        .combinedClickable(
-                            onClick = { onOpenAlbum(album.id) },
-                            onLongClick = { menuFor = album },
-                        )
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    AsyncImage(
-                        placeholder = painterResource(R.drawable.placeholder_thumb),
-                        error = painterResource(R.drawable.placeholder_thumb),
-                        model = repo.client.coverUri(album.coverArt, 200),
-                        contentDescription = album.name,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(56.dp).coverShadow(14.dp, 6.dp).clip(RoundedCornerShape(14.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant),
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    Column {
-                        Text(album.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        if (album.year != null) Text("${album.year}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f))
-                    }
+            itemsIndexed(allSongs, key = { i, song -> "${song.id}_$i" }) { index, song ->
+                SongRow(app, song, onLongClick = { menuFor = song }) {
+                    PlayerConnection.playSongs(allSongs, index, repo.client)
                 }
             }
         }
         }
     }
 
-    menuFor?.let { album ->
-        AlbumContextSheet(
+    menuFor?.let { song ->
+        SongContextSheet(
             app = app,
-            album = album,
+            song = song,
             onDismiss = { menuFor = null },
+            onOpenArtist = onOpenArtist,
             onOpenAlbum = onOpenAlbum,
         )
     }
@@ -604,7 +592,7 @@ fun PlaylistDetailScreen(
             onRefresh = { refreshing = true; reload++ },
             modifier = Modifier.weight(1f).fillMaxWidth(),
         ) {
-        LazyColumn(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomOverlay.current + 12.dp)) {
             if (songs.isEmpty()) {
                 item { EmptyState(stringResource(R.string.state_empty_songs), fill = false) }
             }
