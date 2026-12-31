@@ -169,7 +169,7 @@ private fun SongsTab(app: MalenaApp) {
     }
 }
 
-/** 歌曲行：封面 48 圆角14、歌名加粗、歌手副标题、时长+格式大写徽章 */
+/** 歌曲行：封面 48 圆角14、歌名加粗、副标题格式大写徽章在歌手前、右侧时长 */
 @Composable
 fun SongRow(app: MalenaApp, song: Song, onClick: () -> Unit) {
     val repo = app.serverRepository
@@ -178,18 +178,6 @@ fun SongRow(app: MalenaApp, song: Song, onClick: () -> Unit) {
             Text(song.title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         },
         supportingContent = {
-            Text(song.artist ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis)
-        },
-        leadingContent = {
-            AsyncImage(
-                model = repo.client.coverUri(song.coverArt, 200),
-                contentDescription = song.title,
-                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
-            )
-        },
-        trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 song.suffix?.let { suffix ->
                     Surface(
@@ -202,10 +190,22 @@ fun SongRow(app: MalenaApp, song: Song, onClick: () -> Unit) {
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
                         )
                     }
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(6.dp))
                 }
-                Text(formatDuration(song.duration), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(song.artist ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+        },
+        leadingContent = {
+            AsyncImage(
+                model = repo.client.coverUri(song.coverArt, 200),
+                contentDescription = song.title,
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+            )
+        },
+        trailingContent = {
+            Text(formatDuration(song.duration), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         },
         modifier = Modifier.clickable { onClick() },
     )

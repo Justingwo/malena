@@ -4,6 +4,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -107,14 +111,16 @@ fun SearchScreen(
             return@Column
         }
         if (!searched) {
-            // 流派卡片：圆角16横条高92、低饱和底色、右下角斜放代表封面、歌曲数
-            LazyColumn(
-                Modifier.fillMaxSize(),
+            // 流派卡片双列网格：圆角16高92、低饱和底色、右下角斜放代表封面、歌曲数
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 if (genreGroups.isEmpty()) {
-                    item {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
                         Text(
                             stringResource(R.string.genre_none),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -125,7 +131,7 @@ fun SearchScreen(
                 items(genreGroups, key = { it.display }) { group ->
                     GenreCard(app, group) { openGenre = group }
                 }
-                item { Spacer(Modifier.height(12.dp)) }
+                item(span = { GridItemSpan(maxLineSpan) }) { Spacer(Modifier.height(12.dp)) }
             }
             return@Column
         }
@@ -200,13 +206,13 @@ private fun GenreCard(app: MalenaApp, group: GenreUtils.GenreGroup, onClick: () 
         cover?.let {
             AsyncImage(
                 model = it, contentDescription = null, contentScale = ContentScale.Crop,
-                modifier = Modifier.size(84.dp).align(Alignment.BottomEnd)
-                    .offset(x = 10.dp, y = 14.dp).rotate(18f)
+                modifier = Modifier.size(64.dp).align(Alignment.BottomEnd)
+                    .offset(x = 8.dp, y = 12.dp).rotate(18f)
                     .clip(RoundedCornerShape(8.dp)),
             )
         }
-        Column(Modifier.align(Alignment.CenterStart).padding(start = 16.dp)) {
-            Text(genreDisplayName(group.display), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        Column(Modifier.align(Alignment.CenterStart).padding(start = 14.dp, end = 48.dp)) {
+            Text(genreDisplayName(group.display), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(stringResource(R.string.song_count, group.songCount), color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
         }
     }
