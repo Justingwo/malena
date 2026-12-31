@@ -300,8 +300,22 @@ class ServerRepository(private val context: Context) {
         )
     }
 
-    suspend fun search(query: String): Triple<List<Artist>, List<Album>, List<Song>> {
-        val root = client.get("search3", mapOf("query" to query, "artistCount" to "10", "albumCount" to "20", "songCount" to "30"))
+    /** 搜索（search3 分页：每类独立 count/offset，「查看更多」只翻该类，其余 count 传 0） */
+    suspend fun search(
+        query: String,
+        artistCount: Int = 10, artistOffset: Int = 0,
+        albumCount: Int = 20, albumOffset: Int = 0,
+        songCount: Int = 30, songOffset: Int = 0,
+    ): Triple<List<Artist>, List<Album>, List<Song>> {
+        val root = client.get(
+            "search3",
+            mapOf(
+                "query" to query,
+                "artistCount" to artistCount.toString(), "artistOffset" to artistOffset.toString(),
+                "albumCount" to albumCount.toString(), "albumOffset" to albumOffset.toString(),
+                "songCount" to songCount.toString(), "songOffset" to songOffset.toString(),
+            ),
+        )
         val res = root.first("searchResult3")
         val artists = res?.all("artist")?.map { Artist(it.attrs["id"] ?: "", it.attrs["name"] ?: "", it.attrs["albumCount"]?.toIntOrNull() ?: 0) } ?: emptyList()
         val albums = res?.all("album")?.map { it.toAlbum() } ?: emptyList()

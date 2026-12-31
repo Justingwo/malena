@@ -79,9 +79,7 @@ fun QueueScreen(onClose: () -> Unit) {
             }
         }
         if (entries.isEmpty()) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.queue_empty), color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f))
-            }
+            EmptyState(stringResource(R.string.queue_empty))
             return@Column
         }
         LazyColumn(Modifier.fillMaxSize(), state = listState) {

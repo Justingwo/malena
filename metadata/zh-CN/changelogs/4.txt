@@ -1,0 +1,5 @@
+Malena 1.3.0-kotlin（原生 Kotlin/Compose 版）
+- 收藏页歌曲行歌手前加音质徽章
+- 搜索结果：艺术家/专辑/歌曲每类「查看更多」分页
+- 各列表页统一加载/空/错误三态提示，错误可重试
+- Kotlin 版 F-Droid/fastlane metadata 与 README

@@ -71,9 +71,11 @@ fun AddToPlaylistDialog(app: MalenaApp, songs: List<Song>, onDismiss: () -> Unit
     var error by remember { mutableStateOf<String?>(null) }
     var showCreate by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
+    var reload by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(Unit) {
-        try { playlists = repo.getPlaylists() } catch (e: Exception) { error = e.message }
+    LaunchedEffect(reload) {
+        loading = true
+        try { playlists = repo.getPlaylists(); error = null } catch (e: Exception) { error = e.message }
         loading = false
     }
 
@@ -98,11 +100,14 @@ fun AddToPlaylistDialog(app: MalenaApp, songs: List<Song>, onDismiss: () -> Unit
                 }
                 Spacer(Modifier.height(12.dp))
                 if (loading) {
-                    Box(Modifier.fillMaxWidth().height(80.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
-                    }
+                    LoadingState(Modifier.height(120.dp))
+                } else if (error != null && playlists.isEmpty()) {
+                    ErrorState(error, onRetry = { reload++ }, modifier = Modifier.height(200.dp))
                 } else {
                     LazyColumn(Modifier.heightIn(max = 320.dp)) {
+                        if (playlists.isEmpty()) {
+                            item { EmptyState(stringResource(R.string.no_playlists), fill = false) }
+                        }
                         items(playlists, key = { it.id }) { pl ->
                             ListItem(
                                 headlineContent = { Text(pl.name, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -240,6 +245,7 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
     var error by remember { mutableStateOf<String?>(null) }
     var menuFor by remember { mutableStateOf<Song?>(null) }
     var refreshing by remember { mutableStateOf(false) }
+    var loading by remember { mutableStateOf(true) }
     val scope = rememberCoroutineScope()
 
     suspend fun loadAlbum() {
@@ -251,6 +257,7 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
         } catch (e: Exception) {
             error = e.message
         }
+        loading = false
     }
 
     LaunchedEffect(albumId) { loadAlbum() }
@@ -278,9 +285,15 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
         DetailActionRow(app, songs) {
             PlayerConnection.playSongs(songs, 0, repo.client)
         }
-        if (error != null) {
-            Text(stringResource(R.string.load_failed, error.orEmpty()), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
+        if (loading && songs.isEmpty()) {
+            LoadingState(Modifier.weight(1f))
+            return@Column
         }
+        if (error != null && songs.isEmpty()) {
+            ErrorState(error, onRetry = { scope.launch { loading = true; loadAlbum() } }, modifier = Modifier.weight(1f))
+            return@Column
+        }
+        error?.let { ErrorBanner(it, onRetry = { scope.launch { loadAlbum() } }) }
         MalenaPullRefresh(
             isRefreshing = refreshing,
             onRefresh = {
@@ -293,6 +306,9 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
             modifier = Modifier.weight(1f).fillMaxWidth(),
         ) {
         LazyColumn(Modifier.fillMaxSize()) {
+            if (songs.isEmpty()) {
+                item { EmptyState(stringResource(R.string.state_empty_songs), fill = false) }
+            }
             items(songs, key = { it.id }) { song ->
                 val idx = songs.indexOf(song) + 1
                 val downloaded = downloads.any { it.song.id == song.id }
@@ -352,6 +368,7 @@ fun ArtistDetailScreen(
     var menuFor by remember { mutableStateOf<Album?>(null) }
     var refreshing by remember { mutableStateOf(false) }
     var bioExpanded by remember { mutableStateOf(false) }
+    var loading by remember { mutableStateOf(true) }
 
     suspend fun loadArtist() {
         try {
@@ -368,6 +385,7 @@ fun ArtistDetailScreen(
         } catch (e: Exception) {
             error = e.message
         }
+        loading = false
     }
 
     LaunchedEffect(artistId) { loadArtist() }
@@ -377,7 +395,15 @@ fun ArtistDetailScreen(
         DetailActionRow(app, allSongs) {
             PlayerConnection.playSongs(allSongs, 0, repo.client)
         }
-        if (error != null) Text(stringResource(R.string.load_failed, error.orEmpty()), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
+        if (loading && albums.isEmpty()) {
+            LoadingState(Modifier.weight(1f))
+            return@Column
+        }
+        if (error != null && albums.isEmpty()) {
+            ErrorState(error, onRetry = { scope.launch { loading = true; loadArtist() } }, modifier = Modifier.weight(1f))
+            return@Column
+        }
+        error?.let { ErrorBanner(it, onRetry = { scope.launch { loadArtist() } }) }
         MalenaPullRefresh(
             isRefreshing = refreshing,
             onRefresh = {
@@ -472,6 +498,9 @@ fun ArtistDetailScreen(
                     }
                 }
             }
+            if (albums.isEmpty()) {
+                item { EmptyState(stringResource(R.string.state_empty_albums), fill = false) }
+            }
             items(albums, key = { it.id }) { album ->
                 Row(
                     Modifier.fillMaxWidth()
@@ -531,9 +560,11 @@ fun PlaylistDetailScreen(
     var confirmDelete by remember { mutableStateOf(false) }
     var reload by remember { mutableStateOf(0) }
     var refreshing by remember { mutableStateOf(false) }
+    var loading by remember { mutableStateOf(true) }
 
     LaunchedEffect(playlistId, reload) {
         try { songs = repo.getPlaylistSongs(playlistId); error = null } catch (e: Exception) { error = e.message }
+        loading = false
         refreshing = false
     }
 
@@ -550,13 +581,24 @@ fun PlaylistDetailScreen(
         DetailActionRow(app, songs) {
             PlayerConnection.playSongs(songs, 0, repo.client)
         }
-        if (error != null) Text(stringResource(R.string.load_failed, error.orEmpty()), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
+        if (loading && songs.isEmpty()) {
+            LoadingState(Modifier.weight(1f))
+            return@Column
+        }
+        if (error != null && songs.isEmpty()) {
+            ErrorState(error, onRetry = { loading = true; reload++ }, modifier = Modifier.weight(1f))
+            return@Column
+        }
+        error?.let { ErrorBanner(it, onRetry = { reload++ }) }
         MalenaPullRefresh(
             isRefreshing = refreshing,
             onRefresh = { refreshing = true; reload++ },
             modifier = Modifier.weight(1f).fillMaxWidth(),
         ) {
         LazyColumn(Modifier.fillMaxSize()) {
+            if (songs.isEmpty()) {
+                item { EmptyState(stringResource(R.string.state_empty_songs), fill = false) }
+            }
             itemsIndexed(songs, key = { i, s -> "${s.id}_$i" }) { index, song ->
                 val downloaded = downloads.any { it.song.id == song.id }
                 val inProgress = downloading.contains(song.id)

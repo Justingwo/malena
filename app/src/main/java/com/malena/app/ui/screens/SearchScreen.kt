@@ -55,6 +55,17 @@ fun SearchScreen(
     var songs by remember { mutableStateOf<List<Song>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
     var searched by remember { mutableStateOf(false) }
+    var searchError by remember { mutableStateOf<String?>(null) }
+    var searchRetry by remember { mutableIntStateOf(0) }
+    var genreError by remember { mutableStateOf<String?>(null) }
+    var genreLoading by remember { mutableStateOf(true) }
+    var genreRetry by remember { mutableIntStateOf(0) }
+    // 每类分页：已加载条数即下页 offset；返回满页才可能有更多
+    var artistsMore by remember { mutableStateOf(false) }
+    var albumsMore by remember { mutableStateOf(false) }
+    var songsMore by remember { mutableStateOf(false) }
+    var loadingMore by remember { mutableStateOf<String?>(null) }
+    var moreError by remember { mutableStateOf<String?>(null) }
     var genreGroups by remember { mutableStateOf<List<GenreUtils.GenreGroup>>(emptyList()) }
     var openGenre by remember { mutableStateOf<GenreUtils.GenreGroup?>(null) }
     var menuSong by remember { mutableStateOf<Song?>(null) }
@@ -62,25 +73,65 @@ fun SearchScreen(
     var menuArtist by remember { mutableStateOf<Artist?>(null) }
     val scope = rememberCoroutineScope()
 
-    LaunchedEffect(Unit) {
-        try { genreGroups = GenreUtils.group(repo.getGenres()) } catch (_: Exception) { }
+    LaunchedEffect(genreRetry) {
+        genreLoading = true
+        try {
+            genreGroups = GenreUtils.group(repo.getGenres())
+            genreError = null
+        } catch (e: Exception) { genreError = e.message }
+        genreLoading = false
     }
 
-    LaunchedEffect(query) {
+    LaunchedEffect(query, searchRetry) {
         if (query.isBlank()) {
             artists = emptyList(); albums = emptyList(); songs = emptyList()
             searched = false
+            searchError = null
             return@LaunchedEffect
         }
         delay(350)
         searching = true
+        try {
+            val (a, al, s) = repo.search(query.trim())
+            artists = a; albums = al; songs = s
+            artistsMore = a.size >= 10; albumsMore = al.size >= 20; songsMore = s.size >= 30
+            searchError = null
+            moreError = null
+        } catch (e: Exception) {
+            searchError = e.message
+        }
+        searching = false
+        searched = true
+    }
+
+    // 查看更多：只翻该类（其余 count=0），追加去重；失败保留按钮可重试
+    fun loadMore(kind: String) {
+        if (loadingMore != null) return
+        loadingMore = kind
+        moreError = null
         scope.launch {
             try {
-                val (a, al, s) = repo.search(query.trim())
-                artists = a; albums = al; songs = s
-            } catch (_: Exception) { }
-            searching = false
-            searched = true
+                when (kind) {
+                    "artists" -> {
+                        val (a, _, _) = repo.search(query.trim(), artistOffset = artists.size, albumCount = 0, songCount = 0)
+                        artists = (artists + a).distinctBy { it.id }
+                        artistsMore = a.size >= 10
+                    }
+                    "albums" -> {
+                        val (_, al, _) = repo.search(query.trim(), artistCount = 0, albumOffset = albums.size, songCount = 0)
+                        albums = (albums + al).distinctBy { it.id }
+                        albumsMore = al.size >= 20
+                    }
+                    else -> {
+                        val (_, _, s) = repo.search(query.trim(), artistCount = 0, albumCount = 0, songOffset = songs.size)
+                        songs = (songs + s).distinctBy { it.id }
+                        songsMore = s.size >= 30
+                    }
+                }
+            } catch (e: Exception) {
+                moreError = e.message
+            }
+            loadingMore = null
         }
     }
 
@@ -113,10 +164,22 @@ fun SearchScreen(
         )
         Spacer(Modifier.height(12.dp))
         if (searching) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            LoadingState()
+            return@Column
+        }
+        if (searched && searchError != null && artists.isEmpty() && albums.isEmpty() && songs.isEmpty()) {
+            ErrorState(searchError, onRetry = { searchRetry++ })
             return@Column
         }
         if (!searched) {
+            if (genreLoading && genreGroups.isEmpty()) {
+                LoadingState()
+                return@Column
+            }
+            if (genreError != null && genreGroups.isEmpty()) {
+                ErrorState(genreError, onRetry = { genreRetry++ })
+                return@Column
+            }
             // 流派卡片双列网格：圆角16高92、低饱和底色、右下角斜放代表封面、歌曲数
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
@@ -127,11 +190,7 @@ fun SearchScreen(
             ) {
                 if (genreGroups.isEmpty()) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
-                        Text(
-                            stringResource(R.string.genre_none),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(32.dp),
-                        )
+                        EmptyState(stringResource(R.string.genre_none), stringResource(R.string.state_empty_hint), fill = false)
                     }
                 }
                 items(genreGroups, key = { it.display }) { group ->
@@ -157,6 +216,9 @@ fun SearchScreen(
                     )
                 }
             }
+            if (artistsMore) {
+                item { ViewMoreButton(loadingMore == "artists") { loadMore("artists") } }
+            }
             if (albums.isNotEmpty()) {
                 item { SectionHeader(stringResource(R.string.tab_albums)) }
                 items(albums, key = { "al_${it.id}" }) { album ->
@@ -179,6 +241,9 @@ fun SearchScreen(
                     )
                 }
             }
+            if (albumsMore) {
+                item { ViewMoreButton(loadingMore == "albums") { loadMore("albums") } }
+            }
             if (songs.isNotEmpty()) {
                 item { SectionHeader(stringResource(R.string.tab_songs)) }
                 items(songs, key = { "s_${it.id}" }) { song ->
@@ -187,12 +252,17 @@ fun SearchScreen(
                     }
                 }
             }
+            if (songsMore) {
+                item { ViewMoreButton(loadingMore == "songs") { loadMore("songs") } }
+            }
+            moreError?.let { err ->
+                item { ErrorBanner(err, onRetry = { moreError = null }) }
+            }
+            if (searchError != null && (artists.isNotEmpty() || albums.isNotEmpty() || songs.isNotEmpty())) {
+                item { ErrorBanner(searchError, onRetry = { searchRetry++ }) }
+            }
             if (artists.isEmpty() && albums.isEmpty() && songs.isEmpty()) {
-                item {
-                    Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                        Text(stringResource(R.string.search_no_results), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
+                item { EmptyState(stringResource(R.string.search_no_results), fill = false) }
             }
         }
     }
@@ -208,6 +278,17 @@ fun SearchScreen(
     menuArtist?.let { artist ->
         ArtistContextSheet(app, artist, onDismiss = { menuArtist = null },
             onOpenArtist = onOpenArtist)
+    }
+}
+
+@Composable
+private fun ViewMoreButton(loading: Boolean, onClick: () -> Unit) {
+    Box(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
+        if (loading) {
+            CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+        } else {
+            TextButton(onClick = onClick) { Text(stringResource(R.string.action_view_more)) }
+        }
     }
 }
 
@@ -254,13 +335,21 @@ private fun GenreSongsScreen(
     val repo = app.serverRepository
     var songs by remember { mutableStateOf<List<Song>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var retry by remember { mutableIntStateOf(0) }
     var menuFor by remember { mutableStateOf<Song?>(null) }
-    LaunchedEffect(group.display) {
+    LaunchedEffect(group.display, retry) {
+        loading = true
         val all = mutableListOf<Song>()
+        var firstError: String? = null
         for (raw in group.rawNames) {
-            try { all += repo.getSongsByGenre(raw, 200) } catch (_: Exception) { }
+            try { all += repo.getSongsByGenre(raw, 200) } catch (e: Exception) {
+                if (firstError == null) firstError = e.message
+            }
         }
         songs = all.distinctBy { it.id }
+        // 全部失败才算错误态；部分成功展示已有歌曲并在顶部提示
+        error = firstError
         loading = false
     }
     Column(Modifier.fillMaxSize()) {
@@ -273,22 +362,23 @@ private fun GenreSongsScreen(
             }
             Text(genreDisplayName(group.display), style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp))
         }
-        if (loading) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        if (loading && songs.isEmpty()) {
+            LoadingState()
+            return@Column
+        }
+        if (error != null && songs.isEmpty()) {
+            ErrorState(error, onRetry = { retry++ })
             return@Column
         }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+            error?.let { err -> item { ErrorBanner(err, onRetry = { retry++ }) } }
             items(songs, key = { it.id }) { song ->
                 SongRow(app, song, onLongClick = { menuFor = song }) {
                     PlayerConnection.playSongs(songs, songs.indexOf(song), repo.client)
                 }
             }
             if (songs.isEmpty()) {
-                item {
-                    Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                        Text(stringResource(R.string.genre_no_songs), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
+                item { EmptyState(stringResource(R.string.genre_no_songs), fill = false) }
             }
         }
     }

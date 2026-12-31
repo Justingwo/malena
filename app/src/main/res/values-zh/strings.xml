@@ -164,4 +164,13 @@
     <string name="downloaded_count">已下载 %1$d/%2$d</string>
     <string name="songs_loaded">共 %1$d 首</string>
     <string name="loading_songs">正在加载歌曲… 已加载 %1$d 首</string>
+    <string name="action_retry">重试</string>
+    <string name="action_view_more">查看更多</string>
+    <string name="state_loading">加载中…</string>
+    <string name="state_error_title">加载出了点问题</string>
+    <string name="state_empty_songs">还没有歌曲</string>
+    <string name="state_empty_albums">还没有专辑</string>
+    <string name="state_empty_artists">还没有艺术家</string>
+    <string name="state_empty_hint">下拉刷新，或确认服务器已同步该媒体库。</string>
+    <string name="radio_failed">电台启动失败，请检查连接后重试。</string>
 </resources>

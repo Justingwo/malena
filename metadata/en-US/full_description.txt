@@ -1,0 +1,22 @@
+Malena is an Android open source music streaming app for Subsonic-API-compatible servers (Subsonic, Navidrome, Airsonic, and more). It's designed to give you clean and convenient access to your music in the style of modern media players.
+
+This is the native Kotlin/Jetpack Compose edition of Malena (package com.malena), rewritten from the Flutter edition, which itself is based on the open source Subtracks app. It keeps the same look and feature set while running as a fully native Android app (Media3/ExoPlayer playback).
+
+Features
+- Album and artist art display by default (full-res in detail/now playing views)
+- Gapless playback with queue management (drag to reorder, clear)
+- Public / LAN / hybrid server modes with automatic switching
+- Filterable/sortable song, album, artist and playlist library views
+- Search artists, albums, and songs, with "view more" paging per category
+- Genre browsing, favorites with audio-quality badges (e.g. FLAC 900K)
+- Radio mode (similar songs), shuffle and repeat
+- Artist biography and similar artists
+- Lyrics (server / LRCLIB), scrobble support
+- Offline downloads with a download manager
+- Max bitrate settings separately for Wi-Fi and mobile data
+- Long-press context menus, pull-to-refresh, loading/empty/error states with retry
+- Shareable debug logs, Material 3 theming
+
+Malena contains no ads and collects no personal data. It only talks to the server you configure.
+
+Licensed under the GNU General Public License v3.0. Based on Subtracks.

@@ -1,0 +1,1 @@
+A Subsonic/Navidrome music player with a smiling heart

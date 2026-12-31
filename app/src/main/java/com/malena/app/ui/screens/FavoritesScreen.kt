@@ -42,31 +42,29 @@ fun FavoritesScreen(
     var reload by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(reload) {
-        try { starred = repo.getStarred() } catch (e: Exception) { error = e.message }
+        loading = true
+        try { starred = repo.getStarred(); error = null } catch (e: Exception) { error = e.message }
         loading = false
     }
 
-    if (loading) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+    if (loading && starred == null) {
+        LoadingState()
+        return
+    }
+    if (error != null && starred == null) {
+        ErrorState(error, onRetry = { reload++ })
         return
     }
 
     val data = starred
     if (data == null || (data.songs.isEmpty() && data.albums.isEmpty() && data.artists.isEmpty())) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.Rounded.Favorite, null, tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.3f), modifier = Modifier.size(48.dp))
-                Spacer(Modifier.height(8.dp))
-                Text(stringResource(R.string.no_favorites), color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f))
-                Text(stringResource(R.string.no_favorites_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f))
-            }
-        }
+        EmptyState(stringResource(R.string.no_favorites), stringResource(R.string.no_favorites_hint))
         return
     }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {
         error?.let {
-            item { Text(stringResource(R.string.load_failed, it), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error) }
+            item { ErrorBanner(it, onRetry = { reload++ }) }
         }
 
         if (data.songs.isNotEmpty()) {
@@ -76,7 +74,13 @@ fun FavoritesScreen(
             items(data.songs, key = { "s" + it.id }) { song ->
                 ListItem(
                     headlineContent = { Text(song.title, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    supportingContent = { Text(song.artist ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    supportingContent = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            QualityTag(song.suffix, song.bitRate)
+                            if (!song.suffix.isNullOrEmpty()) Spacer(Modifier.width(6.dp))
+                            Text(song.artist ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    },
                     leadingContent = {
                         AsyncImage(
                             model = repo.client.coverUri(song.coverArt, 200),

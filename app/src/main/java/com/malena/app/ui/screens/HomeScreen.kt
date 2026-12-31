@@ -48,22 +48,28 @@ fun HomeScreen(app: MalenaApp, onOpenAlbum: (String) -> Unit, onOpenArtist: (Str
     var starred by remember { mutableStateOf<List<Song>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var refreshing by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     var menuFor by remember { mutableStateOf<Song?>(null) }
 
     suspend fun loadHome() {
-        try { carouselSongs = repo.getRandomSongs(4) } catch (_: Exception) { }
-        try { carouselAlbums = repo.getAlbumList("random", 4, 0) } catch (_: Exception) { }
+        var firstError: String? = null
+        fun note(e: Exception) { if (firstError == null) firstError = e.message }
+        try { carouselSongs = repo.getRandomSongs(4) } catch (e: Exception) { note(e) }
+        try { carouselAlbums = repo.getAlbumList("random", 4, 0) } catch (e: Exception) { note(e) }
         // 播放最多/最近播放：专辑排名关联取单曲（每张专辑取第一首）
         suspend fun songsByRank(type: String): List<Song> = try {
             repo.getAlbumList(type, 10, 0).mapNotNull { album ->
-                try { repo.getAlbum(album.id).second.firstOrNull() } catch (_: Exception) { null }
+                try { repo.getAlbum(album.id).second.firstOrNull() } catch (e: Exception) { note(e); null }
             }
-        } catch (_: Exception) { emptyList() }
+        } catch (e: Exception) { note(e); emptyList() }
         frequent = songsByRank("frequent")
         recent = songsByRank("recent")
-        try { starred = repo.getStarred().songs.take(20) } catch (_: Exception) { }
+        try { starred = repo.getStarred().songs.take(20) } catch (e: Exception) { note(e) }
+        error = firstError
     }
+    val homeEmpty = frequent.isEmpty() && recent.isEmpty() && starred.isEmpty() &&
+        carouselSongs.isEmpty() && carouselAlbums.isEmpty()
 
     LaunchedEffect(Unit) {
         loadHome()
@@ -92,24 +98,23 @@ fun HomeScreen(app: MalenaApp, onOpenAlbum: (String) -> Unit, onOpenArtist: (Str
         if (carouselSongs.isNotEmpty() || carouselAlbums.isNotEmpty()) {
             item { ShuffleCarousel(app, carouselSongs, carouselAlbums, onOpenAlbum) }
         }
-        if (loading && frequent.isEmpty() && recent.isEmpty() && starred.isEmpty()) {
+        if (loading && homeEmpty) {
+            item { LoadingState(Modifier.height(240.dp)) }
+        }
+        if (!loading && error != null && homeEmpty) {
             item {
-                Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
+                ErrorState(error, onRetry = {
+                    scope.launch { loading = true; loadHome(); loading = false }
+                }, modifier = Modifier.height(320.dp))
             }
+        } else if (!loading && error != null) {
+            item { ErrorBanner(error, onRetry = { scope.launch { loadHome() } }) }
         }
         if (frequent.isNotEmpty()) item { SongSection(app, stringResource(R.string.home_frequent), frequent) { menuFor = it } }
         if (recent.isNotEmpty()) item { SongSection(app, stringResource(R.string.home_recent), recent) { menuFor = it } }
         if (starred.isNotEmpty()) item { SongSection(app, stringResource(R.string.home_starred), starred) { menuFor = it } }
-        if (!loading && frequent.isEmpty() && recent.isEmpty() && starred.isEmpty() &&
-            carouselSongs.isEmpty() && carouselAlbums.isEmpty()
-        ) {
-            item {
-                Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.home_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+        if (!loading && error == null && homeEmpty) {
+            item { EmptyState(stringResource(R.string.home_empty), fill = false) }
         }
     }
     }
@@ -119,8 +124,9 @@ fun HomeScreen(app: MalenaApp, onOpenAlbum: (String) -> Unit, onOpenArtist: (Str
         onClick = {
             scope.launch {
                 val seed = (carouselSongs + frequent + starred).randomOrNull()
-                    ?: try { repo.getRandomSongs(1).firstOrNull() } catch (_: Exception) { null }
-                seed?.let { PlayerConnection.playRadio(it, repo) }
+                    ?: try { repo.getRandomSongs(1).firstOrNull() } catch (e: Exception) { error = e.message; null }
+                if (seed != null) PlayerConnection.playRadio(seed, repo)
+                else if (error == null) error = app.getString(R.string.radio_failed)
             }
         },
         modifier = Modifier.align(Alignment.BottomEnd)

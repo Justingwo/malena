@@ -273,9 +273,11 @@ fun AlbumContextSheet(
     val repo = app.serverRepository
     var songs by remember(album.id) { mutableStateOf<List<Song>>(emptyList()) }
     var addToPlaylist by remember { mutableStateOf(false) }
+    var error by remember(album.id) { mutableStateOf<String?>(null) }
+    var retry by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(album.id) {
-        try { songs = repo.getAlbum(album.id).second } catch (_: Exception) { }
+    LaunchedEffect(album.id, retry) {
+        try { songs = repo.getAlbum(album.id).second; error = null } catch (e: Exception) { error = e.message }
     }
 
     MenuSheet(onDismiss) {
@@ -285,6 +287,7 @@ fun AlbumContextSheet(
             subtitle = (album.artist ?: stringResource(R.string.unknown_artist)) +
                 " · " + stringResource(R.string.song_count, album.songCount),
         )
+        error?.let { ErrorBanner(it, onRetry = { retry++ }) }
         MenuItem(Icons.Rounded.PlayArrow, stringResource(R.string.play_all), enabled = songs.isNotEmpty()) {
             PlayerConnection.playSongs(songs, 0, repo.client)
             onDismiss()
@@ -334,15 +337,19 @@ fun ArtistContextSheet(
     val repo = app.serverRepository
     val scope = rememberCoroutineScope()
     var songs by remember(artist.id) { mutableStateOf<List<Song>?>(null) }
+    var error by remember(artist.id) { mutableStateOf<String?>(null) }
+    var retry by remember { mutableIntStateOf(0) }
 
     // 下载全部需要歌手全部歌曲：专辑逐张取（菜单打开后后台加载，加载完菜单项才出现）
-    LaunchedEffect(artist.id) {
-        songs = try {
-            repo.getArtist(artist.id).second.flatMap { album ->
-                try { repo.getAlbum(album.id).second } catch (_: Exception) { emptyList() }
+    LaunchedEffect(artist.id, retry) {
+        try {
+            songs = repo.getArtist(artist.id).second.flatMap { album ->
+                try { repo.getAlbum(album.id).second } catch (e: Exception) { error = e.message; emptyList() }
             }
-        } catch (_: Exception) {
-            emptyList()
+            if (songs?.isNotEmpty() == true) error = null
+        } catch (e: Exception) {
+            error = e.message
+            songs = emptyList()
         }
     }
 
@@ -352,6 +359,7 @@ fun ArtistContextSheet(
             title = artist.name,
             subtitle = stringResource(R.string.album_count, artist.albumCount),
         )
+        error?.let { ErrorBanner(it, onRetry = { retry++ }) }
         MenuItem(Icons.Rounded.Radio, stringResource(R.string.radio_play)) {
             scope.launch {
                 val seed = try {
@@ -388,9 +396,11 @@ fun PlaylistContextSheet(
     val scope = rememberCoroutineScope()
     var songs by remember(playlist.id) { mutableStateOf<List<Song>>(emptyList()) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var error by remember(playlist.id) { mutableStateOf<String?>(null) }
+    var retry by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(playlist.id) {
-        try { songs = repo.getPlaylistSongs(playlist.id) } catch (_: Exception) { }
+    LaunchedEffect(playlist.id, retry) {
+        try { songs = repo.getPlaylistSongs(playlist.id); error = null } catch (e: Exception) { error = e.message }
     }
 
     MenuSheet(onDismiss) {
@@ -399,6 +409,7 @@ fun PlaylistContextSheet(
             title = playlist.name,
             subtitle = stringResource(R.string.song_count, playlist.songCount),
         )
+        error?.let { ErrorBanner(it, onRetry = { retry++ }) }
         MenuItem(Icons.Rounded.PlayArrow, stringResource(R.string.play_all), enabled = songs.isNotEmpty()) {
             PlayerConnection.playSongs(songs, 0, repo.client)
             onDismiss()
@@ -433,8 +444,10 @@ fun PlaylistContextSheet(
                         try {
                             repo.deletePlaylist(playlist.id)
                             onDeleted()
-                        } catch (_: Exception) { }
-                        onDismiss()
+                            onDismiss()
+                        } catch (e: Exception) {
+                            error = e.message
+                        }
                     }
                 }) { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) }
             },

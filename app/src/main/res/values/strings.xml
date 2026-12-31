@@ -164,4 +164,13 @@
     <string name="downloaded_count">%1$d/%2$d downloaded</string>
     <string name="songs_loaded">%1$d songs</string>
     <string name="loading_songs">Loading songs… %1$d loaded</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_view_more">View more</string>
+    <string name="state_loading">Loading…</string>
+    <string name="state_error_title">Something went wrong</string>
+    <string name="state_empty_songs">No songs yet</string>
+    <string name="state_empty_albums">No albums yet</string>
+    <string name="state_empty_artists">No artists yet</string>
+    <string name="state_empty_hint">Pull to refresh, or check that your server has synced this library.</string>
+    <string name="radio_failed">Could not start radio. Check your connection and try again.</string>
 </resources>

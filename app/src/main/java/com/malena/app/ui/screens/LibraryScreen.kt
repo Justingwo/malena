@@ -218,6 +218,7 @@ private fun SongsTab(
     var sort by remember { mutableStateOf("name") }
     var menuFor by remember { mutableStateOf<Song?>(null) }
     var refreshing by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
     // 全量分页加载；首次渐进发布，下拉刷新时攒齐再整体替换（旧列表不闪空）
@@ -265,7 +266,10 @@ private fun SongsTab(
                 }
             }
             if (acc.isNotEmpty() || progressive) songs = acc
-        } catch (_: Exception) {
+            error = null
+        } catch (e: Exception) {
+            error = e.message
+            if (acc.isNotEmpty()) songs = acc
         }
         loading = false
         loadingMore = false
@@ -300,8 +304,10 @@ private fun SongsTab(
                     modifier = Modifier.padding(start = 16.dp, bottom = 4.dp),
                 )
             }
-            if (loading) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            if (loading && songs.isEmpty()) {
+                LoadingState()
+            } else if (error != null && songs.isEmpty()) {
+                ErrorState(error, onRetry = { scope.launch { loading = true; loadSongs(progressive = true) } })
             } else {
                 MalenaPullRefresh(
                     isRefreshing = refreshing,
@@ -315,6 +321,10 @@ private fun SongsTab(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                 ) {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {
+                    error?.let { err -> item { ErrorBanner(err, onRetry = { scope.launch { loadSongs(progressive = false) } }) } }
+                    if (sorted.isEmpty() && !loadingMore) {
+                        item { EmptyState(stringResource(R.string.state_empty_songs), stringResource(R.string.state_empty_hint), fill = false) }
+                    }
                     items(sorted, key = { it.id }) { song ->
                         SongRow(app, song, onLongClick = { menuFor = song }) {
                             // 队列上限 500 首：以点击位置为中心取窗口（对齐 Flutter 队列分页）
@@ -412,6 +422,7 @@ fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit, onOpenArtist: (Stri
     var listType by remember { mutableStateOf("alphabeticalByName") }
     var menuFor by remember { mutableStateOf<Album?>(null) }
     var refreshing by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val typeLabels = listOf(
         "alphabeticalByName" to stringResource(R.string.sort_name), "newest" to stringResource(R.string.sort_newest),
@@ -423,7 +434,23 @@ fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit, onOpenArtist: (Stri
         try {
             albums = repo.getAlbumList(listType, 50, 0)
             offset = 50
-        } catch (_: Exception) { }
+            error = null
+        } catch (e: Exception) { error = e.message }
+    }
+
+    fun loadMoreAlbums() {
+        if (loadingMore) return
+        loadingMore = true
+        scope.launch {
+            try {
+                val more = repo.getAlbumList(listType, 50, offset)
+                albums = (albums + more).distinctBy { it.id }
+                offset += 50
+                if (more.isEmpty()) endReached = true
+                error = null
+            } catch (e: Exception) { error = e.message }
+            loadingMore = false
+        }
     }
 
     LaunchedEffect(listType) {
@@ -434,8 +461,12 @@ fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit, onOpenArtist: (Stri
 
     Column(Modifier.fillMaxSize()) {
         SortChips(typeLabels, listType) { listType = it }
-        if (loading) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        if (loading && albums.isEmpty()) {
+            LoadingState()
+            return@Column
+        }
+        if (error != null && albums.isEmpty()) {
+            ErrorState(error, onRetry = { scope.launch { loading = true; loadAlbums(); loading = false } })
             return@Column
         }
         MalenaPullRefresh(
@@ -450,6 +481,10 @@ fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit, onOpenArtist: (Stri
             modifier = Modifier.weight(1f).fillMaxWidth(),
         ) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+            error?.let { err -> item { ErrorBanner(err, onRetry = { loadMoreAlbums() }) } }
+            if (albums.isEmpty()) {
+                item { EmptyState(stringResource(R.string.state_empty_albums), stringResource(R.string.state_empty_hint), fill = false) }
+            }
             items(albums, key = { it.id }) { album ->
                 ListItem(
                     headlineContent = {
@@ -482,18 +517,7 @@ fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit, onOpenArtist: (Stri
                         if (loadingMore) {
                             CircularProgressIndicator()
                         } else {
-                            TextButton(onClick = {
-                                loadingMore = true
-                                scope.launch {
-                                    try {
-                                        val more = repo.getAlbumList(listType, 50, offset)
-                                        albums = albums + more
-                                        offset += 50
-                                        if (more.isEmpty()) endReached = true
-                                    } catch (_: Exception) { }
-                                    loadingMore = false
-                                }
-                            }) { Text(stringResource(R.string.action_load_more)) }
+                            TextButton(onClick = { loadMoreAlbums() }) { Text(stringResource(R.string.action_load_more)) }
                         }
                     }
                 }
@@ -522,9 +546,10 @@ fun ArtistsTab(app: MalenaApp, onOpenArtist: (String) -> Unit) {
     var sort by remember { mutableStateOf("name") }
     var menuFor by remember { mutableStateOf<Artist?>(null) }
     var refreshing by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     suspend fun loadArtists() {
-        try { artists = repo.getArtists() } catch (_: Exception) { }
+        try { artists = repo.getArtists(); error = null } catch (e: Exception) { error = e.message }
     }
     LaunchedEffect(Unit) {
         loadArtists()
@@ -541,8 +566,12 @@ fun ArtistsTab(app: MalenaApp, onOpenArtist: (String) -> Unit) {
                 "albumCount" to stringResource(R.string.sort_album_count),
             ), sort,
         ) { sort = it }
-        if (loading) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        if (loading && artists.isEmpty()) {
+            LoadingState()
+            return@Column
+        }
+        if (error != null && artists.isEmpty()) {
+            ErrorState(error, onRetry = { scope.launch { loading = true; loadArtists(); loading = false } })
             return@Column
         }
         MalenaPullRefresh(
@@ -557,6 +586,10 @@ fun ArtistsTab(app: MalenaApp, onOpenArtist: (String) -> Unit) {
             modifier = Modifier.weight(1f).fillMaxWidth(),
         ) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+            error?.let { err -> item { ErrorBanner(err, onRetry = { scope.launch { loadArtists() } }) } }
+            if (sorted.isEmpty()) {
+                item { EmptyState(stringResource(R.string.state_empty_artists), stringResource(R.string.state_empty_hint), fill = false) }
+            }
             items(sorted, key = { it.id }) { artist ->
             ListItem(
                 headlineContent = { Text(artist.name, fontWeight = FontWeight.Bold) },
@@ -596,10 +629,11 @@ fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
     var sort by remember { mutableStateOf("name") }
     var menuFor by remember { mutableStateOf<Playlist?>(null) }
     var refreshing by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(reload) {
-        try { playlists = repo.getPlaylists() } catch (_: Exception) { }
+        try { playlists = repo.getPlaylists(); error = null } catch (e: Exception) { error = e.message }
         loading = false
         refreshing = false
     }
@@ -616,8 +650,10 @@ fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
                     "songCount" to stringResource(R.string.sort_song_count),
                 ), sort,
             ) { sort = it }
-            if (loading) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            if (loading && playlists.isEmpty()) {
+                LoadingState()
+            } else if (error != null && playlists.isEmpty()) {
+                ErrorState(error, onRetry = { loading = true; reload++ })
             } else {
                 MalenaPullRefresh(
                     isRefreshing = refreshing,
@@ -625,13 +661,10 @@ fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                 ) {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {
+                    error?.let { err -> item { ErrorBanner(err, onRetry = { reload++ }) } }
                     if (sorted.isEmpty()) {
-                item {
-                    Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                        Text(stringResource(R.string.no_playlists), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        item { EmptyState(stringResource(R.string.no_playlists), fill = false) }
                     }
-                }
-            }
                     items(sorted, key = { it.id }) { pl ->
                 ListItem(
                     headlineContent = { Text(pl.name, fontWeight = FontWeight.Bold) },
@@ -688,8 +721,9 @@ fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
                             try {
                                 repo.createPlaylist(name)
                                 newName = ""
+                                error = null
                                 reload++
-                            } catch (_: Exception) { }
+                            } catch (e: Exception) { error = e.message }
                         }
                     },
                 ) { Text(stringResource(R.string.action_create)) }

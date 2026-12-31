@@ -87,27 +87,10 @@ fun DownloadsScreen(
         }
 
         if (entries.isEmpty() && tasks.isEmpty()) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.padding(32.dp),
-                ) {
-                    Icon(
-                        Icons.Rounded.DownloadDone,
-                        contentDescription = null,
-                        modifier = Modifier.size(56.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    Text(stringResource(R.string.downloads_empty), style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        stringResource(R.string.downloads_empty_hint),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+            EmptyState(
+                stringResource(R.string.downloads_empty),
+                stringResource(R.string.downloads_empty_hint),
+            )
             return@Column
         }
 
