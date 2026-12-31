@@ -130,7 +130,7 @@ class ServerRepository(private val context: Context) {
         val root = client.get("getGenres")
         return root.first("genres")?.all("genre")?.map {
             Genre(
-                name = it.attrs["value"] ?: it.attrs["name"] ?: "",
+                name = it.text.trim().ifEmpty { it.attrs["value"] ?: it.attrs["name"] ?: "" },
                 albumCount = it.attrs["albumCount"]?.toIntOrNull() ?: 0,
                 songCount = it.attrs["songCount"]?.toIntOrNull() ?: 0,
             )

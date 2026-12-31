@@ -1,9 +1,9 @@
 -- Merging decision tree log ---
 manifest
-ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:2:1-38:12
-INJECTED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:2:1-38:12
-INJECTED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:2:1-38:12
-INJECTED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:2:1-38:12
+ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:2:1-39:12
+INJECTED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:2:1-39:12
+INJECTED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:2:1-39:12
+INJECTED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:2:1-39:12
 MERGED from [androidx.navigation:navigation-runtime-android:2.9.0] /home/guomengyao/.gradle/caches/8.14.3/transforms/6d6db15969e871a1593a356367ec2293/transformed/navigation-runtime-release/AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.navigation:navigation-common-android:2.9.0] /home/guomengyao/.gradle/caches/8.14.3/transforms/95994a78989ef982f69dbaf877103f23/transformed/navigation-common-release/AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.navigation:navigation-compose-android:2.9.0] /home/guomengyao/.gradle/caches/8.14.3/transforms/e17897e6743d7a70c1aa395bd4bfcfcf/transformed/navigation-compose-release/AndroidManifest.xml:2:1-7:12
@@ -110,8 +110,8 @@ ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidMan
 	android:name
 		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:8:22-74
 application
-ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:10:5-36:19
-INJECTED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:10:5-36:19
+ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:10:5-37:19
+INJECTED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:10:5-37:19
 MERGED from [androidx.compose.ui:ui-tooling-android:1.8.3] /home/guomengyao/.gradle/caches/8.14.3/transforms/189194ab7d33d40139b3a7a4cf208464/transformed/ui-tooling-release/AndroidManifest.xml:22:5-26:19
 MERGED from [androidx.compose.ui:ui-tooling-android:1.8.3] /home/guomengyao/.gradle/caches/8.14.3/transforms/189194ab7d33d40139b3a7a4cf208464/transformed/ui-tooling-release/AndroidManifest.xml:22:5-26:19
 MERGED from [androidx.emoji2:emoji2:1.4.0] /home/guomengyao/.gradle/caches/8.14.3/transforms/aa99a45c08a0426d2b4064e33148a242/transformed/emoji2-1.4.0/AndroidManifest.xml:23:5-33:19
@@ -131,51 +131,53 @@ MERGED from [androidx.startup:startup-runtime:1.1.1] /home/guomengyao/.gradle/ca
 	android:appComponentFactory
 		ADDED from [androidx.core:core:1.16.0] /home/guomengyao/.gradle/caches/8.14.3/transforms/e2efc84c229e18336ab5f17af2d54da6/transformed/core-1.16.0/AndroidManifest.xml:28:18-86
 	android:supportsRtl
-		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:15:9-35
+		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:16:9-35
 	android:label
-		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:14:9-31
+		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:15:9-31
+	android:roundIcon
+		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:14:9-54
 	android:icon
-		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:13:9-45
+		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:13:9-43
 	android:allowBackup
 		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:12:9-35
 	android:theme
-		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:16:9-44
+		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:17:9-44
 	android:name
 		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:11:9-34
 activity#com.malena.app.MainActivity
-ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:17:9-26:20
+ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:18:9-27:20
 	android:launchMode
-		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:20:13-44
+		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:21:13-44
 	android:windowSoftInputMode
-		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:21:13-55
+		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:22:13-55
 	android:exported
-		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:19:13-36
+		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:20:13-36
 	android:name
-		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:18:13-41
+		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:19:13-41
 intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
-ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:22:13-25:29
+ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:23:13-26:29
 action#android.intent.action.MAIN
-ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:23:17-69
+ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:24:17-69
 	android:name
-		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:23:25-66
+		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:24:25-66
 category#android.intent.category.LAUNCHER
-ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:24:17-77
+ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:25:17-77
 	android:name
-		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:24:27-74
+		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:25:27-74
 service#com.malena.app.player.PlaybackService
-ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:28:9-35:19
+ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:29:9-36:19
 	android:exported
-		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:30:13-36
+		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:31:13-36
 	android:foregroundServiceType
-		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:31:13-58
+		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:32:13-58
 	android:name
-		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:29:13-51
+		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:30:13-51
 intent-filter#action:name:androidx.media3.session.MediaSessionService
-ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:32:13-34:29
+ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:33:13-35:29
 action#androidx.media3.session.MediaSessionService
-ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:33:17-86
+ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:34:17-86
 	android:name
-		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:33:25-83
+		ADDED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml:34:25-83
 uses-sdk
 INJECTED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from /home/guomengyao/androidproject/malena-kotlin/app/src/main/AndroidManifest.xml
@@ -378,7 +380,7 @@ ADDED from [androidx.core:core:1.16.0] /home/guomengyao/.gradle/caches/8.14.3/tr
 		ADDED from [androidx.core:core:1.16.0] /home/guomengyao/.gradle/caches/8.14.3/transforms/e2efc84c229e18336ab5f17af2d54da6/transformed/core-1.16.0/AndroidManifest.xml:24:9-44
 	android:name
 		ADDED from [androidx.core:core:1.16.0] /home/guomengyao/.gradle/caches/8.14.3/transforms/e2efc84c229e18336ab5f17af2d54da6/transformed/core-1.16.0/AndroidManifest.xml:23:9-81
-permission#com.malena.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+permission#com.malena.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
 ADDED from [androidx.core:core:1.16.0] /home/guomengyao/.gradle/caches/8.14.3/transforms/e2efc84c229e18336ab5f17af2d54da6/transformed/core-1.16.0/AndroidManifest.xml:22:5-24:47
 	android:protectionLevel
 		ADDED from [androidx.core:core:1.16.0] /home/guomengyao/.gradle/caches/8.14.3/transforms/e2efc84c229e18336ab5f17af2d54da6/transformed/core-1.16.0/AndroidManifest.xml:24:9-44
@@ -388,7 +390,7 @@ uses-permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
 ADDED from [androidx.core:core:1.16.0] /home/guomengyao/.gradle/caches/8.14.3/transforms/e2efc84c229e18336ab5f17af2d54da6/transformed/core-1.16.0/AndroidManifest.xml:26:5-97
 	android:name
 		ADDED from [androidx.core:core:1.16.0] /home/guomengyao/.gradle/caches/8.14.3/transforms/e2efc84c229e18336ab5f17af2d54da6/transformed/core-1.16.0/AndroidManifest.xml:26:22-94
-uses-permission#com.malena.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission#com.malena.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
 ADDED from [androidx.core:core:1.16.0] /home/guomengyao/.gradle/caches/8.14.3/transforms/e2efc84c229e18336ab5f17af2d54da6/transformed/core-1.16.0/AndroidManifest.xml:26:5-97
 	android:name
 		ADDED from [androidx.core:core:1.16.0] /home/guomengyao/.gradle/caches/8.14.3/transforms/e2efc84c229e18336ab5f17af2d54da6/transformed/core-1.16.0/AndroidManifest.xml:26:22-94

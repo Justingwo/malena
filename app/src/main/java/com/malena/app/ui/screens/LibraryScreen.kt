@@ -52,10 +52,17 @@ fun LibraryScreen(
     )
     Scaffold(
         bottomBar = {
-            Column {
+            // 对齐 Flutter 底部实测：播放条悬浮在导航栏上方（81dp），
+            // 导航栏 72dp，系统安全区垫在最下方，三者纵向排布不重叠；
+            // Scaffold 自动把总高度计入 content padding，内容不被挡。
+            Column(
+                Modifier.background(MaterialTheme.colorScheme.surfaceContainer)
+                    .navigationBarsPadding()
+            ) {
                 NowPlayingBar(app = app, onOpen = onOpenNowPlaying)
                 NavigationBar(
                     modifier = Modifier.height(72.dp),
+                    windowInsets = WindowInsets(0, 0, 0, 0),
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 ) {
                     tabs.forEachIndexed { i, (label, icon, iconFill) ->

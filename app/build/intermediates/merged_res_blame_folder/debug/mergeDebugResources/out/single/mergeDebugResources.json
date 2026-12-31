@@ -1,6 +1,158 @@
 [
     {
-        "merged": "com.malena.app-debug-63:/drawable_ic_launcher.xml.flat",
-        "source": "com.malena.app-main-65:/drawable/ic_launcher.xml"
+        "merged": "com.malena.app-debug-63:/drawable-mdpi_ic_stat_name.png.flat",
+        "source": "com.malena.app-main-65:/drawable-mdpi/ic_stat_name.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/mipmap-hdpi_ic_launcher_round.png.flat",
+        "source": "com.malena.app-main-65:/mipmap-hdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "com.malena.app-main-65:/mipmap-anydpi-v26/ic_launcher_round.xml"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "com.malena.app-main-65:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/mipmap-mdpi_ic_launcher.png.flat",
+        "source": "com.malena.app-main-65:/mipmap-mdpi/ic_launcher.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/mipmap-hdpi_ic_launcher_foreground.png.flat",
+        "source": "com.malena.app-main-65:/mipmap-hdpi/ic_launcher_foreground.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/drawable-xhdpi_ic_stat_name.png.flat",
+        "source": "com.malena.app-main-65:/drawable-xhdpi/ic_stat_name.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/drawable-mdpi_ic_action_name.png.flat",
+        "source": "com.malena.app-main-65:/drawable-mdpi/ic_action_name.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/drawable-xxxhdpi_ic_launcher_background.png.flat",
+        "source": "com.malena.app-main-65:/drawable-xxxhdpi/ic_launcher_background.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/drawable-nodpi_nav_library_fill.png.flat",
+        "source": "com.malena.app-main-65:/drawable-nodpi/nav_library_fill.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/drawable-hdpi_ic_stat_name.png.flat",
+        "source": "com.malena.app-main-65:/drawable-hdpi/ic_stat_name.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/mipmap-xxxhdpi_ic_launcher_foreground.png.flat",
+        "source": "com.malena.app-main-65:/mipmap-xxxhdpi/ic_launcher_foreground.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/drawable-hdpi_ic_action_name.png.flat",
+        "source": "com.malena.app-main-65:/drawable-hdpi/ic_action_name.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/drawable-nodpi_nav_settings.png.flat",
+        "source": "com.malena.app-main-65:/drawable-nodpi/nav_settings.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/mipmap-xxhdpi_ic_launcher_round.png.flat",
+        "source": "com.malena.app-main-65:/mipmap-xxhdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/drawable-nodpi_nav_search_fill.png.flat",
+        "source": "com.malena.app-main-65:/drawable-nodpi/nav_search_fill.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/mipmap-mdpi_ic_launcher_round.png.flat",
+        "source": "com.malena.app-main-65:/mipmap-mdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/drawable-xxhdpi_ic_action_name.png.flat",
+        "source": "com.malena.app-main-65:/drawable-xxhdpi/ic_action_name.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/mipmap-xhdpi_ic_launcher_round.png.flat",
+        "source": "com.malena.app-main-65:/mipmap-xhdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/drawable-xxhdpi_ic_stat_name.png.flat",
+        "source": "com.malena.app-main-65:/drawable-xxhdpi/ic_stat_name.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/drawable-xhdpi_ic_action_name.png.flat",
+        "source": "com.malena.app-main-65:/drawable-xhdpi/ic_action_name.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/drawable-nodpi_nav_search.png.flat",
+        "source": "com.malena.app-main-65:/drawable-nodpi/nav_search.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/mipmap-xhdpi_ic_launcher_foreground.png.flat",
+        "source": "com.malena.app-main-65:/mipmap-xhdpi/ic_launcher_foreground.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/mipmap-xxxhdpi_ic_launcher.png.flat",
+        "source": "com.malena.app-main-65:/mipmap-xxxhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/drawable-xxxhdpi_ic_stat_name.png.flat",
+        "source": "com.malena.app-main-65:/drawable-xxxhdpi/ic_stat_name.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/drawable-xxxhdpi_ic_launcher_monochrome.png.flat",
+        "source": "com.malena.app-main-65:/drawable-xxxhdpi/ic_launcher_monochrome.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/drawable-xxxhdpi_ic_launcher_foreground.png.flat",
+        "source": "com.malena.app-main-65:/drawable-xxxhdpi/ic_launcher_foreground.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/mipmap-hdpi_ic_launcher.png.flat",
+        "source": "com.malena.app-main-65:/mipmap-hdpi/ic_launcher.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/mipmap-xxhdpi_ic_launcher.png.flat",
+        "source": "com.malena.app-main-65:/mipmap-xxhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/drawable-nodpi_nav_library.png.flat",
+        "source": "com.malena.app-main-65:/drawable-nodpi/nav_library.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/mipmap-xxhdpi_ic_launcher_foreground.png.flat",
+        "source": "com.malena.app-main-65:/mipmap-xxhdpi/ic_launcher_foreground.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/mipmap-mdpi_ic_launcher_foreground.png.flat",
+        "source": "com.malena.app-main-65:/mipmap-mdpi/ic_launcher_foreground.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/mipmap-xxxhdpi_ic_launcher_round.png.flat",
+        "source": "com.malena.app-main-65:/mipmap-xxxhdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "/home/guomengyao/.gradle/daemon/8.14.3/com.malena.app-debug-63:/drawable_ic_launcher.xml.flat",
+        "source": "/home/guomengyao/.gradle/daemon/8.14.3/com.malena.app-main-65:/drawable/ic_launcher.xml"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/font_google_sans_flex.ttf.flat",
+        "source": "com.malena.app-main-65:/font/google_sans_flex.ttf"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/drawable-nodpi_nav_home.png.flat",
+        "source": "com.malena.app-main-65:/drawable-nodpi/nav_home.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/drawable-nodpi_nav_home_fill.png.flat",
+        "source": "com.malena.app-main-65:/drawable-nodpi/nav_home_fill.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/mipmap-xhdpi_ic_launcher.png.flat",
+        "source": "com.malena.app-main-65:/mipmap-xhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "com.malena.app-debug-63:/drawable-nodpi_nav_settings_fill.png.flat",
+        "source": "com.malena.app-main-65:/drawable-nodpi/nav_settings_fill.png"
     }
 ]

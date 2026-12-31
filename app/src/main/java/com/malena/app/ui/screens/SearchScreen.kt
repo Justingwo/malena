@@ -111,6 +111,15 @@ fun SearchScreen(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                if (genreGroups.isEmpty()) {
+                    item {
+                        Text(
+                            "暂无流派",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(32.dp),
+                        )
+                    }
+                }
                 items(genreGroups, key = { it.display }) { group ->
                     GenreCard(app, group) { openGenre = group }
                 }

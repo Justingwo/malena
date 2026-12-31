@@ -150,7 +150,12 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
     val currentSongId = controller?.currentMediaItem?.mediaId
     val isStarred = currentSongId != null && starredIds.contains(currentSongId)
 
-    Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    // 背景对齐 Flutter：colorScheme.surface 纯色（封面取色渐变已砍，MediaItemGradient 为空）
+    Column(
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)
+            .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         DetailTopBar("正在播放", onBack, actions = {
             IconButton(onClick = { showQueue = true }) {
                 Icon(Icons.Rounded.QueueMusic, contentDescription = "播放队列", modifier = Modifier.size(30.dp))

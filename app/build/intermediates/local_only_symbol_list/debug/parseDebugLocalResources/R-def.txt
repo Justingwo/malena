@@ -1,4 +1,20 @@
 R_DEF: Internal format may change without notice
 local
-drawable ic_launcher
+drawable ic_action_name
+drawable ic_launcher_background
+drawable ic_launcher_foreground
+drawable ic_launcher_monochrome
+drawable ic_stat_name
+drawable nav_home
+drawable nav_home_fill
+drawable nav_library
+drawable nav_library_fill
+drawable nav_search
+drawable nav_search_fill
+drawable nav_settings
+drawable nav_settings_fill
+font google_sans_flex
+mipmap ic_launcher
+mipmap ic_launcher_foreground
+mipmap ic_launcher_round
 style Theme.Malena
