@@ -63,8 +63,9 @@ fun MalenaNav(config: com.malena.app.data.ServerConfig?, loaded: Boolean) {
     val density = LocalDensity.current
     val backStackEntry by navController.currentBackStackEntryAsState()
     val route = backStackEntry?.destination?.route
-    // 导航栏常驻：所有页面都显示，歌词页和登录页除外
-    val showNavBar = route != "login" && !showLyrics
+    // 导航栏按规范：只主界面显示，详情页/播放页/歌词页/登录页隐藏
+    val showNavBar = route == "main" && !showNowPlaying && !showLyrics
+    val showBottomBar = showNavBar || (route != "login" && !showNowPlaying && !showLyrics)
     // 底部导航图标对齐 Flutter：自制 PNG，选中用填充版，24dp
     val tabs = listOf(
         Triple(stringResource(R.string.nav_home), R.drawable.nav_home, R.drawable.nav_home_fill),
@@ -81,7 +82,7 @@ fun MalenaNav(config: com.malena.app.data.ServerConfig?, loaded: Boolean) {
     ) {
         Scaffold(
             bottomBar = {
-                if (showNavBar) {
+                if (showBottomBar) {
                     // playbar 悬浮在导航栏上方（播放页本身不显示 playbar）；
                     // playbar 背后不垫背景，整列透明透出页面内容；
                     // 只有导航栏与其下方系统导航键区域用 surfaceContainer
@@ -91,7 +92,7 @@ fun MalenaNav(config: com.malena.app.data.ServerConfig?, loaded: Boolean) {
                                 NowPlayingBar(app = app, onOpen = { showNowPlaying = true })
                             }
                         }
-                        NavigationBar(
+                        if (showNavBar) NavigationBar(
                             modifier = Modifier.height(72.dp),
                             windowInsets = WindowInsets(0, 0, 0, 0),
                             containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -125,7 +126,7 @@ fun MalenaNav(config: com.malena.app.data.ServerConfig?, loaded: Boolean) {
                                 )
                             }
                         }
-                        Box(
+                        if (showNavBar) Box(
                             Modifier.fillMaxWidth()
                                 .background(MaterialTheme.colorScheme.surfaceContainer)
                                 .navigationBarsPadding(),
@@ -143,7 +144,7 @@ fun MalenaNav(config: com.malena.app.data.ServerConfig?, loaded: Boolean) {
                 ),
             ) {
                 CompositionLocalProvider(
-                    LocalBottomOverlay provides if (showNavBar && !showNowPlaying) playBarHeight else 0.dp
+                    LocalBottomOverlay provides if (showBottomBar) playBarHeight else 0.dp
                 ) {
                     Box(Modifier.fillMaxSize()) {
                     NavHost(navController = navController, startDestination = if (config == null) "login" else "main") {
