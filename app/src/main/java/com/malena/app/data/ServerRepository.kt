@@ -332,7 +332,27 @@ class ServerRepository(private val context: Context) {
         val artists = res?.all("artist")?.map { Artist(it.attrs["id"] ?: "", it.attrs["name"] ?: "", it.attrs["albumCount"]?.toIntOrNull() ?: 0) } ?: emptyList()
         val albums = res?.all("album")?.map { it.toAlbum() } ?: emptyList()
         val songs = res?.all("song")?.map { it.toSong() } ?: emptyList()
-        return Triple(artists, albums, songs)
+        // 匹配相关性重排：服务器 search3 全文匹配会把只沾边（歌手名/专辑名命中）的
+        // 结果排在前面。按标题命中程度打分：完全相等 > 前缀 > 包含 > 歌手/专辑包含，
+        // 归一化忽略大小写、空格与标点，中文按子串匹配。
+        fun norm(s: String?) = s.orEmpty().lowercase().filter { it.isLetterOrDigit() }
+        val q = norm(query)
+        fun score(title: String?, vararg others: String?): Int {
+            if (q.isEmpty()) return 0
+            val ti = norm(title)
+            return when {
+                ti == q -> 100
+                ti.startsWith(q) -> 80
+                ti.contains(q) -> 60
+                others.any { norm(it).contains(q) } -> 30
+                else -> 0
+            }
+        }
+        return Triple(
+            artists.sortedByDescending { score(it.name) },
+            albums.sortedByDescending { score(it.name, it.artist) },
+            songs.sortedByDescending { score(it.title, it.artist, it.album) },
+        )
     }
 
     suspend fun getRandomSongs(size: Int = 50): List<Song> {

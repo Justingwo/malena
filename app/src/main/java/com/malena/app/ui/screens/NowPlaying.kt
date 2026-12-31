@@ -14,7 +14,7 @@ import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.RepeatOne
 import androidx.compose.material.icons.rounded.Shuffle
@@ -402,7 +402,7 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
                 )
             }
             IconButton(onClick = { showLyrics = true }, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Rounded.Mic, contentDescription = stringResource(R.string.lyrics), modifier = Modifier.size(28.dp))
+                Icon(Icons.Rounded.Subtitles, contentDescription = stringResource(R.string.lyrics), modifier = Modifier.size(28.dp))
             }
         }
         Spacer(Modifier.height(24.dp))

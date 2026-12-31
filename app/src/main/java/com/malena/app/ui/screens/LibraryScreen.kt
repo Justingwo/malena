@@ -79,10 +79,22 @@ fun LibraryScreen(
                         NavigationBarItem(
                             selected = tab == i,
                             onClick = { tab = i },
+                            // 导航键跟随主题（对齐 Flutter NavigationBarTheme）：
+                            // 选中 onSecondaryContainer + secondaryContainer 药丸，未选中 onSurfaceVariant
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                                indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
                             icon = {
                                 Icon(
                                     androidx.compose.ui.res.painterResource(if (tab == i) iconFill else icon),
                                     contentDescription = label,
+                                    // PNG 自带深灰色，必须显式 tint 才跟随主题
+                                    tint = if (tab == i) MaterialTheme.colorScheme.onSecondaryContainer
+                                           else MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(24.dp),
                                 )
                             },

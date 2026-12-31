@@ -175,4 +175,9 @@
     <string name="state_empty_artists">No artists yet</string>
     <string name="state_empty_hint">Pull to refresh, or check that your server has synced this library.</string>
     <string name="radio_failed">Could not start radio. Check your connection and try again.</string>
+    <string name="server_info_title">Server info</string>
+    <string name="server_info_mode">Connection mode</string>
+    <string name="server_info_address">Address</string>
+    <string name="server_info_lan_address">LAN address</string>
+    <string name="server_info_username">Username</string>
 </resources>

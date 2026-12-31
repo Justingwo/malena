@@ -203,22 +203,16 @@ fun SearchScreen(
         }
 
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomOverlay.current + 12.dp)) {
-            if (artists.isNotEmpty()) {
-                item { SectionHeader(stringResource(R.string.tab_artists)) }
-                items(artists, key = { "a_${it.id}" }) { artist ->
-                    ListItem(
-                        headlineContent = { Text(artist.name, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        supportingContent = { Text(stringResource(R.string.album_count, artist.albumCount)) },
-                        leadingContent = { Icon(Icons.Rounded.Person, null, tint = MaterialTheme.colorScheme.primary) },
-                        modifier = Modifier.combinedClickable(
-                            onClick = { onOpenArtist(artist.id) },
-                            onLongClick = { menuArtist = artist },
-                        ),
-                    )
+            if (songs.isNotEmpty()) {
+                item { SectionHeader(stringResource(R.string.tab_songs)) }
+                items(songs, key = { "s_${it.id}" }) { song ->
+                    SongRow(app, song, onLongClick = { menuSong = song }) {
+                        PlayerConnection.playSongs(songs, songs.indexOf(song), repo.client)
+                    }
                 }
             }
-            if (artistsMore) {
-                item { ViewMoreButton(loadingMore == "artists") { loadMore("artists") } }
+            if (songsMore) {
+                item { ViewMoreButton(loadingMore == "songs") { loadMore("songs") } }
             }
             if (albums.isNotEmpty()) {
                 item { SectionHeader(stringResource(R.string.tab_albums)) }
@@ -245,16 +239,22 @@ fun SearchScreen(
             if (albumsMore) {
                 item { ViewMoreButton(loadingMore == "albums") { loadMore("albums") } }
             }
-            if (songs.isNotEmpty()) {
-                item { SectionHeader(stringResource(R.string.tab_songs)) }
-                items(songs, key = { "s_${it.id}" }) { song ->
-                    SongRow(app, song, onLongClick = { menuSong = song }) {
-                        PlayerConnection.playSongs(songs, songs.indexOf(song), repo.client)
-                    }
+            if (artists.isNotEmpty()) {
+                item { SectionHeader(stringResource(R.string.tab_artists)) }
+                items(artists, key = { "a_${it.id}" }) { artist ->
+                    ListItem(
+                        headlineContent = { Text(artist.name, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        supportingContent = { Text(stringResource(R.string.album_count, artist.albumCount)) },
+                        leadingContent = { Icon(Icons.Rounded.Person, null, tint = MaterialTheme.colorScheme.primary) },
+                        modifier = Modifier.combinedClickable(
+                            onClick = { onOpenArtist(artist.id) },
+                            onLongClick = { menuArtist = artist },
+                        ),
+                    )
                 }
             }
-            if (songsMore) {
-                item { ViewMoreButton(loadingMore == "songs") { loadMore("songs") } }
+            if (artistsMore) {
+                item { ViewMoreButton(loadingMore == "artists") { loadMore("artists") } }
             }
             moreError?.let { err ->
                 item { ErrorBanner(err, onRetry = { moreError = null }) }

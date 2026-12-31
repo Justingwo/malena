@@ -41,6 +41,7 @@ private const val DONATE_ADDRESS = "0x29740029786C508627b083e6fc0B48AFE9bd6C76"
 
 /** 设置页（对齐 Flutter）：服务器/网络/个性化/关于 分区 + 居中退出药丸 */
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
     val repo = app.serverRepository
     val config by repo.configFlow.collectAsState()
@@ -61,8 +62,7 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
     var showDonate by remember { mutableStateOf(false) }
     var showLicenses by remember { mutableStateOf(false) }
     var confirmLogout by remember { mutableStateOf(false) }
-    var serverInfo by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(config) { serverInfo = if (config != null) repo.serverInfo() else null }
+    var showServerInfo by remember { mutableStateOf(false) }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = LocalBottomOverlay.current + 12.dp)) {
@@ -73,18 +73,26 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
             )
 
             SectionHeader(stringResource(R.string.settings_server))
-            // 服务器地址 + 服务器信息（类型/版本/API）+ 连接模式
+            // 服务器地址（对齐 Flutter）：只显示地址，右侧信息图标点击弹窗看服务器信息
             ListItem(
-                headlineContent = { Text(config?.address ?: stringResource(R.string.settings_not_connected)) },
-                supportingContent = {
-                    val modeLabel = when (config?.mode?.name) {
-                        "LAN" -> stringResource(R.string.login_mode_lan)
-                        "HYBRID" -> stringResource(R.string.login_mode_hybrid)
-                        else -> stringResource(R.string.login_mode_public)
-                    }
-                    Text(listOfNotNull(serverInfo, if (config != null) modeLabel else null).joinToString(" · "))
+                headlineContent = {
+                    Text(
+                        config?.address ?: stringResource(R.string.settings_not_connected),
+                        maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
                 },
-                leadingContent = { Icon(Icons.Rounded.CloudQueue, null) },
+                leadingContent = { Icon(Icons.Rounded.Storage, null) },
+                trailingContent = if (config != null) {
+                    {
+                        IconButton(onClick = { showServerInfo = true }) {
+                            Icon(
+                                Icons.Rounded.Info, contentDescription = stringResource(R.string.server_info_title),
+                                modifier = Modifier.size(20.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                } else null,
             )
             SectionDivider()
 
@@ -116,7 +124,7 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
                 },
             ) { showTheme = true }
             SettingRow(
-                icon = Icons.Rounded.MicNone, title = stringResource(R.string.settings_lyrics_source),
+                icon = Icons.Rounded.Subtitles, title = stringResource(R.string.settings_lyrics_source),
                 value = when (lyricsSource) {
                     "lrclib" -> "LRCLIB"
                     "off" -> stringResource(R.string.action_close)
@@ -305,6 +313,41 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
             },
         )
     }
+
+    // 服务器信息弹窗（对齐 Flutter _showServerInfoBottomSheet）：
+    // 连接模式（公网/局域网/混合）、地址、混合时局域网地址、用户名
+    if (showServerInfo && config != null) {
+        ModalBottomSheet(
+            onDismissRequest = { showServerInfo = false },
+            containerColor = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        ) {
+            Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 32.dp)) {
+                Text(
+                    stringResource(R.string.server_info_title),
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 24.dp),
+                )
+                val modeLabel = when (config.mode.name) {
+                    "LAN" -> stringResource(R.string.login_mode_lan)
+                    "HYBRID" -> stringResource(R.string.login_mode_hybrid)
+                    else -> stringResource(R.string.login_mode_public)
+                }
+                ServerInfoTile(Icons.Rounded.Lan, stringResource(R.string.server_info_mode), modeLabel)
+                ServerInfoTile(
+                    Icons.Rounded.CloudQueue, stringResource(R.string.server_info_address),
+                    when (config.mode.name) {
+                        "LAN" -> config.lanAddress.ifEmpty { config.address }
+                        else -> config.publicAddress.ifEmpty { config.address }
+                    },
+                )
+                if (config.mode.name == "HYBRID" && config.lanAddress.isNotBlank()) {
+                    ServerInfoTile(Icons.Rounded.Router, stringResource(R.string.server_info_lan_address), config.lanAddress)
+                }
+                ServerInfoTile(Icons.Rounded.PersonOutline, stringResource(R.string.server_info_username), config.username)
+            }
+        }
+    }
 }
 
 @Composable
@@ -384,4 +427,21 @@ private fun ChoiceDialog(
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
+}
+
+/** 服务器信息条目（对齐 Flutter _InfoTile）：浅色圆角容器 + 主色图标 + 标签/值 */
+@Composable
+private fun ServerInfoTile(icon: ImageVector, label: String, value: String) {
+    Box(
+        Modifier.fillMaxWidth().padding(vertical = 4.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.3f)),
+    ) {
+        ListItem(
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            leadingContent = { Icon(icon, null, tint = MaterialTheme.colorScheme.primary) },
+            headlineContent = { Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+            supportingContent = { Text(value, style = MaterialTheme.typography.bodyLarge) },
+        )
+    }
 }
