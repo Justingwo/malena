@@ -155,6 +155,10 @@ object PlayerConnection {
                     .setArtist(song.artist)
                     .setAlbumTitle(song.album)
                     .setArtworkUri(client.coverUri(song.coverArt)?.let { android.net.Uri.parse(it) })
+                    .setExtras(android.os.Bundle().apply {
+                        putString("suffix", song.suffix)
+                        song.bitRate?.let { putInt("bitRate", it) }
+                    })
                     .build(),
             )
             .build()
@@ -176,6 +180,10 @@ object PlayerConnection {
                         .setArtist(song.artist)
                         .setAlbumTitle(song.album)
                         .setArtworkUri(client.coverUri(song.coverArt)?.let { android.net.Uri.parse(it) })
+                    .setExtras(android.os.Bundle().apply {
+                        putString("suffix", song.suffix)
+                        song.bitRate?.let { putInt("bitRate", it) }
+                    })
                         .build(),
                 )
                 .build()

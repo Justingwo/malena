@@ -1,8 +1,10 @@
 package com.malena.app.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.QueueMusic
@@ -43,7 +45,27 @@ data class PlayerUiState(
     val artwork: String? = null,
     val positionMs: Long = 0,
     val durationMs: Long = 0,
+    val suffix: String? = null,
+    val bitRate: Int? = null,
 )
+
+/** 音质 tag（同歌曲列表）：透明底、primary 60% 0.8dp 边框、圆角4、9sp 加粗「MP3 320K」 */
+@Composable
+fun QualityTag(suffix: String?, bitRate: Int?) {
+    suffix?.takeIf { it.isNotEmpty() }?.let {
+        Box(
+            Modifier.padding(top = 1.dp)
+                .border(0.8.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f), RoundedCornerShape(4.dp))
+                .padding(horizontal = 4.dp, vertical = 1.dp),
+        ) {
+            Text(
+                if (bitRate != null) "${it.uppercase()} ${bitRate}K" else it.uppercase(),
+                fontSize = 9.sp, fontWeight = FontWeight.Bold, lineHeight = 9.9.sp,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+}
 
 @Composable
 fun rememberPlayerState(app: MalenaApp): PlayerUiState {
@@ -64,6 +86,8 @@ fun rememberPlayerState(app: MalenaApp): PlayerUiState {
                     title = mediaItem?.mediaMetadata?.title?.toString() ?: "",
                     artist = mediaItem?.mediaMetadata?.artist?.toString() ?: "",
                     artwork = mediaItem?.mediaMetadata?.artworkUri?.toString(),
+                    suffix = mediaItem?.mediaMetadata?.extras?.getString("suffix"),
+                    bitRate = mediaItem?.mediaMetadata?.extras?.let { if (it.containsKey("bitRate")) it.getInt("bitRate") else null },
                 )
             }
         }
@@ -84,6 +108,8 @@ fun rememberPlayerState(app: MalenaApp): PlayerUiState {
                     artwork = meta?.artworkUri?.toString() ?: state.artwork,
                     positionMs = c.currentPosition,
                     durationMs = c.duration.coerceAtLeast(0),
+                    suffix = meta?.extras?.getString("suffix") ?: state.suffix,
+                    bitRate = meta?.extras?.let { if (it.containsKey("bitRate")) it.getInt("bitRate") else null } ?: state.bitRate,
                 )
             }
             delay(500)
@@ -119,10 +145,22 @@ fun NowPlayingBar(app: MalenaApp, onOpen: () -> Unit) {
                 Column(Modifier.weight(1f)) {
                     Text(state.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(2.dp))
-                    Text(state.artist, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        QualityTag(state.suffix, state.bitRate)
+                        if (!state.suffix.isNullOrEmpty()) Spacer(Modifier.width(6.dp))
+                        Text(state.artist, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
-                IconButton(onClick = { PlayerConnection.togglePlayPause() }, modifier = Modifier.size(48.dp)) {
-                    Icon(if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, contentDescription = stringResource(R.string.play_pause), modifier = Modifier.size(28.dp))
+                FilledIconButton(
+                    onClick = { PlayerConnection.togglePlayPause() },
+                    modifier = Modifier.size(44.dp),
+                    shape = CircleShape,
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
+                ) {
+                    Icon(if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, contentDescription = stringResource(R.string.play_pause), modifier = Modifier.size(26.dp))
                 }
             }
             if (state.durationMs > 0) {
@@ -173,7 +211,11 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
         )
         Spacer(Modifier.weight(0.5f))
         Text(state.title.ifEmpty { stringResource(R.string.not_playing) }, fontSize = 24.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(state.artist, fontSize = 16.sp, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+            QualityTag(state.suffix, state.bitRate)
+            if (!state.suffix.isNullOrEmpty()) Spacer(Modifier.width(6.dp))
+            Text(state.artist, fontSize = 16.sp, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
         Spacer(Modifier.height(20.dp))
 
         if (state.durationMs > 0) {

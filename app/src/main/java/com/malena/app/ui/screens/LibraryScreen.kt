@@ -143,7 +143,7 @@ private fun LibraryTabs(
     }
 }
 
-/** 排序按钮排：全圆角药丸，选中深色背景浅色字，未选中浅色背景深色字，后面无大背景 */
+/** 排序按钮排：全圆角药丸，颜色跟随主题（选中 primary 深底 onPrimary 浅字，未选中 surfaceContainerHigh），后面无大背景 */
 @Composable
 private fun SortChips(options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
     Row(
@@ -155,7 +155,7 @@ private fun SortChips(options: List<Pair<String, String>>, selected: String, onS
             Box(
                 Modifier.clip(RoundedCornerShape(50))
                     .background(
-                        if (isSelected) MaterialTheme.colorScheme.inverseSurface
+                        if (isSelected) MaterialTheme.colorScheme.primary
                         else MaterialTheme.colorScheme.surfaceContainerHigh
                     )
                     .clickable { onSelect(key) }
@@ -165,8 +165,8 @@ private fun SortChips(options: List<Pair<String, String>>, selected: String, onS
                     label,
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = if (isSelected) FontWeight.W600 else FontWeight.Normal,
-                    color = if (isSelected) MaterialTheme.colorScheme.inverseOnSurface
-                    else MaterialTheme.colorScheme.onSurface,
+                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -242,21 +242,8 @@ fun SongRow(app: MalenaApp, song: Song, onClick: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // 音质 tag 对齐 Flutter AudioQualityBadge：透明底、primary 60% 透明 0.8dp 边框、
                 // 圆角4、内边距 h4/v1、右距6上距1、9sp 加粗 primary、文案「MP3 320K」
-                song.suffix?.takeIf { it.isNotEmpty() }?.let { suffix ->
-                    Box(
-                        Modifier.padding(top = 1.dp)
-                            .border(0.8.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f), RoundedCornerShape(4.dp))
-                            .padding(horizontal = 4.dp, vertical = 1.dp),
-                    ) {
-                        Text(
-                            if (song.bitRate != null) "${suffix.uppercase()} ${song.bitRate}K" else suffix.uppercase(),
-                            fontSize = 9.sp, fontWeight = FontWeight.Bold,
-                            lineHeight = 9.9.sp,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                    Spacer(Modifier.width(6.dp))
-                }
+                QualityTag(song.suffix, song.bitRate)
+                if (!song.suffix.isNullOrEmpty()) Spacer(Modifier.width(6.dp))
                 Text(song.artist ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         },
