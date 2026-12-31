@@ -1,4 +1,0 @@
-Malena 1.0.2
-- New: "Support the developer" dialog with crypto donation address (EVM) and one-tap copy
-- Project homepage link updated
-- Automated APK builds and releases via GitLab CI

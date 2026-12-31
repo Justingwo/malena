@@ -1,4 +1,0 @@
-Malena 1.0.0 — first release under the new name.
-- New name, package and icon
-- Material 3, Apple and Spotify themes
-- Genre cards, favorite hearts, cover shadows

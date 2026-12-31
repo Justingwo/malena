@@ -1,0 +1,122 @@
+package com.malena.app.data
+
+import android.util.Xml
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import org.xmlpull.v1.XmlPullParser
+import java.io.InputStream
+import java.security.MessageDigest
+import java.util.concurrent.TimeUnit
+import kotlin.random.Random
+
+class SubsonicException(val code: Int, message: String) : Exception(message)
+
+/** 轻量 XML 节点树 */
+class XmlNode(
+    val name: String,
+    val attrs: Map<String, String> = emptyMap(),
+    val children: MutableList<XmlNode> = mutableListOf(),
+) {
+    fun all(name: String): List<XmlNode> = children.filter { it.name == name }
+    fun first(name: String): XmlNode? = children.firstOrNull { it.name == name }
+}
+
+private fun parseNode(p: XmlPullParser): XmlNode {
+    val attrs = mutableMapOf<String, String>()
+    for (i in 0 until p.attributeCount) {
+        attrs[p.getAttributeName(i)] = p.getAttributeValue(i) ?: ""
+    }
+    val node = XmlNode(p.name, attrs)
+    while (p.next() != XmlPullParser.END_TAG) {
+        if (p.eventType == XmlPullParser.START_TAG) {
+            node.children.add(parseNode(p))
+        }
+    }
+    return node
+}
+
+private fun parse(stream: InputStream): XmlNode {
+    val parser = Xml.newPullParser()
+    parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
+    parser.setInput(stream, null)
+    parser.nextTag()
+    // 定位到 subsonic-response 根节点
+    while (parser.eventType != XmlPullParser.START_TAG) parser.next()
+    return parseNode(parser)
+}
+
+/** Subsonic API 客户端：鉴权（token = md5(password + salt)）+ XML 请求 */
+class SubsonicClient {
+
+    var config: ServerConfig? = null
+
+    private val http = OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .build()
+
+    private fun salt(): String {
+        val chars = ('!'..'~').toList()
+        return buildString { repeat(4) { append(chars[Random.nextInt(chars.size)]) } }
+    }
+
+    private fun md5(s: String): String =
+        MessageDigest.getInstance("MD5").digest(s.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
+
+    private fun authParams(): MutableMap<String, String> {
+        val c = config ?: throw SubsonicException(-1, "未配置服务器")
+        val p = mutableMapOf(
+            "u" to c.username,
+            "v" to "1.13.0",
+            "c" to "malena-kotlin",
+            "f" to "xml",
+        )
+        if (c.useTokenAuth) {
+            val s = salt()
+            p["s"] = s
+            p["t"] = md5(c.password + s)
+        } else {
+            p["p"] = c.password
+        }
+        return p
+    }
+
+    fun uri(method: String, extra: Map<String, String?> = emptyMap()): okhttp3.HttpUrl {
+        val c = config ?: throw SubsonicException(-1, "未配置服务器")
+        val base = c.address.toHttpUrlOrNull() ?: throw SubsonicException(-1, "服务器地址无效: ${c.address}")
+        val path = base.encodedPath.trimEnd('/') + "/rest/" + method + ".view"
+        val b = base.newBuilder().encodedPath(path)
+        authParams().forEach { (k, v) -> b.addQueryParameter(k, v) }
+        extra.forEach { (k, v) -> if (v != null) b.addQueryParameter(k, v) }
+        return b.build()
+    }
+
+    fun streamUri(songId: String): String =
+        uri("stream", mapOf("id" to songId)).toString()
+
+    fun coverUri(coverArt: String?, size: Int = 500): String? =
+        coverArt?.let { uri("getCoverArt", mapOf("id" to it, "size" to size.toString())).toString() }
+
+    suspend fun get(method: String, extra: Map<String, String?> = emptyMap()): XmlNode {
+        val url = uri(method, extra)
+        val req = Request.Builder().url(url).build()
+        return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            http.newCall(req).execute().use { resp ->
+                if (!resp.isSuccessful) throw SubsonicException(-1, "HTTP ${resp.code}")
+                val root = parse(resp.body!!.byteStream())
+                if (root.attrs["status"] == "failed") {
+                    val err = root.first("error")
+                    throw SubsonicException(
+                        err?.attrs?.get("code")?.toIntOrNull() ?: -1,
+                        err?.attrs?.get("message") ?: "未知错误",
+                    )
+                }
+                root
+            }
+        }
+    }
+
+    suspend fun ping(): XmlNode = get("ping")
+}
