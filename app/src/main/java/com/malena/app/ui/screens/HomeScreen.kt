@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.malena.app.MalenaApp
 import com.malena.app.R
@@ -247,6 +248,8 @@ private fun ShuffleCarousel(
                 }
                 Box(Modifier.fillMaxSize().clickable { onClick() }) {
                     AsyncImage(
+                        placeholder = painterResource(R.drawable.placeholder_thumb),
+                        error = painterResource(R.drawable.placeholder_thumb),
                         model = cover, contentDescription = title, contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -324,6 +327,8 @@ private fun SongSection(app: MalenaApp, title: String, songs: List<Song>, icon: 
                     ),
                 ) {
                     AsyncImage(
+                        placeholder = painterResource(R.drawable.placeholder_thumb),
+                        error = painterResource(R.drawable.placeholder_thumb),
                         model = repo.client.coverUri(song.coverArt, 400),
                         contentDescription = song.title,
                         contentScale = ContentScale.Crop,

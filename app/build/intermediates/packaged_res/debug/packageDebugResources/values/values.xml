@@ -28,6 +28,8 @@
     <string name="artist_biography">Biography</string>
     <string name="artist_similar">Similar artists</string>
     <string name="cancel_download">Cancel download</string>
+    <string name="carousel_album">Album</string>
+    <string name="carousel_song">Song</string>
     <string name="clear_all_downloads">Clear all downloads</string>
     <string name="clear_all_downloads_confirm">Delete all downloaded songs? This cannot be undone.</string>
     <string name="create_failed">Failed to create</string>
@@ -121,6 +123,11 @@
     <string name="repeat">Repeat</string>
     <string name="search_hint">Search songs, albums, artists</string>
     <string name="search_no_results">No results found</string>
+    <string name="server_info_address">Address</string>
+    <string name="server_info_lan_address">LAN address</string>
+    <string name="server_info_mode">Connection mode</string>
+    <string name="server_info_title">Server info</string>
+    <string name="server_info_username">Username</string>
     <string name="settings_about">About</string>
     <string name="settings_licenses">Licenses</string>
     <string name="settings_logout">Log out of this account</string>

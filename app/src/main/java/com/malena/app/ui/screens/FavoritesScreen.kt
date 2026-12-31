@@ -22,6 +22,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.malena.app.MalenaApp
 import com.malena.app.R
@@ -83,6 +85,8 @@ fun FavoritesScreen(
                     },
                     leadingContent = {
                         AsyncImage(
+                            placeholder = painterResource(R.drawable.placeholder_thumb),
+                            error = painterResource(R.drawable.placeholder_thumb),
                             model = repo.client.coverUri(song.coverArt, 200),
                             contentDescription = song.title,
                             contentScale = ContentScale.Crop,
@@ -114,6 +118,8 @@ fun FavoritesScreen(
                     items(data.albums, key = { "a" + it.id }) { album ->
                         Column(Modifier.clickable { onOpenAlbum(album.id) }) {
                             AsyncImage(
+                                placeholder = painterResource(R.drawable.placeholder_thumb),
+                                error = painterResource(R.drawable.placeholder_thumb),
                                 model = repo.client.coverUri(album.coverArt, 300),
                                 contentDescription = album.name,
                                 contentScale = ContentScale.Crop,
@@ -142,7 +148,14 @@ fun FavoritesScreen(
                 ListItem(
                     headlineContent = { Text(artist.name) },
                     supportingContent = { Text(stringResource(R.string.album_count, artist.albumCount)) },
-                    leadingContent = { Icon(Icons.Rounded.Person, null, tint = MaterialTheme.colorScheme.primary) },
+                    leadingContent = { AsyncImage(
+                            placeholder = painterResource(R.drawable.placeholder_thumb),
+                            error = painterResource(R.drawable.placeholder_thumb),
+                            model = repo.client.coverUri(artist.coverArt ?: artist.id, 200),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(48.dp).clip(androidx.compose.foundation.shape.CircleShape),
+                        ) },
                     modifier = Modifier.clickable { onOpenArtist(artist.id) },
                 )
             }

@@ -632,6 +632,8 @@ string call_notification_incoming_text
 string call_notification_ongoing_text
 string call_notification_screening_text
 string cancel_download
+string carousel_album
+string carousel_song
 string clear_all_downloads
 string clear_all_downloads_confirm
 string close_drawer
@@ -871,6 +873,11 @@ string repeat
 string search_hint
 string search_no_results
 string selected
+string server_info_address
+string server_info_lan_address
+string server_info_mode
+string server_info_title
+string server_info_username
 string settings_about
 string settings_licenses
 string settings_logout

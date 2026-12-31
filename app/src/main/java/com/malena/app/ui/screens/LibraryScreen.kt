@@ -28,6 +28,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.malena.app.MalenaApp
 import com.malena.app.R
@@ -391,6 +394,8 @@ fun SongRow(app: MalenaApp, song: Song, onLongClick: (() -> Unit)? = null, onCli
         },
         leadingContent = {
             AsyncImage(
+                placeholder = painterResource(R.drawable.placeholder_thumb),
+                error = painterResource(R.drawable.placeholder_thumb),
                 model = repo.client.coverUri(song.coverArt, 200),
                 contentDescription = song.title,
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop,
@@ -497,6 +502,8 @@ fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit, onOpenArtist: (Stri
                     },
                     leadingContent = {
                         AsyncImage(
+                            placeholder = painterResource(R.drawable.placeholder_thumb),
+                            error = painterResource(R.drawable.placeholder_thumb),
                             model = repo.client.coverUri(album.coverArt, 200),
                             contentDescription = album.name,
                             contentScale = androidx.compose.ui.layout.ContentScale.Crop,
@@ -594,7 +601,14 @@ fun ArtistsTab(app: MalenaApp, onOpenArtist: (String) -> Unit) {
                 headlineContent = { Text(artist.name, fontWeight = FontWeight.Bold) },
                 supportingContent = { Text(stringResource(R.string.album_count, artist.albumCount)) },
                 leadingContent = {
-                    Icon(Icons.Rounded.Person, null, tint = MaterialTheme.colorScheme.primary)
+                    AsyncImage(
+                            placeholder = painterResource(R.drawable.placeholder_thumb),
+                            error = painterResource(R.drawable.placeholder_thumb),
+                            model = repo.client.coverUri(artist.coverArt ?: artist.id, 200),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(48.dp).clip(androidx.compose.foundation.shape.CircleShape),
+                        )
                 },
                 modifier = Modifier.height(64.dp).combinedClickable(
                     onClick = { onOpenArtist(artist.id) },
@@ -670,6 +684,8 @@ fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
                     supportingContent = { Text(stringResource(R.string.song_count, pl.songCount)) },
                     leadingContent = {
                         AsyncImage(
+                            placeholder = painterResource(R.drawable.placeholder_thumb),
+                            error = painterResource(R.drawable.placeholder_thumb),
                             model = repo.client.coverUri(pl.coverArt, 200),
                             contentDescription = pl.name,
                             contentScale = androidx.compose.ui.layout.ContentScale.Crop,

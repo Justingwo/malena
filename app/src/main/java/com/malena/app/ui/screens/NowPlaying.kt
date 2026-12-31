@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.malena.app.MalenaApp
 import com.malena.app.R
@@ -180,6 +181,8 @@ fun NowPlayingBar(app: MalenaApp, onOpen: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 AsyncImage(
+                    placeholder = painterResource(R.drawable.placeholder_thumb),
+                    error = painterResource(R.drawable.placeholder_thumb),
                     model = state.artwork,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
@@ -254,6 +257,8 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
         })
         Spacer(Modifier.weight(0.5f))
         AsyncImage(
+            placeholder = painterResource(R.drawable.placeholder_thumb),
+            error = painterResource(R.drawable.placeholder_thumb),
             model = state.artwork,
             contentDescription = null,
             contentScale = ContentScale.Crop,

@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import androidx.compose.ui.res.painterResource
 import com.malena.app.MalenaApp
 import com.malena.app.R
 import com.malena.app.data.Album
@@ -61,6 +62,8 @@ private fun MenuHeader(coverUrl: String?, title: String, subtitle: String?) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AsyncImage(
+            placeholder = painterResource(R.drawable.placeholder_thumb),
+            error = painterResource(R.drawable.placeholder_thumb),
             model = coverUrl,
             contentDescription = title,
             contentScale = ContentScale.Crop,

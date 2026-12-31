@@ -29,6 +29,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.malena.app.MalenaApp
 import com.malena.app.R
@@ -222,6 +224,8 @@ fun SearchScreen(
                         supportingContent = { Text((album.artist ?: stringResource(R.string.unknown_artist)) + " · " + stringResource(R.string.song_count, album.songCount), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         leadingContent = {
                             AsyncImage(
+                                placeholder = painterResource(R.drawable.placeholder_thumb),
+                                error = painterResource(R.drawable.placeholder_thumb),
                                 model = repo.client.coverUri(album.coverArt, 200),
                                 contentDescription = album.name,
                                 contentScale = ContentScale.Crop,
@@ -245,7 +249,14 @@ fun SearchScreen(
                     ListItem(
                         headlineContent = { Text(artist.name, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         supportingContent = { Text(stringResource(R.string.album_count, artist.albumCount)) },
-                        leadingContent = { Icon(Icons.Rounded.Person, null, tint = MaterialTheme.colorScheme.primary) },
+                        leadingContent = { AsyncImage(
+                            placeholder = painterResource(R.drawable.placeholder_thumb),
+                            error = painterResource(R.drawable.placeholder_thumb),
+                            model = repo.client.coverUri(artist.coverArt ?: artist.id, 200),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(48.dp).clip(androidx.compose.foundation.shape.CircleShape),
+                        ) },
                         modifier = Modifier.combinedClickable(
                             onClick = { onOpenArtist(artist.id) },
                             onLongClick = { menuArtist = artist },
@@ -312,6 +323,8 @@ private fun GenreCard(app: MalenaApp, group: GenreUtils.GenreGroup, onClick: () 
     ) {
         cover?.let {
             AsyncImage(
+                placeholder = painterResource(R.drawable.placeholder_thumb),
+                error = painterResource(R.drawable.placeholder_thumb),
                 model = it, contentDescription = null, contentScale = ContentScale.Crop,
                 modifier = Modifier.size(64.dp).align(Alignment.BottomEnd)
                     .offset(x = 8.dp, y = 12.dp).rotate(18f)

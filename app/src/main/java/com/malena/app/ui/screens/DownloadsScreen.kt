@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import androidx.compose.ui.res.painterResource
 import com.malena.app.MalenaApp
 import com.malena.app.R
 import com.malena.app.data.DownloadStatus
@@ -138,6 +139,8 @@ fun DownloadsScreen(
                     },
                     leadingContent = {
                         AsyncImage(
+                            placeholder = painterResource(R.drawable.placeholder_thumb),
+                            error = painterResource(R.drawable.placeholder_thumb),
                             model = repo.client.coverUri(task.song.coverArt, 200),
                             contentDescription = task.song.title,
                             contentScale = ContentScale.Crop,
@@ -181,6 +184,8 @@ fun DownloadsScreen(
                     },
                     leadingContent = {
                         AsyncImage(
+                            placeholder = painterResource(R.drawable.placeholder_thumb),
+                            error = painterResource(R.drawable.placeholder_thumb),
                             model = repo.client.coverUri(entry.song.coverArt, 200),
                             contentDescription = entry.song.title,
                             contentScale = ContentScale.Crop,

@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import coil.compose.AsyncImage
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.malena.app.MalenaApp
 import com.malena.app.R
@@ -267,6 +268,8 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
         album?.let { a ->
             Row(Modifier.padding(horizontal = 16.dp)) {
                 AsyncImage(
+                    placeholder = painterResource(R.drawable.placeholder_thumb),
+                    error = painterResource(R.drawable.placeholder_thumb),
                     model = repo.client.coverUri(a.coverArt),
                     contentDescription = a.name,
                     contentScale = ContentScale.Crop,
@@ -419,6 +422,8 @@ fun ArtistDetailScreen(
             info?.imageUrl?.let { url ->
                 item {
                     AsyncImage(
+                        placeholder = painterResource(R.drawable.placeholder_thumb),
+                        error = painterResource(R.drawable.placeholder_thumb),
                         model = url,
                         contentDescription = artist?.name,
                         contentScale = ContentScale.Crop,
@@ -470,6 +475,8 @@ fun ArtistDetailScreen(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                 ) {
                                     AsyncImage(
+                                        placeholder = painterResource(R.drawable.placeholder_thumb),
+                                        error = painterResource(R.drawable.placeholder_thumb),
                                         model = repo.client.coverUri(sim.coverArt, 200),
                                         contentDescription = sim.name,
                                         contentScale = ContentScale.Crop,
@@ -512,6 +519,8 @@ fun ArtistDetailScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     AsyncImage(
+                        placeholder = painterResource(R.drawable.placeholder_thumb),
+                        error = painterResource(R.drawable.placeholder_thumb),
                         model = repo.client.coverUri(album.coverArt, 200),
                         contentDescription = album.name,
                         contentScale = ContentScale.Crop,
@@ -607,6 +616,8 @@ fun PlaylistDetailScreen(
                     supportingContent = { Text(song.artist ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     leadingContent = {
                         AsyncImage(
+                            placeholder = painterResource(R.drawable.placeholder_thumb),
+                            error = painterResource(R.drawable.placeholder_thumb),
                             model = repo.client.coverUri(song.coverArt, 100),
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
