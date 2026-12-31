@@ -31,7 +31,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
+import com.malena.app.BuildConfig
 import com.malena.app.MalenaApp
+import com.malena.app.data.shareLogs
 import com.malena.app.R
 import kotlinx.coroutines.launch
 
@@ -45,7 +47,8 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit, onOpenDownloads: () -> 
     val themeMode by repo.themeFlow.collectAsState()
     val lyricsSource by repo.lyricsFlow.collectAsState()
     val streamFormat by repo.formatFlow.collectAsState()
-    val maxBitRate by repo.bitrateFlow.collectAsState()
+    val maxBitRateWifi by repo.bitrateWifiFlow.collectAsState()
+    val maxBitRateMobile by repo.bitrateMobileFlow.collectAsState()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
@@ -53,7 +56,8 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit, onOpenDownloads: () -> 
     var showTheme by remember { mutableStateOf(false) }
     var showLyrics by remember { mutableStateOf(false) }
     var showFormat by remember { mutableStateOf(false) }
-    var showBitrate by remember { mutableStateOf(false) }
+    var showBitrateWifi by remember { mutableStateOf(false) }
+    var showBitrateMobile by remember { mutableStateOf(false) }
     var showDonate by remember { mutableStateOf(false) }
     var showLicenses by remember { mutableStateOf(false) }
     var confirmLogout by remember { mutableStateOf(false) }
@@ -95,9 +99,13 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit, onOpenDownloads: () -> 
                 },
             ) { showFormat = true }
             SettingRow(
-                icon = Icons.Rounded.Speed, title = stringResource(R.string.settings_max_bitrate),
-                value = if (maxBitRate == 0) stringResource(R.string.settings_unlimited) else "$maxBitRate kbps",
-            ) { showBitrate = true }
+                icon = Icons.Rounded.Wifi, title = stringResource(R.string.settings_max_bitrate_wifi),
+                value = if (maxBitRateWifi == 0) stringResource(R.string.settings_unlimited) else "$maxBitRateWifi kbps",
+            ) { showBitrateWifi = true }
+            SettingRow(
+                icon = Icons.Rounded.CellTower, title = stringResource(R.string.settings_max_bitrate_mobile),
+                value = if (maxBitRateMobile == 0) stringResource(R.string.settings_unlimited) else "$maxBitRateMobile kbps",
+            ) { showBitrateMobile = true }
             SectionDivider()
 
             SectionHeader(stringResource(R.string.settings_personalization))
@@ -125,7 +133,7 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit, onOpenDownloads: () -> 
                 leadingContent = { Icon(Icons.Outlined.Info, null) },
                 trailingContent = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.settings_version, "1.2.0-kotlin"), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.settings_version, BuildConfig.VERSION_NAME), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.width(4.dp))
                         Icon(Icons.Rounded.ChevronRight, null, modifier = Modifier.size(20.dp), tint = Color.Gray)
                     }
@@ -149,6 +157,22 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit, onOpenDownloads: () -> 
                     Icon(Icons.Rounded.ChevronRight, null, modifier = Modifier.size(20.dp), tint = Color.Gray)
                 },
                 modifier = Modifier.clickable { showDonate = true },
+            )
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_share_logs)) },
+                leadingContent = { Icon(Icons.Rounded.Share, null) },
+                trailingContent = {
+                    Icon(Icons.Rounded.ChevronRight, null, modifier = Modifier.size(20.dp), tint = Color.Gray)
+                },
+                modifier = Modifier.clickable {
+                    scope.launch {
+                        try {
+                            shareLogs(context)
+                        } catch (_: Exception) {
+                            snackbar.showSnackbar(context.getString(R.string.settings_share_logs_failed))
+                        }
+                    }
+                },
             )
             SectionDivider()
 
@@ -196,13 +220,24 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit, onOpenDownloads: () -> 
             onDismiss = { showFormat = false },
         ) { v -> scope.launch { repo.setStreamFormat(v) }; showFormat = false }
     }
-    if (showBitrate) {
+    // 比特率选项对齐 Flutter：0/24/32/64/96/128/192/256/320
+    val bitrateOptions = listOf("0" to stringResource(R.string.settings_unlimited)) +
+        listOf(24, 32, 64, 96, 128, 192, 256, 320).map { it.toString() to "$it kbps" }
+    if (showBitrateWifi) {
         ChoiceDialog(
-            title = stringResource(R.string.settings_max_bitrate),
-            options = listOf("0" to stringResource(R.string.settings_unlimited), "128" to "128 kbps", "192" to "192 kbps", "256" to "256 kbps", "320" to "320 kbps"),
-            current = maxBitRate.toString(),
-            onDismiss = { showBitrate = false },
-        ) { v -> scope.launch { repo.setMaxBitRate(v.toIntOrNull() ?: 0) }; showBitrate = false }
+            title = stringResource(R.string.settings_max_bitrate_wifi),
+            options = bitrateOptions,
+            current = maxBitRateWifi.toString(),
+            onDismiss = { showBitrateWifi = false },
+        ) { v -> scope.launch { repo.setMaxBitRateWifi(v.toIntOrNull() ?: 0) }; showBitrateWifi = false }
+    }
+    if (showBitrateMobile) {
+        ChoiceDialog(
+            title = stringResource(R.string.settings_max_bitrate_mobile),
+            options = bitrateOptions,
+            current = maxBitRateMobile.toString(),
+            onDismiss = { showBitrateMobile = false },
+        ) { v -> scope.launch { repo.setMaxBitRateMobile(v.toIntOrNull() ?: 0) }; showBitrateMobile = false }
     }
     if (showLicenses) {
         AlertDialog(
@@ -336,7 +371,7 @@ private fun ChoiceDialog(
         shape = RoundedCornerShape(28.dp),
         title = { Text(title) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 options.forEach { (value, label) ->
                     Row(
                         Modifier.fillMaxWidth().clickable { onPick(value) }.padding(vertical = 10.dp),

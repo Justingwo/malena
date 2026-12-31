@@ -305,4 +305,13 @@ object PlayerConnection {
     fun moveInQueue(from: Int, to: Int) {
         controller?.moveMediaItem(from, to)
     }
+
+    /** 清空队列并停止播放（同时关闭电台自动续播） */
+    fun clearQueue() {
+        _radioMode.value = false
+        controller?.run {
+            stop()
+            clearMediaItems()
+        }
+    }
 }

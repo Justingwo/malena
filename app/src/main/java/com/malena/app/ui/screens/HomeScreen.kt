@@ -47,10 +47,11 @@ fun HomeScreen(app: MalenaApp, onOpenAlbum: (String) -> Unit, onOpenArtist: (Str
     var recent by remember { mutableStateOf<List<Song>>(emptyList()) }
     var starred by remember { mutableStateOf<List<Song>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
+    var refreshing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     var menuFor by remember { mutableStateOf<Song?>(null) }
 
-    LaunchedEffect(Unit) {
+    suspend fun loadHome() {
         try { carouselSongs = repo.getRandomSongs(4) } catch (_: Exception) { }
         try { carouselAlbums = repo.getAlbumList("random", 4, 0) } catch (_: Exception) { }
         // 播放最多/最近播放：专辑排名关联取单曲（每张专辑取第一首）
@@ -62,10 +63,24 @@ fun HomeScreen(app: MalenaApp, onOpenAlbum: (String) -> Unit, onOpenArtist: (Str
         frequent = songsByRank("frequent")
         recent = songsByRank("recent")
         try { starred = repo.getStarred().songs.take(20) } catch (_: Exception) { }
+    }
+
+    LaunchedEffect(Unit) {
+        loadHome()
         loading = false
     }
 
     Box(Modifier.fillMaxSize()) {
+    MalenaPullRefresh(
+        isRefreshing = refreshing,
+        onRefresh = {
+            scope.launch {
+                refreshing = true
+                loadHome()
+                refreshing = false
+            }
+        },
+    ) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
         item {
             Text(
@@ -96,6 +111,7 @@ fun HomeScreen(app: MalenaApp, onOpenAlbum: (String) -> Unit, onOpenArtist: (Str
                 }
             }
         }
+    }
     }
 
     // 电台 FAB（对齐 Flutter 首页 RadioPlayFab）：随机一首为种子开相似歌曲电台

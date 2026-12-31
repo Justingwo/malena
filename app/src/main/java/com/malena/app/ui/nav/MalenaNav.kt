@@ -73,6 +73,7 @@ fun MalenaNav(config: com.malena.app.data.ServerConfig?, loaded: Boolean) {
                 artistId = id,
                 onBack = { navController.popBackStack() },
                 onOpenAlbum = { navController.navigate("album/$it") },
+                onOpenArtist = { navController.navigate("artist/$it") },
             )
         }
         composable("playlist/{playlistId}") { entry ->

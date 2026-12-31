@@ -6,6 +6,14 @@ data class Artist(
     val id: String,
     val name: String,
     val albumCount: Int,
+    val coverArt: String? = null,
+)
+
+/** 歌手详情信息（getArtistInfo2）：简介 / 图片 / 相似歌手 */
+data class ArtistInfo(
+    val biography: String? = null,
+    val imageUrl: String? = null,
+    val similarArtists: List<Artist> = emptyList(),
 )
 
 data class Album(

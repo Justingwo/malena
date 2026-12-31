@@ -27,7 +27,9 @@ class ServerRepository(private val context: Context) {
         val THEME = stringPreferencesKey("theme_mode")
         val LYRICS_SOURCE = stringPreferencesKey("lyrics_source")
         val STREAM_FORMAT = stringPreferencesKey("stream_format")
-        val MAX_BITRATE = stringPreferencesKey("max_bitrate")
+        val MAX_BITRATE = stringPreferencesKey("max_bitrate") // 旧版单档，迁移用
+        val MAX_BITRATE_WIFI = stringPreferencesKey("max_bitrate_wifi")
+        val MAX_BITRATE_MOBILE = stringPreferencesKey("max_bitrate_mobile")
     }
 
     val client = SubsonicClient(context)
@@ -78,22 +80,29 @@ class ServerRepository(private val context: Context) {
     val lyricsFlow: kotlinx.coroutines.flow.StateFlow<String> = _lyricsFlow
     private val _formatFlow = MutableStateFlow("mp3")
     val formatFlow: kotlinx.coroutines.flow.StateFlow<String> = _formatFlow
-    private val _bitrateFlow = MutableStateFlow(0)
-    val bitrateFlow: kotlinx.coroutines.flow.StateFlow<Int> = _bitrateFlow
+    private val _bitrateWifiFlow = MutableStateFlow(0)
+    val bitrateWifiFlow: kotlinx.coroutines.flow.StateFlow<Int> = _bitrateWifiFlow
+    private val _bitrateMobileFlow = MutableStateFlow(0)
+    val bitrateMobileFlow: kotlinx.coroutines.flow.StateFlow<Int> = _bitrateMobileFlow
 
     suspend fun loadPrefs() {
         val prefs = context.dataStore.data.first()
         _themeFlow.value = prefs[Keys.THEME] ?: "material3"
         _lyricsFlow.value = prefs[Keys.LYRICS_SOURCE] ?: "server"
         _formatFlow.value = prefs[Keys.STREAM_FORMAT] ?: "mp3"
-        _bitrateFlow.value = prefs[Keys.MAX_BITRATE]?.toIntOrNull() ?: 0
+        // 旧版单档值作为两档的初始值迁移
+        val legacy = prefs[Keys.MAX_BITRATE]?.toIntOrNull() ?: 0
+        _bitrateWifiFlow.value = prefs[Keys.MAX_BITRATE_WIFI]?.toIntOrNull() ?: legacy
+        _bitrateMobileFlow.value = prefs[Keys.MAX_BITRATE_MOBILE]?.toIntOrNull() ?: legacy
         client.streamFormat = _formatFlow.value
-        client.maxBitRate = _bitrateFlow.value
+        client.maxBitRateWifi = _bitrateWifiFlow.value
+        client.maxBitRateMobile = _bitrateMobileFlow.value
     }
     suspend fun setTheme(v: String) { _themeFlow.value = v; context.dataStore.edit { it[Keys.THEME] = v } }
     suspend fun setLyricsSource(v: String) { _lyricsFlow.value = v; context.dataStore.edit { it[Keys.LYRICS_SOURCE] = v } }
     suspend fun setStreamFormat(v: String) { _formatFlow.value = v; client.streamFormat = v; context.dataStore.edit { it[Keys.STREAM_FORMAT] = v } }
-    suspend fun setMaxBitRate(v: Int) { _bitrateFlow.value = v; client.maxBitRate = v; context.dataStore.edit { it[Keys.MAX_BITRATE] = v.toString() } }
+    suspend fun setMaxBitRateWifi(v: Int) { _bitrateWifiFlow.value = v; client.maxBitRateWifi = v; context.dataStore.edit { it[Keys.MAX_BITRATE_WIFI] = v.toString() } }
+    suspend fun setMaxBitRateMobile(v: Int) { _bitrateMobileFlow.value = v; client.maxBitRateMobile = v; context.dataStore.edit { it[Keys.MAX_BITRATE_MOBILE] = v.toString() } }
 
     suspend fun clear() {
         context.dataStore.edit { p -> p.remove(Keys.NAME); p.remove(Keys.ADDRESS); p.remove(Keys.USERNAME); p.remove(Keys.PASSWORD); p.remove(Keys.TOKEN_AUTH); p.remove(Keys.MODE); p.remove(Keys.PUBLIC_ADDRESS); p.remove(Keys.LAN_ADDRESS) }
@@ -218,6 +227,30 @@ class ServerRepository(private val context: Context) {
             albumCount = artistNode.attrs["albumCount"]?.toIntOrNull() ?: 0,
         )
         return artist to artistNode.all("album").map { it.toAlbum() }
+    }
+
+    /** 歌手信息（getArtistInfo2）：简介/图片/相似歌手；服务器无数据时返回空信息 */
+    suspend fun getArtistInfo(id: String): ArtistInfo {
+        val root = client.get("getArtistInfo2", mapOf("id" to id, "count" to "20"))
+        val node = root.first("artistInfo2") ?: return ArtistInfo()
+        fun textOf(name: String) = node.first(name)?.text?.trim()?.ifEmpty { null }
+        val bio = textOf("biography")?.let { raw ->
+            // 简介常带 Last.fm 的 HTML 链接，转纯文本
+            android.text.Html.fromHtml(raw, android.text.Html.FROM_HTML_MODE_LEGACY)
+                .toString().trim().ifEmpty { null }
+        }
+        return ArtistInfo(
+            biography = bio,
+            imageUrl = textOf("largeImageUrl") ?: textOf("mediumImageUrl") ?: textOf("smallImageUrl"),
+            similarArtists = node.all("similarArtist").map {
+                Artist(
+                    id = it.attrs["id"] ?: "",
+                    name = it.attrs["name"] ?: "",
+                    albumCount = it.attrs["albumCount"]?.toIntOrNull() ?: 0,
+                    coverArt = it.attrs["coverArt"],
+                )
+            }.filter { it.id.isNotEmpty() && it.id != id },
+        )
     }
 
     suspend fun getPlaylists(): List<Playlist> {

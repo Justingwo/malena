@@ -111,14 +111,28 @@ class SubsonicClient(private val context: Context? = null) {
 
     // 首选流媒体格式/最大比特率（设置页网络区，对齐 Flutter 版，默认 mp3）
     var streamFormat: String = "mp3"
-    var maxBitRate: Int = 0
+    /** 最大比特率分 Wi-Fi / 移动网络两档，按当前网络类型自动选用（对齐 Flutter） */
+    @Volatile var maxBitRateWifi: Int = 0
+    @Volatile var maxBitRateMobile: Int = 0
 
-    fun streamUri(songId: String): String =
-        uri("stream", mapOf(
+    /** 当前生效的最大比特率：Wi-Fi/以太网走 Wi-Fi 档，其余（含无网络）走移动网络档 */
+    fun effectiveMaxBitRate(): Int {
+        val cm = context?.getSystemService(Context.CONNECTIVITY_SERVICE)
+            as? android.net.ConnectivityManager
+        val caps = cm?.activeNetwork?.let { cm.getNetworkCapabilities(it) }
+        val wifi = caps?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) == true ||
+            caps?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET) == true
+        return if (wifi) maxBitRateWifi else maxBitRateMobile
+    }
+
+    fun streamUri(songId: String): String {
+        val bitRate = effectiveMaxBitRate()
+        return uri("stream", mapOf(
             "id" to songId,
             "format" to streamFormat.ifEmpty { null },
-            "maxBitRate" to if (maxBitRate > 0) maxBitRate.toString() else null,
+            "maxBitRate" to if (bitRate > 0) bitRate.toString() else null,
         )).toString()
+    }
 
     /** 原始文本请求（LRCLIB 歌词用） */
     suspend fun getText(url: String): String? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
