@@ -17,6 +17,7 @@ class XmlNode(
     val name: String,
     val attrs: Map<String, String> = emptyMap(),
     val children: MutableList<XmlNode> = mutableListOf(),
+    var text: String = "",
 ) {
     fun all(name: String): List<XmlNode> = children.filter { it.name == name }
     fun first(name: String): XmlNode? = children.firstOrNull { it.name == name }
@@ -31,6 +32,8 @@ private fun parseNode(p: XmlPullParser): XmlNode {
     while (p.next() != XmlPullParser.END_TAG) {
         if (p.eventType == XmlPullParser.START_TAG) {
             node.children.add(parseNode(p))
+        } else if (p.eventType == XmlPullParser.TEXT) {
+            node.text += p.text ?: ""
         }
     }
     return node
@@ -94,8 +97,25 @@ class SubsonicClient {
         return b.build()
     }
 
+    // 首选流媒体格式/最大比特率（设置页网络区，对齐 Flutter 版，默认 mp3）
+    var streamFormat: String = "mp3"
+    var maxBitRate: Int = 0
+
     fun streamUri(songId: String): String =
-        uri("stream", mapOf("id" to songId)).toString()
+        uri("stream", mapOf(
+            "id" to songId,
+            "format" to streamFormat.ifEmpty { null },
+            "maxBitRate" to if (maxBitRate > 0) maxBitRate.toString() else null,
+        )).toString()
+
+    /** 原始文本请求（LRCLIB 歌词用） */
+    suspend fun getText(url: String): String? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        try {
+            http.newCall(Request.Builder().url(url).header("User-Agent", "Malena/1.0").build()).execute().use { r ->
+                if (r.isSuccessful) r.body?.string() else null
+            }
+        } catch (_: Exception) { null }
+    }
 
     fun coverUri(coverArt: String?, size: Int = 500): String? =
         coverArt?.let { uri("getCoverArt", mapOf("id" to it, "size" to size.toString())).toString() }

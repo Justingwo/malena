@@ -20,6 +20,10 @@ class ServerRepository(private val context: Context) {
         val USERNAME = stringPreferencesKey("server_username")
         val PASSWORD = stringPreferencesKey("server_password")
         val TOKEN_AUTH = stringPreferencesKey("server_token_auth")
+        val THEME = stringPreferencesKey("theme_mode")
+        val LYRICS_SOURCE = stringPreferencesKey("lyrics_source")
+        val STREAM_FORMAT = stringPreferencesKey("stream_format")
+        val MAX_BITRATE = stringPreferencesKey("max_bitrate")
     }
 
     val client = SubsonicClient()
@@ -53,8 +57,32 @@ class ServerRepository(private val context: Context) {
         client.config = cfg
     }
 
+    // 个性化/网络偏好（对齐 Flutter 设置页）
+    private val _themeFlow = MutableStateFlow("material3")
+    val themeFlow: kotlinx.coroutines.flow.StateFlow<String> = _themeFlow
+    private val _lyricsFlow = MutableStateFlow("server")
+    val lyricsFlow: kotlinx.coroutines.flow.StateFlow<String> = _lyricsFlow
+    private val _formatFlow = MutableStateFlow("mp3")
+    val formatFlow: kotlinx.coroutines.flow.StateFlow<String> = _formatFlow
+    private val _bitrateFlow = MutableStateFlow(0)
+    val bitrateFlow: kotlinx.coroutines.flow.StateFlow<Int> = _bitrateFlow
+
+    suspend fun loadPrefs() {
+        val prefs = context.dataStore.data.first()
+        _themeFlow.value = prefs[Keys.THEME] ?: "material3"
+        _lyricsFlow.value = prefs[Keys.LYRICS_SOURCE] ?: "server"
+        _formatFlow.value = prefs[Keys.STREAM_FORMAT] ?: "mp3"
+        _bitrateFlow.value = prefs[Keys.MAX_BITRATE]?.toIntOrNull() ?: 0
+        client.streamFormat = _formatFlow.value
+        client.maxBitRate = _bitrateFlow.value
+    }
+    suspend fun setTheme(v: String) { _themeFlow.value = v; context.dataStore.edit { it[Keys.THEME] = v } }
+    suspend fun setLyricsSource(v: String) { _lyricsFlow.value = v; context.dataStore.edit { it[Keys.LYRICS_SOURCE] = v } }
+    suspend fun setStreamFormat(v: String) { _formatFlow.value = v; client.streamFormat = v; context.dataStore.edit { it[Keys.STREAM_FORMAT] = v } }
+    suspend fun setMaxBitRate(v: Int) { _bitrateFlow.value = v; client.maxBitRate = v; context.dataStore.edit { it[Keys.MAX_BITRATE] = v.toString() } }
+
     suspend fun clear() {
-        context.dataStore.edit { it.clear() }
+        context.dataStore.edit { p -> p.remove(Keys.NAME); p.remove(Keys.ADDRESS); p.remove(Keys.USERNAME); p.remove(Keys.PASSWORD); p.remove(Keys.TOKEN_AUTH) }
         _configFlow.value = null
         client.config = null
     }
@@ -227,6 +255,48 @@ class ServerRepository(private val context: Context) {
         return Triple(artists, albums, songs)
     }
 
+    suspend fun getRandomSongs(size: Int = 50): List<Song> {
+        val root = client.get("getRandomSongs", mapOf("size" to size.toString()))
+        return root.first("randomSongs")?.all("song")?.map { it.toSong() } ?: emptyList()
+    }
+
+    suspend fun getSongsByGenre(genre: String, count: Int = 100): List<Song> {
+        val root = client.get("getSongsByGenre", mapOf("genre" to genre, "count" to count.toString()))
+        return root.first("songsByGenre")?.all("song")?.map { it.toSong() } ?: emptyList()
+    }
+
+    /** 歌词：服务器 getLyricsBySongId -> getLyrics -> LRCLIB（按歌词源设置） */
+    suspend fun getLyrics(song: Song): String? {
+        when (_lyricsFlow.value) {
+            "off" -> return null
+            "lrclib" -> return lrclibLyrics(song)
+        }
+        try {
+            val root = client.get("getLyricsBySongId", mapOf("id" to song.id))
+            val structured = root.first("lyricsList")?.all("structuredLyrics")?.firstOrNull()
+            val lines = structured?.all("line")?.map { it.text.trim() }?.filter { it.isNotEmpty() }
+            if (!lines.isNullOrEmpty()) return lines.joinToString("\n")
+        } catch (_: Exception) { }
+        try {
+            val root = client.get("getLyrics", mapOf("artist" to (song.artist ?: ""), "title" to song.title))
+            val text = root.first("lyrics")?.text?.trim()
+            if (!text.isNullOrEmpty()) return text
+        } catch (_: Exception) { }
+        return lrclibLyrics(song)
+    }
+
+    private suspend fun lrclibLyrics(song: Song): String? {
+        val enc = { v: String -> java.net.URLEncoder.encode(v, "UTF-8") }
+        val url = "https://lrclib.net/api/get?artist_name=" + enc(song.artist ?: "") +
+            "&track_name=" + enc(song.title) + "&album_name=" + enc(song.album ?: "") +
+            if (song.duration > 0) "&duration=" + song.duration else ""
+        val body = client.getText(url) ?: return null
+        return try {
+            val obj = org.json.JSONObject(body)
+            obj.optString("syncedLyrics").ifEmpty { obj.optString("plainLyrics") }.ifEmpty { null }
+        } catch (_: Exception) { null }
+    }
+
     private fun XmlNode.toAlbum() = Album(
         id = attrs["id"] ?: "",
         name = attrs["name"] ?: attrs["title"] ?: "",
@@ -248,5 +318,7 @@ class ServerRepository(private val context: Context) {
         duration = attrs["duration"]?.toIntOrNull() ?: 0,
         track = attrs["track"]?.toIntOrNull() ?: 0,
         coverArt = attrs["coverArt"],
+        genre = attrs["genre"],
+        suffix = attrs["suffix"],
     )
 }

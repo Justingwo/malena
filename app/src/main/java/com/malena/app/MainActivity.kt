@@ -27,12 +27,14 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val repo = (application as MalenaApp).serverRepository
         lifecycleScope.launch {
+            repo.loadPrefs()
             repo.load()
             configState.value = repo.configFlow.value
             loaded.value = true
         }
         setContent {
-            MalenaTheme {
+            val themeMode by repo.themeFlow.collectAsState()
+            MalenaTheme(mode = themeMode) {
                 val config by configState.collectAsState()
                 val isLoaded by loaded.collectAsState()
                 MalenaNav(config = config, loaded = isLoaded)

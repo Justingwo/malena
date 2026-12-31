@@ -14,7 +14,6 @@ import com.malena.app.ui.screens.AlbumDetailScreen
 import com.malena.app.ui.screens.ArtistDetailScreen
 import com.malena.app.ui.screens.LibraryScreen
 import com.malena.app.ui.screens.LoginScreen
-import com.malena.app.ui.screens.NowPlayingBar
 import com.malena.app.ui.screens.NowPlayingScreen
 import com.malena.app.ui.screens.PlaylistDetailScreen
 
@@ -33,8 +32,7 @@ fun MalenaNav(config: com.malena.app.data.ServerConfig?, loaded: Boolean) {
         }
         composable("main") {
             var showNowPlaying by remember { mutableStateOf(false) }
-            androidx.compose.foundation.layout.Column {
-                androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
+            androidx.compose.foundation.layout.Box {
                     LibraryScreen(
                         app = app,
                         onOpenAlbum = { navController.navigate("album/$it") },
@@ -45,9 +43,8 @@ fun MalenaNav(config: com.malena.app.data.ServerConfig?, loaded: Boolean) {
                                 popUpTo("main") { inclusive = true }
                             }
                         },
+                        onOpenNowPlaying = { showNowPlaying = true },
                     )
-                }
-                NowPlayingBar(app = app, onOpen = { showNowPlaying = true })
             }
             if (showNowPlaying) {
                 NowPlayingDialog(onClose = { showNowPlaying = false }) {

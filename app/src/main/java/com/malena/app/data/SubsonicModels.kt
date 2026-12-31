@@ -29,6 +29,8 @@ data class Song(
     val duration: Int = 0,
     val track: Int = 0,
     val coverArt: String? = null,
+    val genre: String? = null,
+    val suffix: String? = null,
 )
 
 data class Playlist(

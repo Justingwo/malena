@@ -1,126 +1,339 @@
 package com.malena.app.ui.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.Cloud
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.malena.app.MalenaApp
 import kotlinx.coroutines.launch
 
-/** 设置页：服务器信息、下载与缓存管理、退出登录 */
+private const val DONATE_ADDRESS = "0x29740029786C508627b083e6fc0B48AFE9bd6C76"
+
+/** 设置页（对齐 Flutter）：服务器/网络/个性化/关于 分区 + 居中退出药丸 */
 @Composable
 fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
     val repo = app.serverRepository
-    val dm = app.downloadManager
     val config by repo.configFlow.collectAsState()
-    val downloads by dm.entries.collectAsState()
+    val themeMode by repo.themeFlow.collectAsState()
+    val lyricsSource by repo.lyricsFlow.collectAsState()
+    val streamFormat by repo.formatFlow.collectAsState()
+    val maxBitRate by repo.bitrateFlow.collectAsState()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val snackbar = remember { SnackbarHostState() }
 
-    var clearingCache by remember { mutableStateOf(false) }
+    var showTheme by remember { mutableStateOf(false) }
+    var showLyrics by remember { mutableStateOf(false) }
+    var showFormat by remember { mutableStateOf(false) }
+    var showBitrate by remember { mutableStateOf(false) }
+    var showDonate by remember { mutableStateOf(false) }
+    var showLicenses by remember { mutableStateOf(false) }
+    var confirmLogout by remember { mutableStateOf(false) }
 
-    fun formatSize(bytes: Long): String = when {
-        bytes >= 1L shl 30 -> "%.1f GB".format(bytes / 1024.0 / 1024 / 1024)
-        bytes >= 1L shl 20 -> "%.1f MB".format(bytes / 1024.0 / 1024)
-        bytes >= 1L shl 10 -> "%.0f KB".format(bytes / 1024.0)
-        else -> "$bytes B"
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            Text(
+                "设置",
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
+            )
+
+            SectionHeader("服务器")
+            // 只显示服务器地址，不显示名称和绿点（对齐 Flutter）
+            ListItem(
+                headlineContent = { Text(config?.address ?: "未连接") },
+                leadingContent = { Icon(Icons.Filled.Cloud, null) },
+            )
+            SectionDivider()
+
+            SectionHeader("网络")
+            SettingRow(
+                icon = Icons.Filled.AudioFile, title = "首选流媒体格式",
+                value = when (streamFormat) {
+                    "" -> "服务器默认"
+                    else -> streamFormat.uppercase()
+                },
+            ) { showFormat = true }
+            SettingRow(
+                icon = Icons.Filled.Speed, title = "最大比特率",
+                value = if (maxBitRate == 0) "无限制" else "$maxBitRate kbps",
+            ) { showBitrate = true }
+            SectionDivider()
+
+            SectionHeader("个性化")
+            SettingRow(
+                icon = Icons.Filled.Palette, title = "主题",
+                value = when (themeMode) {
+                    "apple" -> "Apple"
+                    "spotify" -> "Spotify"
+                    else -> "Material 3"
+                },
+            ) { showTheme = true }
+            SettingRow(
+                icon = Icons.Filled.MicNone, title = "歌词源",
+                value = when (lyricsSource) {
+                    "lrclib" -> "LRCLIB"
+                    "off" -> "关闭"
+                    else -> "服务器"
+                },
+            ) { showLyrics = true }
+            SectionDivider()
+
+            SectionHeader("关于")
+            ListItem(
+                headlineContent = { Text("Malena") },
+                leadingContent = { Icon(Icons.Filled.Info, null) },
+                trailingContent = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("版本 1.2.0-kotlin", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.width(4.dp))
+                        Icon(Icons.Filled.ChevronRight, null, modifier = Modifier.size(20.dp), tint = Color.Gray)
+                    }
+                },
+            )
+            SettingRow(icon = Icons.Filled.Gavel, title = "许可", value = null) { showLicenses = true }
+            ListItem(
+                headlineContent = { Text("项目主页") },
+                leadingContent = { Icon(Icons.Filled.Home, null) },
+                trailingContent = {
+                    Icon(Icons.Filled.OpenInNew, null, modifier = Modifier.size(20.dp), tint = Color.Gray)
+                },
+                modifier = Modifier.clickable {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Justingwo/malena")))
+                },
+            )
+            ListItem(
+                headlineContent = { Text("支持开发者") },
+                leadingContent = { Icon(Icons.Filled.FavoriteBorder, null) },
+                trailingContent = {
+                    Icon(Icons.Filled.ChevronRight, null, modifier = Modifier.size(20.dp), tint = Color.Gray)
+                },
+                modifier = Modifier.clickable { showDonate = true },
+            )
+            SectionDivider()
+
+            if (config != null) {
+                Spacer(Modifier.height(32.dp))
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    OutlinedButton(
+                        onClick = { confirmLogout = true },
+                        shape = RoundedCornerShape(100.dp),
+                        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
+                        contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("退出当前账户", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+                Spacer(Modifier.height(32.dp))
+            }
+        }
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
 
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text("设置", style = MaterialTheme.typography.headlineSmall)
-
-        // 服务器信息
-        ElevatedCard(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Cloud, null, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(8.dp))
-                    Text("服务器", style = MaterialTheme.typography.titleMedium)
-                }
-                Text(config?.name ?: "未连接", style = MaterialTheme.typography.bodyLarge)
-                Text(config?.address ?: "-", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f))
-                Text("用户：${config?.username ?: "-"}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f))
-            }
-        }
-
-        // 下载管理
-        ElevatedCard(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Download, null, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(8.dp))
-                    Text("已下载歌曲", style = MaterialTheme.typography.titleMedium)
-                }
-                Text("${downloads.size} 首 · 共 ${formatSize(dm.totalSizeBytes())}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f))
-                if (downloads.isNotEmpty()) {
-                    TextButton(onClick = { dm.clearAll() }) {
-                        Icon(Icons.Filled.Delete, null)
-                        Spacer(Modifier.width(4.dp))
-                        Text("清空下载")
+    if (showTheme) {
+        ChoiceDialog(
+            title = "主题",
+            options = listOf("material3" to "Material 3", "apple" to "Apple", "spotify" to "Spotify"),
+            current = themeMode,
+            onDismiss = { showTheme = false },
+        ) { v -> scope.launch { repo.setTheme(v) }; showTheme = false }
+    }
+    if (showLyrics) {
+        ChoiceDialog(
+            title = "歌词源",
+            options = listOf("server" to "服务器", "lrclib" to "LRCLIB", "off" to "关闭"),
+            current = lyricsSource,
+            onDismiss = { showLyrics = false },
+        ) { v -> scope.launch { repo.setLyricsSource(v) }; showLyrics = false }
+    }
+    if (showFormat) {
+        ChoiceDialog(
+            title = "首选流媒体格式",
+            options = listOf("" to "服务器默认", "mp3" to "MP3", "opus" to "OPUS", "ogg" to "OGG"),
+            current = streamFormat,
+            onDismiss = { showFormat = false },
+        ) { v -> scope.launch { repo.setStreamFormat(v) }; showFormat = false }
+    }
+    if (showBitrate) {
+        ChoiceDialog(
+            title = "最大比特率",
+            options = listOf("0" to "无限制", "128" to "128 kbps", "192" to "192 kbps", "256" to "256 kbps", "320" to "320 kbps"),
+            current = maxBitRate.toString(),
+            onDismiss = { showBitrate = false },
+        ) { v -> scope.launch { repo.setMaxBitRate(v.toIntOrNull() ?: 0) }; showBitrate = false }
+    }
+    if (showLicenses) {
+        AlertDialog(
+            onDismissRequest = { showLicenses = false },
+            shape = RoundedCornerShape(28.dp),
+            title = { Text("许可") },
+            text = {
+                Text("Malena is free software licensed under the GNU General Public License v3.0. Based on Subtracks.")
+            },
+            confirmButton = { TextButton(onClick = { showLicenses = false }) { Text("关闭") } },
+        )
+    }
+    if (showDonate) {
+        AlertDialog(
+            onDismissRequest = { showDonate = false },
+            shape = RoundedCornerShape(28.dp),
+            title = { Text("支持开发者") },
+            text = {
+                Column {
+                    Text("Malena 是自由软件。如果它陪你听过好歌，欢迎用加密货币支持开发者继续维护。")
+                    Spacer(Modifier.height(16.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        CoinBadge("Ξ", "ETH", Color(0xFF627EEA))
+                        CoinBadge("₮", "USDT", Color(0xFF26A17B))
+                        CoinBadge("$", "USDC", Color(0xFF2775CA))
+                        CoinBadge("B", "BNB", Color(0xFFF0B90B))
+                        CoinBadge("P", "POL", Color(0xFF8247E5))
                     }
-                }
-            }
-        }
-
-        // 流式缓存
-        ElevatedCard(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("播放缓存", style = MaterialTheme.typography.titleMedium)
-                Text("在线播放会边下边缓存（上限 256MB，自动淘汰旧内容）", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f))
-                TextButton(enabled = !clearingCache, onClick = {
-                    clearingCache = true
-                    scope.launch {
-                        try {
-                            context.cacheDir.resolve("stream_cache").listFiles()?.forEach { it.deleteRecursively() }
-                        } catch (_: Exception) {
-                        }
-                        clearingCache = false
+                    Spacer(Modifier.height(16.dp))
+                    SelectionContainer {
+                        Text(DONATE_ADDRESS, fontFamily = FontFamily.Monospace, fontSize = 13.sp)
                     }
+                    Spacer(Modifier.height(8.dp))
+                    Text("EVM 地址（以太坊及兼容链）")
+                }
+            },
+            dismissButton = { TextButton(onClick = { showDonate = false }) { Text("关闭") } },
+            confirmButton = {
+                Button(onClick = {
+                    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    cm.setPrimaryClip(ClipData.newPlainText("donate", DONATE_ADDRESS))
+                    showDonate = false
+                    scope.launch { snackbar.showSnackbar("捐赠地址已复制") }
                 }) {
-                    if (clearingCache) {
-                        CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                    } else {
-                        Icon(Icons.Filled.Delete, null)
-                    }
-                    Spacer(Modifier.width(4.dp))
-                    Text("清除播放缓存")
+                    Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("复制地址")
                 }
-            }
-        }
-
-        // 退出登录
-        ElevatedCard(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp)) {
+            },
+        )
+    }
+    if (confirmLogout) {
+        AlertDialog(
+            onDismissRequest = { confirmLogout = false },
+            shape = RoundedCornerShape(28.dp),
+            title = { Text("退出当前账户") },
+            text = { Text("确定要断开与服务器的连接吗？") },
+            dismissButton = { TextButton(onClick = { confirmLogout = false }) { Text("取消") } },
+            confirmButton = {
                 TextButton(onClick = {
+                    confirmLogout = false
                     scope.launch {
                         repo.clear()
                         onLogout()
                     }
-                }) {
-                    Icon(Icons.AutoMirrored.Filled.Logout, null)
-                    Spacer(Modifier.width(4.dp))
-                    Text("退出登录")
-                }
-            }
-        }
-
-        Text(
-            "Malena Kotlin 版 · 第二阶段",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f),
+                }) { Text("退出") }
+            },
         )
     }
+}
+
+@Composable
+private fun CoinBadge(symbol: String, name: String, color: Color) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            Modifier.size(44.dp).clip(CircleShape).background(color),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(symbol, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(name, fontSize = 11.sp)
+    }
+}
+
+@Composable
+private fun SectionHeader(title: String) {
+    Text(
+        title,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
+    )
+}
+
+@Composable
+private fun SectionDivider() {
+    Spacer(Modifier.height(8.dp))
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+}
+
+@Composable
+private fun SettingRow(icon: ImageVector, title: String, value: String?, onClick: () -> Unit) {
+    ListItem(
+        headlineContent = { Text(title) },
+        leadingContent = { Icon(icon, null) },
+        trailingContent = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (value != null) {
+                    Text(value, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
+                    Spacer(Modifier.width(4.dp))
+                }
+                Icon(Icons.Filled.ChevronRight, null, modifier = Modifier.size(20.dp), tint = Color.Gray)
+            }
+        },
+        modifier = Modifier.clickable { onClick() },
+    )
+}
+
+@Composable
+private fun ChoiceDialog(
+    title: String,
+    options: List<Pair<String, String>>,
+    current: String,
+    onDismiss: () -> Unit,
+    onPick: (String) -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(28.dp),
+        title = { Text(title) },
+        text = {
+            Column {
+                options.forEach { (value, label) ->
+                    Row(
+                        Modifier.fillMaxWidth().clickable { onPick(value) }.padding(vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = value == current, onClick = { onPick(value) })
+                        Spacer(Modifier.width(8.dp))
+                        Text(label)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+    )
 }

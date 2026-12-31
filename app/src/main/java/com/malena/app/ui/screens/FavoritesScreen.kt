@@ -11,7 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -53,7 +53,7 @@ fun FavoritesScreen(
     if (data == null || (data.songs.isEmpty() && data.albums.isEmpty() && data.artists.isEmpty())) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.Filled.Star, null, tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.3f), modifier = Modifier.size(48.dp))
+                Icon(Icons.Filled.Favorite, null, tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.3f), modifier = Modifier.size(48.dp))
                 Spacer(Modifier.height(8.dp))
                 Text("还没有收藏", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f))
                 Text("在歌曲或专辑上长按即可收藏", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f))
@@ -73,7 +73,7 @@ fun FavoritesScreen(
             }
             items(data.songs, key = { "s" + it.id }) { song ->
                 ListItem(
-                    headlineContent = { Text(song.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    headlineContent = { Text(song.title, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     supportingContent = { Text(song.artist ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     leadingContent = {
                         AsyncImage(

@@ -15,8 +15,8 @@ import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.DownloadDone
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -96,7 +96,7 @@ fun AddToPlaylistDialog(app: MalenaApp, songs: List<Song>, onDismiss: () -> Unit
                     LazyColumn(Modifier.heightIn(max = 320.dp)) {
                         items(playlists, key = { it.id }) { pl ->
                             ListItem(
-                                headlineContent = { Text(pl.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                headlineContent = { Text(pl.name, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                 supportingContent = { Text("${pl.songCount} 首") },
                                 modifier = Modifier.clickable { addTo(pl) },
                             )
@@ -169,7 +169,7 @@ fun SongActionMenu(
         )
         DropdownMenuItem(
             text = { Text(if (starred) "取消收藏" else "收藏") },
-            leadingIcon = { Icon(if (starred) Icons.Filled.Star else Icons.Filled.StarBorder, null) },
+            leadingIcon = { Icon(if (starred) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, null) },
             onClick = { onToggleStar(); onDismiss() },
         )
     }
@@ -233,7 +233,7 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
                 val inProgress = downloading.contains(song.id)
                 Box {
                     ListItem(
-                        headlineContent = { Text(song.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        headlineContent = { Text(song.title, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         supportingContent = { Text(song.artist ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         leadingContent = { Text("$idx", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f), fontSize = 14.sp) },
                         trailingContent = {
@@ -360,7 +360,7 @@ fun PlaylistDetailScreen(app: MalenaApp, playlistId: String, onBack: () -> Unit)
                 val inProgress = downloading.contains(song.id)
                 Box {
                     ListItem(
-                        headlineContent = { Text(song.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        headlineContent = { Text(song.title, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         supportingContent = { Text(song.artist ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         leadingContent = {
                             AsyncImage(

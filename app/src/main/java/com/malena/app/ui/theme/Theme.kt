@@ -4,11 +4,15 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 // 对齐原版 Malena：Material 3，低饱和深青种子色 0xFF46665E，让专辑封面成为画面里最鲜艳的元素
 private val Seed = Color(0xFF46665E)
@@ -64,12 +68,63 @@ private val MalenaShapes = Shapes(
     extraLarge = RoundedCornerShape(28.dp),
 )
 
+private val MalenaTypography = Typography(
+    headlineMedium = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.W600, letterSpacing = (-0.5).sp),
+    headlineSmall = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.W600, letterSpacing = (-0.3).sp),
+    titleLarge = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.W600, letterSpacing = (-0.2).sp),
+    titleMedium = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.W600, letterSpacing = 0.1.sp),
+    bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 20.sp),
+    labelLarge = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.W600),
+    labelMedium = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.W500),
+)
+
 @Composable
 fun MalenaTheme(content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
     MaterialTheme(
         colorScheme = if (dark) DarkColors else LightColors,
         shapes = MalenaShapes,
+        typography = MalenaTypography,
         content = content,
     )
+}
+
+// Apple / Spotify 主题（对齐 Flutter：Apple 系统灰底白卡红、Spotify #161616 底绿）
+private val AppleLight = lightColorScheme(
+    primary = Color(0xFFFF3B30), onPrimary = Color.White,
+    primaryContainer = Color(0xFFFFDAD6), onPrimaryContainer = Color(0xFF410001),
+    secondaryContainer = Color(0xFFE3E3E8), onSecondaryContainer = Color(0xFF1A1A1E),
+    background = Color(0xFFF2F2F7), surface = Color(0xFFF2F2F7),
+    surfaceContainerLow = Color.White, surfaceContainer = Color(0xFFEDEDF2),
+    surfaceContainerHigh = Color(0xFFE3E3E8), onSurface = Color(0xFF1A1A1E),
+    onSurfaceVariant = Color(0xFF5A5A60), outlineVariant = Color(0xFFC6C6C8),
+)
+private val AppleDark = darkColorScheme(
+    primary = Color(0xFFFF453A), onPrimary = Color.White,
+    primaryContainer = Color(0xFF93000A), onPrimaryContainer = Color(0xFFFFDAD6),
+    secondaryContainer = Color(0xFF3A3A3C), onSecondaryContainer = Color(0xFFE5E5EA),
+    background = Color(0xFF000000), surface = Color(0xFF000000),
+    surfaceContainerLow = Color(0xFF1C1C1E), surfaceContainer = Color(0xFF2C2C2E),
+    surfaceContainerHigh = Color(0xFF3A3A3C), onSurface = Color(0xFFF2F2F7),
+    onSurfaceVariant = Color(0xFFAEAEB2), outlineVariant = Color(0xFF38383A),
+)
+private val SpotifyColors = darkColorScheme(
+    primary = Color(0xFF1DB954), onPrimary = Color.Black,
+    primaryContainer = Color(0xFF14532D), onPrimaryContainer = Color(0xFFB7F4CC),
+    secondaryContainer = Color(0xFF353535), onSecondaryContainer = Color.White,
+    background = Color(0xFF161616), surface = Color(0xFF161616),
+    surfaceContainerLow = Color(0xFF1F1F1F), surfaceContainer = Color(0xFF2A2A2A),
+    surfaceContainerHigh = Color(0xFF353535), onSurface = Color.White,
+    onSurfaceVariant = Color(0xFFB3B3B3), outlineVariant = Color(0xFF404040),
+)
+
+@Composable
+fun MalenaTheme(mode: String, content: @Composable () -> Unit) {
+    val dark = isSystemInDarkTheme()
+    val colors = when (mode) {
+        "apple" -> if (dark) AppleDark else AppleLight
+        "spotify" -> SpotifyColors
+        else -> if (dark) DarkColors else LightColors
+    }
+    MaterialTheme(colorScheme = colors, shapes = MalenaShapes, typography = MalenaTypography, content = content)
 }

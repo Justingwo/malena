@@ -1,0 +1,236 @@
+package com.malena.app.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Casino
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import com.malena.app.MalenaApp
+import com.malena.app.data.Album
+import com.malena.app.data.Song
+import com.malena.app.player.PlayerConnection
+import kotlinx.coroutines.delay
+
+/** 首页（对齐 Flutter browse_page）：随心听轮播 + 播放最多/最近播放/已收藏单曲分区 */
+@Composable
+fun HomeScreen(app: MalenaApp, onOpenAlbum: (String) -> Unit) {
+    val repo = app.serverRepository
+    var carouselSongs by remember { mutableStateOf<List<Song>>(emptyList()) }
+    var carouselAlbums by remember { mutableStateOf<List<Album>>(emptyList()) }
+    var frequent by remember { mutableStateOf<List<Song>>(emptyList()) }
+    var recent by remember { mutableStateOf<List<Song>>(emptyList()) }
+    var starred by remember { mutableStateOf<List<Song>>(emptyList()) }
+    var loading by remember { mutableStateOf(true) }
+
+    LaunchedEffect(Unit) {
+        try { carouselSongs = repo.getRandomSongs(4) } catch (_: Exception) { }
+        try { carouselAlbums = repo.getAlbumList("random", 4, 0) } catch (_: Exception) { }
+        // 播放最多/最近播放：专辑排名关联取单曲（每张专辑取第一首）
+        suspend fun songsByRank(type: String): List<Song> = try {
+            repo.getAlbumList(type, 10, 0).mapNotNull { album ->
+                try { repo.getAlbum(album.id).second.firstOrNull() } catch (_: Exception) { null }
+            }
+        } catch (_: Exception) { emptyList() }
+        frequent = songsByRank("frequent")
+        recent = songsByRank("recent")
+        try { starred = repo.getStarred().songs.take(20) } catch (_: Exception) { }
+        loading = false
+    }
+
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+        item {
+            Text(
+                "首页",
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
+            )
+        }
+        if (carouselSongs.isNotEmpty() || carouselAlbums.isNotEmpty()) {
+            item { ShuffleCarousel(app, carouselSongs, carouselAlbums, onOpenAlbum) }
+        }
+        if (loading && frequent.isEmpty() && recent.isEmpty() && starred.isEmpty()) {
+            item {
+                Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            }
+        }
+        if (frequent.isNotEmpty()) item { SongSection(app, "播放最多", frequent) }
+        if (recent.isNotEmpty()) item { SongSection(app, "最近播放", recent) }
+        if (starred.isNotEmpty()) item { SongSection(app, "已收藏", starred) }
+        if (!loading && frequent.isEmpty() && recent.isEmpty() && starred.isEmpty() &&
+            carouselSongs.isEmpty() && carouselAlbums.isEmpty()
+        ) {
+            item {
+                Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
+                    Text("暂无内容，同步完成后下拉刷新", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    }
+}
+
+private sealed interface CarouselItem {
+    data class OfSong(val song: Song) : CarouselItem
+    data class OfAlbum(val album: Album) : CarouselItem
+}
+
+@Composable
+private fun ShuffleCarousel(
+    app: MalenaApp,
+    songs: List<Song>,
+    albums: List<Album>,
+    onOpenAlbum: (String) -> Unit,
+) {
+    val repo = app.serverRepository
+    // 冻结首批非空结果，防同步换图（对齐 Flutter）
+    val items = remember(songs, albums) {
+        buildList<CarouselItem> {
+            songs.forEach { add(CarouselItem.OfSong(it)) }
+            albums.forEach { add(CarouselItem.OfAlbum(it)) }
+        }
+    }
+    if (items.isEmpty()) return
+    val pagerState = rememberPagerState(pageCount = { items.size })
+
+    // 自动轮播：7 秒一张
+    LaunchedEffect(pagerState.currentPage, items.size) {
+        delay(7000)
+        if (items.size > 1) {
+            pagerState.animateScrollToPage((pagerState.currentPage + 1) % items.size)
+        }
+    }
+
+    Column {
+        Row(
+            Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Filled.Casino, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.width(8.dp))
+            Text("随心听", style = MaterialTheme.typography.titleMedium)
+        }
+        HorizontalPager(
+            state = pagerState,
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            pageSpacing = 12.dp,
+            modifier = Modifier.fillMaxWidth().height(200.dp),
+        ) { page ->
+            val item = items[page]
+            val cover: String?
+            val title: String
+            val subtitle: String
+            val onClick: () -> Unit
+            when (item) {
+                is CarouselItem.OfSong -> {
+                    cover = repo.client.coverUri(item.song.coverArt)
+                    title = item.song.title
+                    subtitle = item.song.artist ?: ""
+                    onClick = { PlayerConnection.playSongs(songs, songs.indexOf(item.song), repo.client) }
+                }
+                is CarouselItem.OfAlbum -> {
+                    cover = repo.client.coverUri(item.album.coverArt)
+                    title = item.album.name
+                    subtitle = item.album.artist ?: ""
+                    onClick = { onOpenAlbum(item.album.id) }
+                }
+            }
+            Box(
+                Modifier.fillMaxSize().clip(RoundedCornerShape(20.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .clickable { onClick() },
+            ) {
+                AsyncImage(
+                    model = cover, contentDescription = title, contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                Box(
+                    Modifier.fillMaxSize().background(
+                        Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f))),
+                    ),
+                )
+                Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
+                    Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (subtitle.isNotEmpty()) {
+                        Text(subtitle, color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(top = 10.dp),
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            items.indices.forEach { i ->
+                Box(
+                    Modifier.padding(horizontal = 3.dp).size(if (i == pagerState.currentPage) 8.dp else 6.dp)
+                        .clip(CircleShape)
+                        .background(
+                            if (i == pagerState.currentPage) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
+                        ),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SongSection(app: MalenaApp, title: String, songs: List<Song>) {
+    val repo = app.serverRepository
+    Column(Modifier.padding(top = 20.dp)) {
+        Text(
+            title,
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(start = 16.dp, bottom = 10.dp),
+        )
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            items(songs, key = { it.id }) { song ->
+                Column(
+                    Modifier.width(140.dp).clickable {
+                        PlayerConnection.playSongs(songs, songs.indexOf(song), repo.client)
+                    },
+                ) {
+                    AsyncImage(
+                        model = repo.client.coverUri(song.coverArt, 400),
+                        contentDescription = song.title,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(140.dp).clip(RoundedCornerShape(14.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant),
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(song.title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        song.artist ?: "",
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}

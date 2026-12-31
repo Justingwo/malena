@@ -4,36 +4,35 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.QueueMusic
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.malena.app.MalenaApp
 import com.malena.app.data.Album
 import com.malena.app.data.Artist
 import com.malena.app.data.Playlist
+import com.malena.app.data.Song
+import com.malena.app.player.PlayerConnection
 import kotlinx.coroutines.launch
 
-/** 主界面：底部导航（专辑 / 艺术家 / 播放列表 / 搜索 / 设置） */
+/** 主界面四页（对齐 Flutter）：首页 / 媒体库 / 搜索 / 设置，播放条悬浮在导航栏上方 */
 @Composable
 fun LibraryScreen(
     app: MalenaApp,
@@ -41,203 +40,271 @@ fun LibraryScreen(
     onOpenArtist: (String) -> Unit,
     onOpenPlaylist: (String) -> Unit,
     onLogout: () -> Unit,
+    onOpenNowPlaying: () -> Unit,
 ) {
     var tab by remember { mutableIntStateOf(0) }
     val tabs = listOf(
-        "专辑" to Icons.Filled.Album,
-        "艺术家" to Icons.Filled.Person,
-        "收藏" to Icons.Filled.Star,
-        "播放列表" to Icons.Filled.QueueMusic,
+        "首页" to Icons.Filled.Home,
+        "媒体库" to Icons.Filled.LibraryMusic,
         "搜索" to Icons.Filled.Search,
         "设置" to Icons.Filled.Settings,
     )
-
     Scaffold(
         bottomBar = {
-            // 对齐原版：导航栏高度 72
-            NavigationBar(modifier = Modifier.height(72.dp)) {
-                tabs.forEachIndexed { i, (label, icon) ->
-                    NavigationBarItem(
-                        selected = tab == i,
-                        onClick = { tab = i },
-                        icon = { Icon(icon, contentDescription = label) },
-                        label = { Text(label) },
-                    )
+            Column {
+                NowPlayingBar(app = app, onOpen = onOpenNowPlaying)
+                NavigationBar(
+                    modifier = Modifier.height(72.dp),
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                ) {
+                    tabs.forEachIndexed { i, (label, icon) ->
+                        NavigationBarItem(
+                            selected = tab == i,
+                            onClick = { tab = i },
+                            icon = { Icon(icon, contentDescription = label) },
+                            label = { Text(label, fontSize = 12.sp, fontWeight = if (tab == i) FontWeight.W600 else FontWeight.W500) },
+                        )
+                    }
                 }
             }
         },
     ) { padding ->
         Box(Modifier.padding(padding)) {
             when (tab) {
-                0 -> AlbumsTab(app, onOpenAlbum)
-                1 -> ArtistsTab(app, onOpenArtist)
-                2 -> FavoritesScreen(app, onOpenAlbum, onOpenArtist)
-                3 -> PlaylistsTab(app, onOpenPlaylist)
-                4 -> SearchScreen(app, onOpenAlbum, onOpenArtist)
-                5 -> SettingsScreen(app, onLogout)
+                0 -> HomeScreen(app, onOpenAlbum)
+                1 -> LibraryTabs(app, onOpenAlbum, onOpenArtist, onOpenPlaylist)
+                2 -> SearchScreen(app, onOpenAlbum, onOpenArtist)
+                3 -> SettingsScreen(app, onLogout)
             }
         }
     }
 }
 
-// ---------- 专辑网格（带筛选器：排序类型 + 流派） ----------
+/** 媒体库：歌曲 / 专辑 / 播放列表 / 艺术家（对齐 Flutter 顺序） */
+@Composable
+private fun LibraryTabs(
+    app: MalenaApp,
+    onOpenAlbum: (String) -> Unit,
+    onOpenArtist: (String) -> Unit,
+    onOpenPlaylist: (String) -> Unit,
+) {
+    var tab by remember { mutableIntStateOf(0) }
+    val labels = listOf("歌曲", "专辑", "播放列表", "艺术家")
+    Column(Modifier.fillMaxSize()) {
+        Text(
+            "媒体库",
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
+        )
+        TabRow(selectedTabIndex = tab) {
+            labels.forEachIndexed { i, label ->
+                Tab(
+                    selected = tab == i,
+                    onClick = { tab = i },
+                    text = { Text(label, fontWeight = if (tab == i) FontWeight.W600 else FontWeight.Normal) },
+                )
+            }
+        }
+        Box(Modifier.weight(1f)) {
+            when (tab) {
+                0 -> SongsTab(app)
+                1 -> AlbumsTab(app, onOpenAlbum)
+                2 -> PlaylistsTab(app, onOpenPlaylist)
+                3 -> ArtistsTab(app, onOpenArtist)
+            }
+        }
+    }
+}
 
 @Composable
+private fun SongsTab(app: MalenaApp) {
+    val repo = app.serverRepository
+    var songs by remember { mutableStateOf<List<Song>>(emptyList()) }
+    var loading by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) {
+        try { songs = repo.getRandomSongs(100).sortedBy { it.title.lowercase() } } catch (_: Exception) { }
+        loading = false
+    }
+    Box(Modifier.fillMaxSize()) {
+        if (loading) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            return@Box
+        }
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {
+            items(songs, key = { it.id }) { song ->
+                SongRow(app, song) {
+                    PlayerConnection.playSongs(songs, songs.indexOf(song), repo.client)
+                }
+            }
+        }
+        ExtendedFloatingActionButton(
+            onClick = {
+                if (songs.isNotEmpty()) {
+                    PlayerConnection.playSongs(songs.shuffled(), 0, repo.client)
+                }
+            },
+            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+            shape = RoundedCornerShape(16.dp),
+        ) {
+            Icon(Icons.Filled.Shuffle, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text("随机播放")
+        }
+    }
+}
+
+/** 歌曲行：封面 48 圆角14、歌名加粗、歌手副标题、时长+格式大写徽章 */
+@Composable
+fun SongRow(app: MalenaApp, song: Song, onClick: () -> Unit) {
+    val repo = app.serverRepository
+    ListItem(
+        headlineContent = {
+            Text(song.title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        },
+        supportingContent = {
+            Text(song.artist ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        },
+        leadingContent = {
+            AsyncImage(
+                model = repo.client.coverUri(song.coverArt, 200),
+                contentDescription = song.title,
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+            )
+        },
+        trailingContent = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                song.suffix?.let { suffix ->
+                    Surface(
+                        shape = RoundedCornerShape(4.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ) {
+                        Text(
+                            suffix.uppercase(),
+                            fontSize = 9.sp, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                        )
+                    }
+                    Spacer(Modifier.width(8.dp))
+                }
+                Text(formatDuration(song.duration), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        },
+        modifier = Modifier.clickable { onClick() },
+    )
+}
+
+/** 专辑列表行（对齐 Flutter：与歌单同视图，名称加粗，副标题「歌手 · N 首歌曲」） */
+@Composable
 fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit) {
-    val scope = rememberCoroutineScope()
     val repo = app.serverRepository
     var albums by remember { mutableStateOf<List<Album>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var loadingMore by remember { mutableStateOf(false) }
     var offset by remember { mutableIntStateOf(0) }
     var endReached by remember { mutableStateOf(false) }
-    val gridState = rememberLazyGridState()
+    var listType by remember { mutableStateOf("alphabeticalByName") }
+    val scope = rememberCoroutineScope()
+    val typeLabels = listOf(
+        "alphabeticalByName" to "名称", "newest" to "最新添加",
+        "recent" to "最近播放", "frequent" to "最常播放", "random" to "随机",
+    )
 
-    // 筛选器状态：排序类型 + 流派
-    var listType by remember { mutableStateOf("newest") }
-    var genre by remember { mutableStateOf<String?>(null) }
-    var genres by remember { mutableStateOf<List<com.malena.app.data.Genre>>(emptyList()) }
-    var genreMenuOpen by remember { mutableStateOf(false) }
-
-    val typeLabels = listOf("newest" to "最新添加", "recent" to "最近播放", "frequent" to "最常播放", "random" to "随机")
-
-    LaunchedEffect(listType, genre) {
-        loading = true
-        endReached = false
+    LaunchedEffect(listType) {
+        loading = true; endReached = false
         try {
-            albums = repo.getAlbumList(listType, 40, 0, genre = genre)
-            offset = 40
+            albums = repo.getAlbumList(listType, 50, 0)
+            offset = 50
         } catch (_: Exception) { }
         loading = false
     }
 
-    LaunchedEffect(Unit) {
-        try { genres = repo.getGenres() } catch (_: Exception) { }
-    }
-
-    fun loadMore() {
-        if (loadingMore || endReached) return
-        loadingMore = true
-        scope.launch {
-            try {
-                val more = repo.getAlbumList(listType, 40, offset, genre = genre)
-                albums = albums + more
-                offset += 40
-                if (more.isEmpty()) endReached = true
-            } catch (_: Exception) { }
-            loadingMore = false
-        }
-    }
-
-    LaunchedEffect(gridState) {
-        snapshotFlow { gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
-            .collect { last ->
-                if (last != null && last >= albums.size - 6) loadMore()
-            }
-    }
-
-    if (loading) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-        return
-    }
-
     Column(Modifier.fillMaxSize()) {
-        // 筛选行：排序类型 + 流派
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
         ) {
             typeLabels.forEach { (type, label) ->
                 FilterChip(
-                    selected = listType == type && genre == null,
-                    onClick = {
-                        listType = type
-                        genre = null
-                    },
+                    selected = listType == type,
+                    onClick = { listType = type },
                     label = { Text(label, style = MaterialTheme.typography.bodySmall) },
+                    shape = RoundedCornerShape(8.dp),
                 )
             }
-            Box {
-                FilterChip(
-                    selected = genre != null,
-                    onClick = { genreMenuOpen = true },
-                    label = { Text(genre ?: "流派", style = MaterialTheme.typography.bodySmall) },
-                )
-                DropdownMenu(expanded = genreMenuOpen, onDismissRequest = { genreMenuOpen = false }) {
-                    DropdownMenuItem(text = { Text("全部流派") }, onClick = {
-                        genre = null
-                        genreMenuOpen = false
-                    })
-                    genres.forEach { g ->
-                        DropdownMenuItem(
-                            text = { Text("${g.name} (${g.albumCount})") },
-                            onClick = {
-                                listType = "byGenre"
-                                genre = g.name
-                                genreMenuOpen = false
-                            },
+        }
+        if (loading) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            return@Column
+        }
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+            items(albums, key = { it.id }) { album ->
+                ListItem(
+                    headlineContent = {
+                        Text(album.name, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    },
+                    supportingContent = {
+                        Text(
+                            "${album.artist ?: "未知艺术家"} · ${album.songCount} 首歌曲",
+                            maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
+                    },
+                    leadingContent = {
+                        AsyncImage(
+                            model = repo.client.coverUri(album.coverArt, 200),
+                            contentDescription = album.name,
+                            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant),
+                        )
+                    },
+                    modifier = Modifier.clickable { onOpenAlbum(album.id) },
+                )
+            }
+            if (!endReached && albums.isNotEmpty()) {
+                item {
+                    Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                        if (loadingMore) {
+                            CircularProgressIndicator()
+                        } else {
+                            TextButton(onClick = {
+                                loadingMore = true
+                                scope.launch {
+                                    try {
+                                        val more = repo.getAlbumList(listType, 50, offset)
+                                        albums = albums + more
+                                        offset += 50
+                                        if (more.isEmpty()) endReached = true
+                                    } catch (_: Exception) { }
+                                    loadingMore = false
+                                }
+                            }) { Text("加载更多") }
+                        }
                     }
                 }
             }
         }
-
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
-            state = gridState,
-            contentPadding = PaddingValues(12.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-        items(albums, key = { it.id }) { album ->
-            Column(Modifier.clickable { onOpenAlbum(album.id) }) {
-                AsyncImage(
-                    model = repo.client.coverUri(album.coverArt),
-                    contentDescription = album.name,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(14.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant),
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(album.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    album.artist ?: "未知艺术家",
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
-                )
-            }
-        }
-        if (loadingMore) {
-            items(listOf("loading")) { Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
-        }
-        }
     }
 }
-
-// ---------- 艺术家列表 ----------
 
 @Composable
 fun ArtistsTab(app: MalenaApp, onOpenArtist: (String) -> Unit) {
     val repo = app.serverRepository
     var artists by remember { mutableStateOf<List<Artist>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
-
     LaunchedEffect(Unit) {
         try { artists = repo.getArtists() } catch (_: Exception) { }
         loading = false
     }
-
     if (loading) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         return
     }
-
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         items(artists, key = { it.id }) { artist ->
             ListItem(
-                headlineContent = { Text(artist.name) },
+                headlineContent = { Text(artist.name, fontWeight = FontWeight.Bold) },
                 supportingContent = { Text("${artist.albumCount} 张专辑") },
                 leadingContent = {
                     Icon(Icons.Filled.Person, null, tint = MaterialTheme.colorScheme.primary)
@@ -247,8 +314,6 @@ fun ArtistsTab(app: MalenaApp, onOpenArtist: (String) -> Unit) {
         }
     }
 }
-
-// ---------- 播放列表 ----------
 
 @Composable
 fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
@@ -270,23 +335,23 @@ fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             return@Box
         }
-        LazyColumn(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {
             if (playlists.isEmpty()) {
                 item {
                     Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                        Text("还没有播放列表，点右下角新建", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f))
+                        Text("还没有播放列表，点右下角新建", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
             items(playlists, key = { it.id }) { pl ->
                 ListItem(
-                    headlineContent = { Text(pl.name) },
-                    supportingContent = { Text("${pl.songCount} 首") },
+                    headlineContent = { Text(pl.name, fontWeight = FontWeight.Bold) },
+                    supportingContent = { Text("${pl.songCount} 首歌曲") },
                     leadingContent = {
                         AsyncImage(
                             model = repo.client.coverUri(pl.coverArt, 200),
                             contentDescription = pl.name,
-                            contentScale = ContentScale.Crop,
+                            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                             modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
                                 .background(MaterialTheme.colorScheme.surfaceVariant),
                         )
@@ -298,6 +363,7 @@ fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
         FloatingActionButton(
             onClick = { showCreate = true },
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+            shape = RoundedCornerShape(16.dp),
         ) {
             Icon(Icons.Filled.Add, contentDescription = "新建播放列表")
         }
@@ -306,6 +372,7 @@ fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
     if (showCreate) {
         AlertDialog(
             onDismissRequest = { showCreate = false },
+            shape = RoundedCornerShape(28.dp),
             title = { Text("新建播放列表") },
             text = {
                 OutlinedTextField(

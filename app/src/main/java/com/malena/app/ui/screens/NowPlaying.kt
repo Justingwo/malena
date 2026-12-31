@@ -11,6 +11,10 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material.icons.filled.RepeatOne
+import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -20,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.malena.app.MalenaApp
@@ -85,34 +90,44 @@ fun rememberPlayerState(app: MalenaApp): PlayerUiState {
     return state
 }
 
-/** 底部迷你播放条 */
+/** 底部迷你播放条：悬浮圆角20、左右12边距、底部进度线（对齐 Flutter） */
 @Composable
 fun NowPlayingBar(app: MalenaApp, onOpen: () -> Unit) {
     val state = rememberPlayerState(app)
     if (!state.hasMedia) return
-
-    Surface(color = MaterialTheme.colorScheme.surfaceVariant, tonalElevation = 4.dp) {
-        Row(
-            Modifier.fillMaxWidth().clickable { onOpen() }.padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            AsyncImage(
-                model = state.artwork,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.size(44.dp).clip(RoundedCornerShape(4.dp))
-                    .background(MaterialTheme.colorScheme.surface),
-            )
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(state.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 14.sp)
-                Text(state.artist, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = RoundedCornerShape(20.dp),
+        shadowElevation = 2.dp,
+        modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
+    ) {
+        Column {
+            Row(
+                Modifier.fillMaxWidth().clickable { onOpen() }.padding(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                AsyncImage(
+                    model = state.artwork,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
+                        .background(MaterialTheme.colorScheme.surface),
+                )
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(state.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(2.dp))
+                    Text(state.artist, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                IconButton(onClick = { PlayerConnection.togglePlayPause() }, modifier = Modifier.size(48.dp)) {
+                    Icon(if (state.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, contentDescription = "播放/暂停")
+                }
             }
-            IconButton(onClick = { PlayerConnection.togglePlayPause() }) {
-                Icon(if (state.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, contentDescription = "播放/暂停")
-            }
-            IconButton(onClick = { PlayerConnection.controller?.seekToNext() }) {
-                Icon(Icons.Filled.SkipNext, contentDescription = "下一首")
+            if (state.durationMs > 0) {
+                LinearProgressIndicator(
+                    progress = { (state.positionMs.toFloat() / state.durationMs).coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth().height(2.dp),
+                )
             }
         }
     }
@@ -146,11 +161,11 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
             model = state.artwork,
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxWidth(0.85f).aspectRatio(1f).clip(RoundedCornerShape(16.dp))
+            modifier = Modifier.fillMaxWidth(0.85f).aspectRatio(1f).clip(RoundedCornerShape(20.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         )
         Spacer(Modifier.weight(0.5f))
-        Text(state.title.ifEmpty { "未在播放" }, fontSize = 22.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(state.title.ifEmpty { "未在播放" }, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(state.artist, fontSize = 15.sp, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(20.dp))
 
@@ -191,7 +206,7 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
                 Icon(
                     if (isStarred) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                     contentDescription = "收藏",
-                    tint = if (isStarred) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                    tint = if (isStarred) androidx.compose.ui.graphics.Color(0xFFE53935) else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
                     modifier = Modifier.size(28.dp),
                 )
             }
@@ -209,7 +224,51 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
                 Icon(Icons.Filled.SkipNext, contentDescription = "下一首", modifier = Modifier.size(40.dp))
             }
         }
+        Spacer(Modifier.height(8.dp))
+        var shuffleOn by remember { mutableStateOf(false) }
+        var repeatMode by remember { mutableIntStateOf(0) }
+        var showLyrics by remember { mutableStateOf(false) }
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(onClick = {
+                shuffleOn = !shuffleOn
+                controller?.shuffleModeEnabled = shuffleOn
+            }) {
+                Icon(
+                    Icons.Filled.Shuffle, contentDescription = "随机播放",
+                    tint = if (shuffleOn) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            IconButton(onClick = {
+                repeatMode = (repeatMode + 1) % 3
+                controller?.repeatMode = repeatMode
+            }) {
+                Icon(
+                    if (repeatMode == 1) Icons.Filled.RepeatOne else Icons.Filled.Repeat,
+                    contentDescription = "循环",
+                    tint = if (repeatMode != 0) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            IconButton(onClick = { showLyrics = true }) {
+                Icon(Icons.Filled.Mic, contentDescription = "歌词")
+            }
+        }
         Spacer(Modifier.height(24.dp))
+        if (showLyrics) {
+            androidx.compose.ui.window.Dialog(
+                onDismissRequest = { showLyrics = false },
+                properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+            ) {
+                Surface(color = MaterialTheme.colorScheme.background) {
+                    LyricsScreen(app = app, onBack = { showLyrics = false })
+                }
+            }
+        }
     }
 
     if (showQueue) {

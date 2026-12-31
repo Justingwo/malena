@@ -7,7 +7,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Album
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
@@ -15,7 +15,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -23,12 +26,13 @@ import coil.compose.AsyncImage
 import com.malena.app.MalenaApp
 import com.malena.app.data.Album
 import com.malena.app.data.Artist
+import com.malena.app.data.GenreUtils
 import com.malena.app.data.Song
 import com.malena.app.player.PlayerConnection
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** 搜索页：歌曲 / 专辑 / 艺术家（Subsonic search3），输入防抖后自动搜索 */
+/** 搜索页（对齐 Flutter）：全圆角搜索框；空查询显示流派白名单 12 类卡片 */
 @Composable
 fun SearchScreen(
     app: MalenaApp,
@@ -42,7 +46,13 @@ fun SearchScreen(
     var songs by remember { mutableStateOf<List<Song>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
     var searched by remember { mutableStateOf(false) }
+    var genreGroups by remember { mutableStateOf<List<GenreUtils.GenreGroup>>(emptyList()) }
+    var openGenre by remember { mutableStateOf<GenreUtils.GenreGroup?>(null) }
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) {
+        try { genreGroups = GenreUtils.group(repo.getGenres()) } catch (_: Exception) { }
+    }
 
     LaunchedEffect(query) {
         if (query.isBlank()) {
@@ -50,41 +60,71 @@ fun SearchScreen(
             searched = false
             return@LaunchedEffect
         }
-        delay(350) // 输入防抖
+        delay(350)
         searching = true
         scope.launch {
             try {
                 val (a, al, s) = repo.search(query.trim())
                 artists = a; albums = al; songs = s
-            } catch (_: Exception) {
-            }
+            } catch (_: Exception) { }
             searching = false
             searched = true
         }
     }
 
+    val genre = openGenre
+    if (genre != null) {
+        GenreSongsScreen(app, genre, onBack = { openGenre = null })
+        return
+    }
+
     Column(Modifier.fillMaxSize()) {
-        OutlinedTextField(
+        Text(
+            "搜索",
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
+        )
+        TextField(
             value = query,
             onValueChange = { query = it },
-            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             placeholder = { Text("搜索歌曲、专辑、艺术家") },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             singleLine = true,
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(28.dp),
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+            ),
         )
+        Spacer(Modifier.height(12.dp))
         if (searching) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             return@Column
         }
-        if (!searched) return@Column
+        if (!searched) {
+            // 流派卡片：圆角16横条高92、低饱和底色、右下角斜放代表封面、歌曲数
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                items(genreGroups, key = { it.display }) { group ->
+                    GenreCard(app, group) { openGenre = group }
+                }
+                item { Spacer(Modifier.height(12.dp)) }
+            }
+            return@Column
+        }
 
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
             if (artists.isNotEmpty()) {
                 item { SectionHeader("艺术家") }
                 items(artists, key = { "a_${it.id}" }) { artist ->
                     ListItem(
-                        headlineContent = { Text(artist.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        headlineContent = { Text(artist.name, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         supportingContent = { Text("${artist.albumCount} 张专辑") },
                         leadingContent = { Icon(Icons.Filled.Person, null, tint = MaterialTheme.colorScheme.primary) },
                         modifier = Modifier.clickable { onOpenArtist(artist.id) },
@@ -95,14 +135,14 @@ fun SearchScreen(
                 item { SectionHeader("专辑") }
                 items(albums, key = { "al_${it.id}" }) { album ->
                     ListItem(
-                        headlineContent = { Text(album.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        supportingContent = { Text(album.artist ?: "未知艺术家", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        headlineContent = { Text(album.name, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        supportingContent = { Text("${album.artist ?: "未知艺术家"} · ${album.songCount} 首歌曲", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         leadingContent = {
                             AsyncImage(
                                 model = repo.client.coverUri(album.coverArt, 200),
                                 contentDescription = album.name,
                                 contentScale = ContentScale.Crop,
-                                modifier = Modifier.size(48.dp).clip(RoundedCornerShape(6.dp))
+                                modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
                                     .background(MaterialTheme.colorScheme.surfaceVariant),
                             )
                         },
@@ -113,20 +153,91 @@ fun SearchScreen(
             if (songs.isNotEmpty()) {
                 item { SectionHeader("歌曲") }
                 items(songs, key = { "s_${it.id}" }) { song ->
-                    ListItem(
-                        headlineContent = { Text(song.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        supportingContent = { Text(song.artist ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        trailingContent = { Text(formatDuration(song.duration), fontSize = 12.sp, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)) },
-                        modifier = Modifier.clickable {
-                            PlayerConnection.playSongs(songs, songs.indexOf(song), repo.client)
-                        },
-                    )
+                    SongRow(app, song) {
+                        PlayerConnection.playSongs(songs, songs.indexOf(song), repo.client)
+                    }
                 }
             }
             if (artists.isEmpty() && albums.isEmpty() && songs.isEmpty()) {
                 item {
                     Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                        Text("没有找到相关内容", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f))
+                        Text("没有找到相关内容", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GenreCard(app: MalenaApp, group: GenreUtils.GenreGroup, onClick: () -> Unit) {
+    val repo = app.serverRepository
+    var cover by remember(group.display) { mutableStateOf<String?>(null) }
+    LaunchedEffect(group.display) {
+        try {
+            val first = group.rawNames.firstOrNull()?.let { repo.getSongsByGenre(it, 1).firstOrNull() }
+            cover = repo.client.coverUri(first?.coverArt, 300)
+        } catch (_: Exception) { }
+    }
+    // 低饱和底色：HSL 饱和0.35 亮度0.36，按流派名哈希取色相（对齐 Flutter）
+    val hue = (group.display.hashCode().mod(360)).toFloat()
+    val bg = Color.hsl(hue, 0.35f, 0.36f)
+    Box(
+        Modifier.fillMaxWidth().height(92.dp).clip(RoundedCornerShape(16.dp))
+            .background(bg).clickable { onClick() },
+    ) {
+        cover?.let {
+            AsyncImage(
+                model = it, contentDescription = null, contentScale = ContentScale.Crop,
+                modifier = Modifier.size(84.dp).align(Alignment.BottomEnd)
+                    .offset(x = 10.dp, y = 14.dp).rotate(18f)
+                    .clip(RoundedCornerShape(8.dp)),
+            )
+        }
+        Column(Modifier.align(Alignment.CenterStart).padding(start = 16.dp)) {
+            Text(group.display, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text("${group.songCount} 首歌曲", color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
+        }
+    }
+}
+
+@Composable
+private fun GenreSongsScreen(app: MalenaApp, group: GenreUtils.GenreGroup, onBack: () -> Unit) {
+    val repo = app.serverRepository
+    var songs by remember { mutableStateOf<List<Song>>(emptyList()) }
+    var loading by remember { mutableStateOf(true) }
+    LaunchedEffect(group.display) {
+        val all = mutableListOf<Song>()
+        for (raw in group.rawNames) {
+            try { all += repo.getSongsByGenre(raw, 200) } catch (_: Exception) { }
+        }
+        songs = all.distinctBy { it.id }
+        loading = false
+    }
+    Column(Modifier.fillMaxSize()) {
+        Row(
+            Modifier.fillMaxWidth().padding(top = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.Filled.ArrowBack, contentDescription = "返回")
+            }
+            Text(group.display, style = MaterialTheme.typography.titleLarge)
+        }
+        if (loading) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            return@Column
+        }
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+            items(songs, key = { it.id }) { song ->
+                SongRow(app, song) {
+                    PlayerConnection.playSongs(songs, songs.indexOf(song), repo.client)
+                }
+            }
+            if (songs.isEmpty()) {
+                item {
+                    Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                        Text("该流派暂无歌曲", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -140,6 +251,7 @@ private fun SectionHeader(title: String) {
         title,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
+        fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
     )
 }
