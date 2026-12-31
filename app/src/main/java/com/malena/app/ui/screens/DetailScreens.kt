@@ -426,7 +426,7 @@ fun ArtistDetailScreen(
                         model = info?.imageUrl ?: repo.client.coverUri(artist?.coverArt, 400),
                         contentDescription = artist?.name,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(140.dp)
+                        modifier = Modifier.size(140.dp).coverEdge(androidx.compose.foundation.shape.CircleShape)
                             .clip(androidx.compose.foundation.shape.CircleShape)
                             .background(MaterialTheme.colorScheme.surfaceVariant),
                     )
@@ -495,7 +495,7 @@ fun ArtistDetailScreen(
                                         model = repo.client.coverUri(sim.coverArt, 200),
                                         contentDescription = sim.name,
                                         contentScale = ContentScale.Crop,
-                                        modifier = Modifier.size(88.dp)
+                                        modifier = Modifier.size(88.dp).coverEdge(androidx.compose.foundation.shape.CircleShape)
                                             .clip(androidx.compose.foundation.shape.CircleShape)
                                             .background(MaterialTheme.colorScheme.surfaceVariant),
                                     )

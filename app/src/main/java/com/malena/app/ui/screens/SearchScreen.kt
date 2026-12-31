@@ -255,7 +255,7 @@ fun SearchScreen(
                             model = repo.client.coverUri(artist.coverArt ?: artist.id, 200),
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(48.dp).clip(androidx.compose.foundation.shape.CircleShape),
+                            modifier = Modifier.size(48.dp).coverEdge(androidx.compose.foundation.shape.CircleShape).clip(androidx.compose.foundation.shape.CircleShape),
                         ) },
                         modifier = Modifier.combinedClickable(
                             onClick = { onOpenArtist(artist.id) },
@@ -328,7 +328,7 @@ private fun GenreCard(app: MalenaApp, group: GenreUtils.GenreGroup, onClick: () 
                 model = it, contentDescription = null, contentScale = ContentScale.Crop,
                 modifier = Modifier.size(64.dp).align(Alignment.BottomEnd)
                     .offset(x = 8.dp, y = 12.dp).rotate(18f)
-                    .clip(RoundedCornerShape(8.dp)),
+                    .coverEdge(RoundedCornerShape(8.dp)).clip(RoundedCornerShape(8.dp)),
             )
         }
         Column(Modifier.align(Alignment.CenterStart).padding(start = 14.dp, end = 48.dp)) {

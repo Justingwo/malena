@@ -144,7 +144,7 @@ fun DownloadsScreen(
                             model = repo.client.coverUri(task.song.coverArt, 200),
                             contentDescription = task.song.title,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
+                            modifier = Modifier.size(48.dp).coverEdge(RoundedCornerShape(14.dp)).clip(RoundedCornerShape(14.dp))
                                 .background(MaterialTheme.colorScheme.surfaceVariant),
                         )
                     },
@@ -189,7 +189,7 @@ fun DownloadsScreen(
                             model = repo.client.coverUri(entry.song.coverArt, 200),
                             contentDescription = entry.song.title,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
+                            modifier = Modifier.size(48.dp).coverEdge(RoundedCornerShape(14.dp)).clip(RoundedCornerShape(14.dp))
                                 .background(MaterialTheme.colorScheme.surfaceVariant),
                         )
                     },

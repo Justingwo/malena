@@ -58,9 +58,18 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /** 封面立体感（对齐 Flutter CardClip：黑 18% 模糊8 下移3）：Compose shadow 近似 */
+@Composable
+fun Modifier.coverEdge(shape: androidx.compose.ui.graphics.Shape): Modifier {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val edge = if (dark) Color.White.copy(alpha = 0.22f) else Color.Black.copy(alpha = 0.14f)
+    return this.border(0.5.dp, edge, shape)
+}
+
+@Composable
 fun Modifier.coverShadow(radius: androidx.compose.ui.unit.Dp = 14.dp, elevation: androidx.compose.ui.unit.Dp = 6.dp): Modifier =
     this.shadow(elevation, RoundedCornerShape(radius), clip = false,
         ambientColor = Color.Black.copy(alpha = 0.35f), spotColor = Color.Black.copy(alpha = 0.35f))
+        .coverEdge(RoundedCornerShape(radius))
 
 /** 底部悬浮层实测高度（playbar 实际高度，单一数据源）：LibraryScreen 测量后提供，
  *  各列表底部留白 = 该高度 + 12dp；无 playbar 时为 0，不重复计算 */

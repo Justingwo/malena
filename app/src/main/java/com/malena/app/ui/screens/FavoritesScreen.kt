@@ -90,7 +90,7 @@ fun FavoritesScreen(
                             model = repo.client.coverUri(song.coverArt, 200),
                             contentDescription = song.title,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(44.dp).clip(RoundedCornerShape(4.dp))
+                            modifier = Modifier.size(44.dp).coverEdge(RoundedCornerShape(4.dp)).clip(RoundedCornerShape(4.dp))
                                 .background(MaterialTheme.colorScheme.surfaceVariant),
                         )
                     },
@@ -154,7 +154,7 @@ fun FavoritesScreen(
                             model = repo.client.coverUri(artist.coverArt ?: artist.id, 200),
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(48.dp).clip(androidx.compose.foundation.shape.CircleShape),
+                            modifier = Modifier.size(48.dp).coverEdge(androidx.compose.foundation.shape.CircleShape).clip(androidx.compose.foundation.shape.CircleShape),
                         ) },
                     modifier = Modifier.clickable { onOpenArtist(artist.id) },
                 )

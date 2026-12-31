@@ -553,7 +553,7 @@ fun ArtistsTab(app: MalenaApp, onOpenArtist: (String) -> Unit) {
                             model = repo.client.coverUri(artist.coverArt ?: artist.id, 200),
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(48.dp).clip(androidx.compose.foundation.shape.CircleShape),
+                            modifier = Modifier.size(48.dp).coverEdge(androidx.compose.foundation.shape.CircleShape).clip(androidx.compose.foundation.shape.CircleShape),
                         )
                 },
                 modifier = Modifier.height(64.dp).combinedClickable(
