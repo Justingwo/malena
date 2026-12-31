@@ -180,4 +180,7 @@
     <string name="server_info_address">Address</string>
     <string name="server_info_lan_address">LAN address</string>
     <string name="server_info_username">Username</string>
+    <string name="login_config">Server configuration</string>
+    <string name="login_config_first">Please configure the server first</string>
+    <string name="login_mode_label">Connection mode</string>
 </resources>

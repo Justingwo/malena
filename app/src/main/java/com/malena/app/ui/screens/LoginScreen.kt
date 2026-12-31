@@ -15,6 +15,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Login
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -24,7 +26,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -41,7 +42,11 @@ import com.malena.app.data.ServerMode
 import kotlinx.coroutines.launch
 import java.net.URI
 
-/** 登录页：封面拼贴虚化背景 + 双音符 logo + 毛玻璃卡片 + 药丸模式切换，跟随三主题 */
+/**
+ * 登录页（用户定版布局）：
+ * 背景图片 + 圆形 logo → 账号/密码两个输入框 → 一排：登录按钮 + 配置纯图标按钮。
+ * 点配置弹窗选模式（公网/局域网/混合）、填实例地址保存，再输账号密码登录。
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(app: MalenaApp, onDone: () -> Unit) {
@@ -56,43 +61,31 @@ fun LoginScreen(app: MalenaApp, onDone: () -> Unit) {
     var password by remember { mutableStateOf("") }
     var testing by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var showConfig by remember { mutableStateOf(false) }
 
     val scheme = MaterialTheme.colorScheme
     val dark = scheme.surface.luminance() < 0.5f
+    val configured = when (mode) {
+        ServerMode.PUBLIC -> publicAddress.isNotBlank()
+        ServerMode.LAN -> lanAddress.isNotBlank()
+        ServerMode.HYBRID -> publicAddress.isNotBlank() && lanAddress.isNotBlank()
+    }
 
     Box(Modifier.fillMaxSize().background(scheme.surface)) {
-        // 封面拼贴背景：默认封面与双音符图标错落平铺，整体倾斜放大后虚化
-        Column(
-            Modifier.fillMaxSize()
-                .graphicsLayer { rotationZ = -7f; scaleX = 1.35f; scaleY = 1.35f }
-                .blur(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            repeat(7) { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    repeat(4) { col ->
-                        Image(
-                            painter = painterResource(
-                                if ((row + col) % 3 == 0) R.drawable.ic_launcher_foreground
-                                else R.drawable.placeholder
-                            ),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.weight(1f).aspectRatio(1f)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(if ((row + col) % 3 == 0) Color(0xFF7617B0) else scheme.surfaceVariant),
-                        )
-                    }
-                }
-            }
-        }
-        // 主题色罩层，保证文字可读、跟随三主题
+        // 背景图片：默认封面全屏铺满 + 虚化
+        Image(
+            painter = painterResource(R.drawable.placeholder),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize().blur(18.dp),
+        )
+        // 主题色渐变罩层，保证文字可读、跟随三主题
         Box(
             Modifier.fillMaxSize().background(
                 Brush.verticalGradient(
                     listOf(
-                        scheme.surface.copy(alpha = 0.45f),
-                        scheme.surface.copy(alpha = 0.78f),
+                        scheme.surface.copy(alpha = 0.35f),
+                        scheme.surface.copy(alpha = 0.72f),
                         scheme.surface.copy(alpha = 0.94f),
                     )
                 )
@@ -103,129 +96,69 @@ fun LoginScreen(app: MalenaApp, onDone: () -> Unit) {
             modifier = Modifier.fillMaxSize()
                 .statusBarsPadding().navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 32.dp),
+                .padding(horizontal = 28.dp, vertical = 32.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // 双音符 logo
+            // 圆形 logo
             Image(
                 painter = painterResource(R.drawable.ic_launcher_foreground),
                 contentDescription = null,
-                modifier = Modifier.size(88.dp)
-                    .shadow(12.dp, RoundedCornerShape(24.dp))
-                    .clip(RoundedCornerShape(24.dp))
+                modifier = Modifier.size(104.dp)
+                    .shadow(14.dp, CircleShape)
+                    .clip(CircleShape)
                     .background(Color(0xFF7617B0))
-                    .border(0.5.dp, if (dark) Color.White.copy(0.25f) else Color.Black.copy(0.14f), RoundedCornerShape(24.dp)),
-            )
-            Spacer(Modifier.height(16.dp))
-            Text(stringResource(R.string.app_name), fontSize = 40.sp, fontWeight = FontWeight.W600, color = scheme.primary)
-            Text(stringResource(R.string.login_subtitle), fontSize = 14.sp, color = scheme.onSurfaceVariant)
-            Spacer(Modifier.height(28.dp))
-
-            // 毛玻璃卡片
-            Column(
-                Modifier.fillMaxWidth()
-                    .shadow(16.dp, RoundedCornerShape(28.dp))
-                    .clip(RoundedCornerShape(28.dp))
-                    .background(scheme.surface.copy(alpha = if (dark) 0.62f else 0.72f))
                     .border(
-                        1.dp,
-                        if (dark) Color.White.copy(0.18f) else Color.White.copy(0.65f),
-                        RoundedCornerShape(28.dp),
-                    )
-                    .padding(20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                        0.5.dp,
+                        if (dark) Color.White.copy(0.25f) else Color.Black.copy(0.14f),
+                        CircleShape,
+                    ),
+            )
+            Spacer(Modifier.height(36.dp))
+
+            val fieldColors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = scheme.surface.copy(alpha = 0.72f),
+                unfocusedContainerColor = scheme.surface.copy(alpha = 0.58f),
+            )
+            // 两个输入框：账号、密码
+            OutlinedTextField(
+                value = username, onValueChange = { username = it },
+                label = { Text(stringResource(R.string.login_username)) },
+                modifier = Modifier.fillMaxWidth(), singleLine = true,
+                shape = RoundedCornerShape(28.dp), colors = fieldColors,
+            )
+            Spacer(Modifier.height(14.dp))
+            OutlinedTextField(
+                value = password, onValueChange = { password = it },
+                label = { Text(stringResource(R.string.login_password)) },
+                modifier = Modifier.fillMaxWidth(), singleLine = true,
+                shape = RoundedCornerShape(28.dp), colors = fieldColors,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            )
+
+            error?.let {
+                Spacer(Modifier.height(14.dp))
+                Text(it, color = scheme.error, fontSize = 13.sp, textAlign = TextAlign.Center)
+            }
+
+            Spacer(Modifier.height(24.dp))
+            // 一排：登录按钮（占满剩余宽）+ 配置纯图标按钮
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                // 模式切换：药丸
-                Row(
-                    Modifier.fillMaxWidth()
-                        .clip(CircleShape)
-                        .background(scheme.surfaceContainerHighest.copy(alpha = 0.75f))
-                        .padding(4.dp),
-                ) {
-                    listOf(
-                        ServerMode.PUBLIC to R.string.login_mode_public,
-                        ServerMode.LAN to R.string.login_mode_lan,
-                        ServerMode.HYBRID to R.string.login_mode_hybrid,
-                    ).forEach { (m, label) ->
-                        val selected = mode == m
-                        val bg by animateColorAsState(
-                            if (selected) scheme.primary else Color.Transparent, tween(250), label = "pillBg"
-                        )
-                        val fg by animateColorAsState(
-                            if (selected) scheme.onPrimary else scheme.onSurfaceVariant, tween(250), label = "pillFg"
-                        )
-                        Box(
-                            Modifier.weight(1f).clip(CircleShape).background(bg)
-                                .clickable { mode = m }
-                                .padding(vertical = 10.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                stringResource(label), color = fg, fontSize = 14.sp,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                                textAlign = TextAlign.Center,
-                            )
-                        }
-                    }
-                }
-                if (mode == ServerMode.HYBRID) {
-                    Spacer(Modifier.height(8.dp))
-                    Text(stringResource(R.string.login_hybrid_hint), fontSize = 12.sp, color = scheme.onSurfaceVariant)
-                }
-                Spacer(Modifier.height(16.dp))
-
-                val fieldColors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = scheme.surface.copy(alpha = 0.55f),
-                    unfocusedContainerColor = scheme.surface.copy(alpha = 0.45f),
-                )
-                if (mode != ServerMode.LAN) {
-                    OutlinedTextField(
-                        value = publicAddress, onValueChange = { publicAddress = it },
-                        label = { Text(stringResource(R.string.login_public_address)) },
-                        modifier = Modifier.fillMaxWidth(), singleLine = true,
-                        shape = RoundedCornerShape(28.dp), colors = fieldColors,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                    )
-                    Spacer(Modifier.height(12.dp))
-                }
-                if (mode != ServerMode.PUBLIC) {
-                    OutlinedTextField(
-                        value = lanAddress, onValueChange = { lanAddress = it },
-                        label = { Text(stringResource(R.string.login_lan_address)) },
-                        modifier = Modifier.fillMaxWidth(), singleLine = true,
-                        shape = RoundedCornerShape(28.dp), colors = fieldColors,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                    )
-                    Spacer(Modifier.height(12.dp))
-                }
-                OutlinedTextField(
-                    value = username, onValueChange = { username = it },
-                    label = { Text(stringResource(R.string.login_username)) },
-                    modifier = Modifier.fillMaxWidth(), singleLine = true,
-                    shape = RoundedCornerShape(28.dp), colors = fieldColors,
-                )
-                Spacer(Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = password, onValueChange = { password = it },
-                    label = { Text(stringResource(R.string.login_password)) },
-                    modifier = Modifier.fillMaxWidth(), singleLine = true,
-                    shape = RoundedCornerShape(28.dp), colors = fieldColors,
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                )
-
-                error?.let {
-                    Spacer(Modifier.height(12.dp))
-                    Text(it, color = scheme.error, fontSize = 13.sp)
-                }
-
-                Spacer(Modifier.height(24.dp))
                 OutlinedButton(
                     onClick = {
                         val pub = publicAddress.trim(); val lan = lanAddress.trim()
                         val needPub = mode != ServerMode.LAN; val needLan = mode != ServerMode.PUBLIC
-                        if ((needPub && pub.isBlank()) || (needLan && lan.isBlank()) || username.isBlank() || password.isBlank()) {
+                        if ((needPub && pub.isBlank()) || (needLan && lan.isBlank())) {
+                            error = app.getString(R.string.login_config_first)
+                            showConfig = true
+                            return@OutlinedButton
+                        }
+                        if (username.isBlank() || password.isBlank()) {
                             error = app.getString(R.string.login_fill_all); return@OutlinedButton
                         }
                         testing = true; error = null
@@ -249,6 +182,7 @@ fun LoginScreen(app: MalenaApp, onDone: () -> Unit) {
                         }
                     },
                     enabled = !testing,
+                    modifier = Modifier.width(168.dp).height(52.dp),
                     shape = RoundedCornerShape(100.dp),
                     border = BorderStroke(1.5.dp, scheme.primary),
                     colors = ButtonDefaults.outlinedButtonColors(
@@ -264,10 +198,111 @@ fun LoginScreen(app: MalenaApp, onDone: () -> Unit) {
                         Text(stringResource(R.string.action_login), fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     }
                 }
+                // 配置纯图标按钮（未配置时带小红点提示）
+                BadgedBox(
+                    badge = {
+                        if (!configured) Badge(containerColor = scheme.error)
+                    },
+                ) {
+                    FilledTonalIconButton(
+                        onClick = { showConfig = true },
+                        modifier = Modifier.size(52.dp),
+                        shape = CircleShape,
+                    ) {
+                        Icon(
+                            Icons.Rounded.Settings,
+                            contentDescription = stringResource(R.string.login_config),
+                        )
+                    }
+                }
             }
         }
+    }
+
+    // 配置弹窗：选模式 + 填实例地址，保存后回到登录页输账号密码
+    if (showConfig) {
+        var draftMode by remember { mutableStateOf(mode) }
+        var draftPublic by remember { mutableStateOf(publicAddress) }
+        var draftLan by remember { mutableStateOf(lanAddress) }
+        AlertDialog(
+            onDismissRequest = { showConfig = false },
+            title = { Text(stringResource(R.string.login_config)) },
+            text = {
+                Column {
+                    // 模式下拉选择
+                    var modeExpanded by remember { mutableStateOf(false) }
+                    ExposedDropdownMenuBox(expanded = modeExpanded, onExpandedChange = { modeExpanded = it }) {
+                        OutlinedTextField(
+                            value = stringResource(when (draftMode) {
+                                ServerMode.PUBLIC -> R.string.login_mode_public
+                                ServerMode.LAN -> R.string.login_mode_lan
+                                ServerMode.HYBRID -> R.string.login_mode_hybrid
+                            }),
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text(stringResource(R.string.login_mode_label)) },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = modeExpanded) },
+                            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
+                            shape = RoundedCornerShape(28.dp),
+                        )
+                        ExposedDropdownMenu(expanded = modeExpanded, onDismissRequest = { modeExpanded = false }) {
+                            listOf(
+                                ServerMode.PUBLIC to R.string.login_mode_public,
+                                ServerMode.LAN to R.string.login_mode_lan,
+                                ServerMode.HYBRID to R.string.login_mode_hybrid,
+                            ).forEach { (m, label) ->
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(label)) },
+                                    onClick = { draftMode = m; modeExpanded = false },
+                                    leadingIcon = if (draftMode == m) {{ Icon(Icons.Rounded.Check, contentDescription = null) }} else null,
+                                )
+                            }
+                        }
+                    }
+                    if (draftMode == ServerMode.HYBRID) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(stringResource(R.string.login_hybrid_hint), fontSize = 12.sp, color = scheme.onSurfaceVariant)
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    if (draftMode != ServerMode.LAN) {
+                        OutlinedTextField(
+                            value = draftPublic, onValueChange = { draftPublic = it },
+                            label = { Text(stringResource(R.string.login_public_address)) },
+                            modifier = Modifier.fillMaxWidth(), singleLine = true,
+                            shape = RoundedCornerShape(28.dp),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                        )
+                        Spacer(Modifier.height(12.dp))
+                    }
+                    if (draftMode != ServerMode.PUBLIC) {
+                        OutlinedTextField(
+                            value = draftLan, onValueChange = { draftLan = it },
+                            label = { Text(stringResource(R.string.login_lan_address)) },
+                            modifier = Modifier.fillMaxWidth(), singleLine = true,
+                            shape = RoundedCornerShape(28.dp),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    mode = draftMode
+                    publicAddress = draftPublic.trim()
+                    lanAddress = draftLan.trim()
+                    error = null
+                    showConfig = false
+                }) { Text(stringResource(R.string.action_save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showConfig = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
     }
 }
 
 private fun Color.luminance(): Float =
     0.299f * red + 0.587f * green + 0.114f * blue
+

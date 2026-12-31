@@ -180,4 +180,7 @@
     <string name="server_info_address">地址</string>
     <string name="server_info_lan_address">局域网地址</string>
     <string name="server_info_username">用户名</string>
+    <string name="login_config">服务器配置</string>
+    <string name="login_config_first">请先点配置按钮填写实例地址</string>
+    <string name="login_mode_label">连接模式</string>
 </resources>
