@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Pause
@@ -182,6 +183,7 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     var showQueue by remember { mutableStateOf(false) }
     var starredIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    val radioMode by PlayerConnection.radioMode.collectAsState()
 
     LaunchedEffect(Unit) {
         try { starredIds = repo.starredIds() } catch (_: Exception) { }
@@ -215,6 +217,20 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
             QualityTag(state.suffix, state.bitRate)
             if (!state.suffix.isNullOrEmpty()) Spacer(Modifier.width(6.dp))
             Text(state.artist, fontSize = 16.sp, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (radioMode) {
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Rounded.Radio, contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    stringResource(R.string.radio_mode),
+                    fontSize = 13.sp, color = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
         Spacer(Modifier.height(20.dp))
 
@@ -282,13 +298,33 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = {
-                shuffleOn = !shuffleOn
-                controller?.shuffleModeEnabled = shuffleOn
-            }) {
+            IconButton(
+                onClick = {
+                    shuffleOn = !shuffleOn
+                    controller?.shuffleModeEnabled = shuffleOn
+                },
+                enabled = !radioMode,
+            ) {
                 Icon(
                     Icons.Rounded.Shuffle, contentDescription = stringResource(R.string.shuffle_play), modifier = Modifier.size(30.dp),
-                    tint = if (shuffleOn) MaterialTheme.colorScheme.primary
+                    tint = if (shuffleOn && !radioMode) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            IconButton(onClick = {
+                if (radioMode) {
+                    PlayerConnection.stopRadio()
+                } else {
+                    PlayerConnection.startRadioFromCurrent(repo)
+                }
+            }) {
+                Icon(
+                    Icons.Rounded.Radio,
+                    contentDescription = stringResource(
+                        if (radioMode) R.string.radio_stop else R.string.radio_play,
+                    ),
+                    modifier = Modifier.size(30.dp),
+                    tint = if (radioMode) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

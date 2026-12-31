@@ -77,7 +77,13 @@ fun MalenaNav(config: com.malena.app.data.ServerConfig?, loaded: Boolean) {
         }
         composable("playlist/{playlistId}") { entry ->
             val id = entry.arguments?.getString("playlistId") ?: return@composable
-            PlaylistDetailScreen(app = app, playlistId = id, onBack = { navController.popBackStack() })
+            PlaylistDetailScreen(
+                app = app,
+                playlistId = id,
+                onBack = { navController.popBackStack() },
+                onOpenArtist = { navController.navigate("artist/$it") },
+                onOpenAlbum = { navController.navigate("album/$it") },
+            )
         }
     }
     }

@@ -2,13 +2,16 @@ package com.malena.app.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Person
@@ -46,6 +49,7 @@ fun LibraryScreen(
     onOpenNowPlaying: () -> Unit,
 ) {
     var tab by remember { mutableIntStateOf(0) }
+    var showDownloads by remember { mutableStateOf(false) }
     // 底部导航图标对齐 Flutter：自制 PNG（assets/home.png 等），选中用填充版，24dp
     val tabs = listOf(
         Triple(stringResource(R.string.nav_home), com.malena.app.R.drawable.nav_home, com.malena.app.R.drawable.nav_home_fill),
@@ -98,10 +102,25 @@ fun LibraryScreen(
             ),
         ) {
             when (tab) {
-                0 -> HomeScreen(app, onOpenAlbum)
-                1 -> LibraryTabs(app, onOpenAlbum, onOpenArtist, onOpenPlaylist)
+                0 -> HomeScreen(app, onOpenAlbum, onOpenArtist)
+                1 -> LibraryTabs(app, onOpenAlbum, onOpenArtist, onOpenPlaylist) { showDownloads = true }
                 2 -> SearchScreen(app, onOpenAlbum, onOpenArtist)
-                3 -> SettingsScreen(app, onLogout)
+                3 -> SettingsScreen(app, onLogout) { showDownloads = true }
+            }
+        }
+    }
+    if (showDownloads) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { showDownloads = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            Surface(color = MaterialTheme.colorScheme.background) {
+                DownloadsScreen(
+                    app = app,
+                    onBack = { showDownloads = false },
+                    onOpenArtist = { showDownloads = false; onOpenArtist(it) },
+                    onOpenAlbum = { showDownloads = false; onOpenAlbum(it) },
+                )
             }
         }
     }
@@ -114,15 +133,24 @@ private fun LibraryTabs(
     onOpenAlbum: (String) -> Unit,
     onOpenArtist: (String) -> Unit,
     onOpenPlaylist: (String) -> Unit,
+    onOpenDownloads: () -> Unit,
 ) {
     var tab by remember { mutableIntStateOf(0) }
     val labels = listOf(stringResource(R.string.tab_songs), stringResource(R.string.tab_albums), stringResource(R.string.tab_playlists), stringResource(R.string.tab_artists))
     Column(Modifier.fillMaxSize()) {
-        Text(
-            stringResource(R.string.nav_library),
-            style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp),
-            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
-        )
+        Row(
+            Modifier.fillMaxWidth().padding(end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.nav_library),
+                style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp),
+                modifier = Modifier.weight(1f).padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
+            )
+            IconButton(onClick = onOpenDownloads, modifier = Modifier.padding(top = 12.dp)) {
+                Icon(Icons.Rounded.Download, contentDescription = stringResource(R.string.downloads))
+            }
+        }
         TabRow(selectedTabIndex = tab) {
             labels.forEachIndexed { i, label ->
                 Tab(
@@ -134,8 +162,8 @@ private fun LibraryTabs(
         }
         Box(Modifier.weight(1f)) {
             when (tab) {
-                0 -> SongsTab(app)
-                1 -> AlbumsTab(app, onOpenAlbum)
+                0 -> SongsTab(app, onOpenAlbum, onOpenArtist)
+                1 -> AlbumsTab(app, onOpenAlbum, onOpenArtist)
                 2 -> PlaylistsTab(app, onOpenPlaylist)
                 3 -> ArtistsTab(app, onOpenArtist)
             }
@@ -173,16 +201,66 @@ private fun SortChips(options: List<Pair<String, String>>, selected: String, onS
     }
 }
 
+/**
+ * 歌曲页：全量分页加载（search3 空查询 500/页，后台连续翻页直到取完；
+ * 服务器不支持空查询时改走专辑枚举兜底），排序药丸保留、作用于已加载全量。
+ */
 @Composable
-private fun SongsTab(app: MalenaApp) {
+private fun SongsTab(
+    app: MalenaApp,
+    onOpenAlbum: (String) -> Unit,
+    onOpenArtist: (String) -> Unit,
+) {
     val repo = app.serverRepository
     var songs by remember { mutableStateOf<List<Song>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
+    var loadingMore by remember { mutableStateOf(false) }
     var sort by remember { mutableStateOf("name") }
+    var menuFor by remember { mutableStateOf<Song?>(null) }
+
     LaunchedEffect(Unit) {
-        try { songs = repo.getRandomSongs(100) } catch (_: Exception) { }
+        try {
+            val pageSize = 500
+            var offset = 0
+            var first = repo.getSongsPage(offset, pageSize)
+            if (first.isEmpty()) {
+                // 兜底：不支持空查询搜索的服务器，按专辑枚举全部歌曲
+                var albumOffset = 0
+                while (true) {
+                    val albums = repo.getAlbumList("alphabeticalByName", pageSize, albumOffset)
+                    if (albums.isEmpty()) break
+                    for (album in albums) {
+                        val albumSongs = try {
+                            repo.getAlbum(album.id).second
+                        } catch (_: Exception) {
+                            emptyList()
+                        }
+                        if (albumSongs.isNotEmpty()) {
+                            songs = (songs + albumSongs).distinctBy { it.id }
+                            loading = false
+                            loadingMore = true
+                        }
+                    }
+                    albumOffset += albums.size
+                    if (albums.size < pageSize) break
+                }
+            } else {
+                while (true) {
+                    songs = (songs + first).distinctBy { it.id }
+                    loading = false
+                    offset += first.size
+                    if (first.size < pageSize) break
+                    loadingMore = true
+                    first = repo.getSongsPage(offset, pageSize)
+                    if (first.isEmpty()) break
+                }
+            }
+        } catch (_: Exception) {
+        }
         loading = false
+        loadingMore = false
     }
+
     val sorted = remember(songs, sort) {
         when (sort) {
             "artist" -> songs.sortedBy { (it.artist ?: "").lowercase() }
@@ -201,13 +279,33 @@ private fun SongsTab(app: MalenaApp) {
                     "duration" to stringResource(R.string.sort_duration),
                 ), sort,
             ) { sort = it }
+            if (!loading && songs.isNotEmpty()) {
+                Text(
+                    if (loadingMore) stringResource(R.string.loading_songs, songs.size)
+                    else stringResource(R.string.songs_loaded, songs.size),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 16.dp, bottom = 4.dp),
+                )
+            }
             if (loading) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             } else {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {
                     items(sorted, key = { it.id }) { song ->
-                        SongRow(app, song) {
-                            PlayerConnection.playSongs(sorted, sorted.indexOf(song), repo.client)
+                        SongRow(app, song, onLongClick = { menuFor = song }) {
+                            // 队列上限 500 首：以点击位置为中心取窗口（对齐 Flutter 队列分页）
+                            val idx = sorted.indexOf(song)
+                            val from = (idx - 100).coerceIn(0, (sorted.size - 500).coerceAtLeast(0))
+                            val window = sorted.subList(from, (from + 500).coerceAtMost(sorted.size))
+                            PlayerConnection.playSongs(window, idx - from, repo.client)
+                        }
+                    }
+                    if (loadingMore) {
+                        item {
+                            Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                                CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                            }
                         }
                     }
                 }
@@ -216,7 +314,7 @@ private fun SongsTab(app: MalenaApp) {
         ExtendedFloatingActionButton(
             onClick = {
                 if (songs.isNotEmpty()) {
-                    PlayerConnection.playSongs(songs.shuffled(), 0, repo.client)
+                    PlayerConnection.playSongs(songs.shuffled().take(500), 0, repo.client)
                 }
             },
             modifier = Modifier.align(Alignment.BottomEnd)
@@ -228,11 +326,22 @@ private fun SongsTab(app: MalenaApp) {
             Text(stringResource(R.string.shuffle_play))
         }
     }
+
+    menuFor?.let { song ->
+        SongContextSheet(
+            app = app,
+            song = song,
+            onDismiss = { menuFor = null },
+            onOpenArtist = onOpenArtist,
+            onOpenAlbum = onOpenAlbum,
+        )
+    }
 }
 
 /** 歌曲行：封面 48 圆角14、歌名加粗、副标题格式大写徽章在歌手前、右侧时长 */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun SongRow(app: MalenaApp, song: Song, onClick: () -> Unit) {
+fun SongRow(app: MalenaApp, song: Song, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
     val repo = app.serverRepository
     ListItem(
         headlineContent = {
@@ -259,13 +368,17 @@ fun SongRow(app: MalenaApp, song: Song, onClick: () -> Unit) {
         trailingContent = {
             Text(formatDuration(song.duration), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         },
-        modifier = Modifier.clickable { onClick() },
+        modifier = Modifier.combinedClickable(
+            onClick = onClick,
+            onLongClick = onLongClick,
+        ),
     )
 }
 
 /** 专辑列表行（对齐 Flutter：与歌单同视图，名称加粗，副标题「歌手 · N 首歌曲」） */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit) {
+fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit, onOpenArtist: (String) -> Unit) {
     val repo = app.serverRepository
     var albums by remember { mutableStateOf<List<Album>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
@@ -273,6 +386,7 @@ fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit) {
     var offset by remember { mutableIntStateOf(0) }
     var endReached by remember { mutableStateOf(false) }
     var listType by remember { mutableStateOf("alphabeticalByName") }
+    var menuFor by remember { mutableStateOf<Album?>(null) }
     val scope = rememberCoroutineScope()
     val typeLabels = listOf(
         "alphabeticalByName" to stringResource(R.string.sort_name), "newest" to stringResource(R.string.sort_newest),
@@ -315,7 +429,10 @@ fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit) {
                                 .background(MaterialTheme.colorScheme.surfaceVariant),
                         )
                     },
-                    modifier = Modifier.clickable { onOpenAlbum(album.id) },
+                    modifier = Modifier.combinedClickable(
+                        onClick = { onOpenAlbum(album.id) },
+                        onLongClick = { menuFor = album },
+                    ),
                 )
             }
             if (!endReached && albums.isNotEmpty()) {
@@ -342,14 +459,26 @@ fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit) {
             }
         }
     }
+
+    menuFor?.let { album ->
+        AlbumContextSheet(
+            app = app,
+            album = album,
+            onDismiss = { menuFor = null },
+            onOpenAlbum = onOpenAlbum,
+            onOpenArtist = onOpenArtist,
+        )
+    }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ArtistsTab(app: MalenaApp, onOpenArtist: (String) -> Unit) {
     val repo = app.serverRepository
     var artists by remember { mutableStateOf<List<Artist>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var sort by remember { mutableStateOf("name") }
+    var menuFor by remember { mutableStateOf<Artist?>(null) }
     LaunchedEffect(Unit) {
         try { artists = repo.getArtists() } catch (_: Exception) { }
         loading = false
@@ -377,13 +506,26 @@ fun ArtistsTab(app: MalenaApp, onOpenArtist: (String) -> Unit) {
                 leadingContent = {
                     Icon(Icons.Rounded.Person, null, tint = MaterialTheme.colorScheme.primary)
                 },
-                modifier = Modifier.clickable { onOpenArtist(artist.id) },
+                modifier = Modifier.combinedClickable(
+                    onClick = { onOpenArtist(artist.id) },
+                    onLongClick = { menuFor = artist },
+                ),
             )
             }
         }
     }
+
+    menuFor?.let { artist ->
+        ArtistContextSheet(
+            app = app,
+            artist = artist,
+            onDismiss = { menuFor = null },
+            onOpenArtist = onOpenArtist,
+        )
+    }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
     val repo = app.serverRepository
@@ -393,6 +535,7 @@ fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
     var showCreate by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
     var sort by remember { mutableStateOf("name") }
+    var menuFor by remember { mutableStateOf<Playlist?>(null) }
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(reload) {
@@ -436,7 +579,10 @@ fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
                                 .background(MaterialTheme.colorScheme.surfaceVariant),
                         )
                     },
-                    modifier = Modifier.clickable { onOpenPlaylist(pl.id) },
+                    modifier = Modifier.combinedClickable(
+                        onClick = { onOpenPlaylist(pl.id) },
+                        onLongClick = { menuFor = pl },
+                    ),
                 )
                     }
                 }
@@ -482,6 +628,15 @@ fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
                 ) { Text(stringResource(R.string.action_create)) }
             },
             dismissButton = { TextButton(onClick = { showCreate = false }) { Text(stringResource(R.string.action_cancel)) } },
+        )
+    }
+    menuFor?.let { pl ->
+        PlaylistContextSheet(
+            app = app,
+            playlist = pl,
+            onDismiss = { menuFor = null },
+            onOpenPlaylist = onOpenPlaylist,
+            onDeleted = { reload++ },
         )
     }
 }

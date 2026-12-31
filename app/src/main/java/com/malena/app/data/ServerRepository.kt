@@ -281,6 +281,65 @@ class ServerRepository(private val context: Context) {
         return root.first("randomSongs")?.all("song")?.map { it.toSong() } ?: emptyList()
     }
 
+    /** 相似歌曲（getSimilarSongs2，依赖服务器的相似度数据，可能为空） */
+    suspend fun getSimilarSongs(id: String, count: Int = 50): List<Song> {
+        val root = client.get("getSimilarSongs2", mapOf("id" to id, "count" to count.toString()))
+        return root.first("similarSongs2")?.all("song")?.map { it.toSong() } ?: emptyList()
+    }
+
+    /** 歌手热门歌曲（getTopSongs，按歌手名） */
+    suspend fun getTopSongs(artist: String, count: Int = 50): List<Song> {
+        if (artist.isBlank()) return emptyList()
+        val root = client.get("getTopSongs", mapOf("artist" to artist, "count" to count.toString()))
+        return root.first("topSongs")?.all("song")?.map { it.toSong() } ?: emptyList()
+    }
+
+    /**
+     * 电台续播取歌：相似歌曲优先，不足用歌手热门补，再不足用随机歌曲兜底。
+     * excludeIds 为队列中已有歌曲，避免重复。
+     */
+    suspend fun radioSongs(
+        seedId: String,
+        artist: String?,
+        excludeIds: Set<String>,
+        count: Int = 20,
+    ): List<Song> {
+        val picked = mutableListOf<Song>()
+        val seen = excludeIds.toMutableSet()
+        fun take(songs: List<Song>) {
+            for (song in songs) {
+                if (picked.size >= count) return
+                if (seen.add(song.id)) picked.add(song)
+            }
+        }
+        try { take(getSimilarSongs(seedId, 50)) } catch (_: Exception) { }
+        if (picked.size < count && !artist.isNullOrBlank()) {
+            try { take(getTopSongs(artist, 50).shuffled()) } catch (_: Exception) { }
+        }
+        if (picked.size < count) {
+            try { take(getRandomSongs(50)) } catch (_: Exception) { }
+        }
+        return picked
+    }
+
+    /**
+     * 全量歌曲分页（对齐 Flutter 同步：search3 空查询 '""' + songOffset）。
+     * 服务器不支持空查询时返回空，调用方改走专辑枚举兜底。
+     */
+    suspend fun getSongsPage(offset: Int, size: Int = 500): List<Song> {
+        val root = client.get(
+            "search3",
+            mapOf(
+                "query" to "\"\"",
+                "songCount" to size.toString(),
+                "songOffset" to offset.toString(),
+                "artistCount" to "0",
+                "albumCount" to "0",
+            ),
+        )
+        return root.first("searchResult3")?.all("song")?.map { it.toSong() } ?: emptyList()
+    }
+
     suspend fun getSongsByGenre(genre: String, count: Int = 100): List<Song> {
         val root = client.get("getSongsByGenre", mapOf("genre" to genre, "count" to count.toString()))
         return root.first("songsByGenre")?.all("song")?.map { it.toSong() } ?: emptyList()

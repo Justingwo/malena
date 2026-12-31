@@ -1,7 +1,9 @@
 package com.malena.app.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -12,6 +14,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Casino
+import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -32,10 +35,11 @@ import com.malena.app.data.Album
 import com.malena.app.data.Song
 import com.malena.app.player.PlayerConnection
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** 首页（对齐 Flutter browse_page）：随心听轮播 + 播放最多/最近播放/已收藏单曲分区 */
 @Composable
-fun HomeScreen(app: MalenaApp, onOpenAlbum: (String) -> Unit) {
+fun HomeScreen(app: MalenaApp, onOpenAlbum: (String) -> Unit, onOpenArtist: (String) -> Unit = {}) {
     val repo = app.serverRepository
     var carouselSongs by remember { mutableStateOf<List<Song>>(emptyList()) }
     var carouselAlbums by remember { mutableStateOf<List<Album>>(emptyList()) }
@@ -43,6 +47,8 @@ fun HomeScreen(app: MalenaApp, onOpenAlbum: (String) -> Unit) {
     var recent by remember { mutableStateOf<List<Song>>(emptyList()) }
     var starred by remember { mutableStateOf<List<Song>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
+    val scope = rememberCoroutineScope()
+    var menuFor by remember { mutableStateOf<Song?>(null) }
 
     LaunchedEffect(Unit) {
         try { carouselSongs = repo.getRandomSongs(4) } catch (_: Exception) { }
@@ -59,6 +65,7 @@ fun HomeScreen(app: MalenaApp, onOpenAlbum: (String) -> Unit) {
         loading = false
     }
 
+    Box(Modifier.fillMaxSize()) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
         item {
             Text(
@@ -77,9 +84,9 @@ fun HomeScreen(app: MalenaApp, onOpenAlbum: (String) -> Unit) {
                 }
             }
         }
-        if (frequent.isNotEmpty()) item { SongSection(app, stringResource(R.string.home_frequent), frequent) }
-        if (recent.isNotEmpty()) item { SongSection(app, stringResource(R.string.home_recent), recent) }
-        if (starred.isNotEmpty()) item { SongSection(app, stringResource(R.string.home_starred), starred) }
+        if (frequent.isNotEmpty()) item { SongSection(app, stringResource(R.string.home_frequent), frequent) { menuFor = it } }
+        if (recent.isNotEmpty()) item { SongSection(app, stringResource(R.string.home_recent), recent) { menuFor = it } }
+        if (starred.isNotEmpty()) item { SongSection(app, stringResource(R.string.home_starred), starred) { menuFor = it } }
         if (!loading && frequent.isEmpty() && recent.isEmpty() && starred.isEmpty() &&
             carouselSongs.isEmpty() && carouselAlbums.isEmpty()
         ) {
@@ -89,6 +96,33 @@ fun HomeScreen(app: MalenaApp, onOpenAlbum: (String) -> Unit) {
                 }
             }
         }
+    }
+
+    // 电台 FAB（对齐 Flutter 首页 RadioPlayFab）：随机一首为种子开相似歌曲电台
+    FloatingActionButton(
+        onClick = {
+            scope.launch {
+                val seed = (carouselSongs + frequent + starred).randomOrNull()
+                    ?: try { repo.getRandomSongs(1).firstOrNull() } catch (_: Exception) { null }
+                seed?.let { PlayerConnection.playRadio(it, repo) }
+            }
+        },
+        modifier = Modifier.align(Alignment.BottomEnd)
+            .padding(end = 16.dp, bottom = if (rememberPlayerState(app).hasMedia) 104.dp else 16.dp),
+        shape = RoundedCornerShape(16.dp),
+    ) {
+        Icon(Icons.Rounded.Radio, contentDescription = stringResource(R.string.radio_play))
+    }
+    }
+
+    menuFor?.let { song ->
+        SongContextSheet(
+            app = app,
+            song = song,
+            onDismiss = { menuFor = null },
+            onOpenArtist = onOpenArtist,
+            onOpenAlbum = onOpenAlbum,
+        )
     }
 }
 
@@ -197,8 +231,9 @@ private fun ShuffleCarousel(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun SongSection(app: MalenaApp, title: String, songs: List<Song>) {
+private fun SongSection(app: MalenaApp, title: String, songs: List<Song>, onLongClick: (Song) -> Unit = {}) {
     val repo = app.serverRepository
     Column(Modifier.padding(top = 20.dp)) {
         Text(
@@ -212,9 +247,12 @@ private fun SongSection(app: MalenaApp, title: String, songs: List<Song>) {
         ) {
             items(songs, key = { it.id }) { song ->
                 Column(
-                    Modifier.width(140.dp).clickable {
-                        PlayerConnection.playSongs(songs, songs.indexOf(song), repo.client)
-                    },
+                    Modifier.width(140.dp).combinedClickable(
+                        onClick = {
+                            PlayerConnection.playSongs(songs, songs.indexOf(song), repo.client)
+                        },
+                        onLongClick = { onLongClick(song) },
+                    ),
                 ) {
                     AsyncImage(
                         model = repo.client.coverUri(song.coverArt, 400),

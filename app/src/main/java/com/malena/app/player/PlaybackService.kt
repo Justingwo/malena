@@ -93,8 +93,16 @@ object PlayerConnection {
     /** 当前服务器客户端（Scrobble 上报用，playSongs 时设置） */
     var client: SubsonicClient? = null
 
+    /** 当前仓库（电台续播取相似歌曲用） */
+    var repository: com.malena.app.data.ServerRepository? = null
+
+    /** 电台模式：队列将尽时自动续相似歌曲（对齐 Flutter QueueMode.radio 语义，取歌改为相似歌曲） */
+    private val _radioMode = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val radioMode: kotlinx.coroutines.flow.StateFlow<Boolean> = _radioMode
+
     private val listeners = mutableListOf<Player.Listener>()
     private var pendingConnect: (() -> Unit)? = null
+    private var extendingRadio = false
 
     private val scope = kotlinx.coroutines.CoroutineScope(
         kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO,
@@ -105,11 +113,16 @@ object PlayerConnection {
 
     private val scrobbleListener = object : Player.Listener {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-            val id = mediaItem?.mediaId ?: return
-            if (id == lastScrobbledId) return
-            lastScrobbledId = id
-            val c = client ?: return
-            scope.launch { c.scrobble(id) }
+            val id = mediaItem?.mediaId
+            if (id != null && id != lastScrobbledId) {
+                lastScrobbledId = id
+                client?.let { c -> scope.launch { c.scrobble(id) } }
+            }
+            maybeExtendRadio()
+        }
+
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            if (playbackState == Player.STATE_ENDED) maybeExtendRadio(resumeIfEnded = true)
         }
     }
 
@@ -156,6 +169,8 @@ object PlayerConnection {
                     .setAlbumTitle(song.album)
                     .setArtworkUri(client.coverUri(song.coverArt)?.let { android.net.Uri.parse(it) })
                     .setExtras(android.os.Bundle().apply {
+                        putString("artistId", song.artistId)
+                        putString("albumId", song.albumId)
                         putString("suffix", song.suffix)
                         song.bitRate?.let { putInt("bitRate", it) }
                     })
@@ -167,30 +182,102 @@ object PlayerConnection {
     fun playSongs(songs: List<Song>, startIndex: Int, client: SubsonicClient) {
         val c = controller ?: return
         this.client = client
-        val dm = DownloadManager.instanceOrNull()
-        val items = songs.map { song ->
-            val local = dm?.localFile(song.id)
-            val uri = if (local != null) android.net.Uri.fromFile(local) else android.net.Uri.parse(client.streamUri(song.id))
-            MediaItem.Builder()
-                .setMediaId(song.id)
-                .setUri(uri)
-                .setMediaMetadata(
-                    MediaMetadata.Builder()
-                        .setTitle(song.title)
-                        .setArtist(song.artist)
-                        .setAlbumTitle(song.album)
-                        .setArtworkUri(client.coverUri(song.coverArt)?.let { android.net.Uri.parse(it) })
-                    .setExtras(android.os.Bundle().apply {
-                        putString("suffix", song.suffix)
-                        song.bitRate?.let { putInt("bitRate", it) }
-                    })
-                        .build(),
-                )
-                .build()
-        }
-        c.setMediaItems(items, startIndex, 0)
+        _radioMode.value = false
+        c.setMediaItems(songs.map { buildItem(it, client) }, startIndex, 0)
         c.prepare()
         c.play()
+    }
+
+    // ---------- 电台模式 ----------
+
+    /**
+     * 以一首歌为种子开电台：种子立即播放，相似歌曲异步续入队列，
+     * 之后队列剩余 ≤3 首时自动再续（getSimilarSongs2 → 歌手热门 → 随机兜底）。
+     */
+    fun playRadio(seed: Song, repo: com.malena.app.data.ServerRepository) {
+        val c = controller ?: return
+        client = repo.client
+        repository = repo
+        _radioMode.value = true
+        c.shuffleModeEnabled = false
+        c.repeatMode = Player.REPEAT_MODE_OFF
+        c.setMediaItems(listOf(buildItem(seed, repo.client)), 0, 0)
+        c.prepare()
+        c.play()
+        scope.launch { extendRadio(seed.id, seed.artist) }
+    }
+
+    /** 正在播放页开启电台：不打断当前歌，砍掉队列后续并续入相似歌曲 */
+    fun startRadioFromCurrent(repo: com.malena.app.data.ServerRepository) {
+        val c = controller ?: return
+        val current = c.currentMediaItem ?: return
+        client = repo.client
+        repository = repo
+        _radioMode.value = true
+        c.shuffleModeEnabled = false
+        c.repeatMode = Player.REPEAT_MODE_OFF
+        // 移除当前之后的队列项
+        while (c.mediaItemCount > c.currentMediaItemIndex + 1) {
+            c.removeMediaItem(c.mediaItemCount - 1)
+        }
+        scope.launch {
+            extendRadio(current.mediaId, current.mediaMetadata.artist?.toString())
+        }
+    }
+
+    /** 关闭电台：只停自动续播，当前队列照常播完 */
+    fun stopRadio() {
+        _radioMode.value = false
+    }
+
+    private fun maybeExtendRadio(resumeIfEnded: Boolean = false) {
+        if (!_radioMode.value || extendingRadio) return
+        val c = controller ?: return
+        val remaining = c.mediaItemCount - c.currentMediaItemIndex
+        if (!resumeIfEnded && remaining > 3) return
+        val current = c.currentMediaItem ?: return
+        scope.launch {
+            extendRadio(current.mediaId, current.mediaMetadata.artist?.toString())
+            if (resumeIfEnded && _radioMode.value) {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                    val ctrl = controller ?: return@withContext
+                    if (ctrl.playbackState == Player.STATE_ENDED &&
+                        ctrl.currentMediaItemIndex + 1 < ctrl.mediaItemCount
+                    ) {
+                        ctrl.seekToNext()
+                        ctrl.prepare()
+                        ctrl.play()
+                    }
+                }
+            }
+        }
+    }
+
+    /** 取一批相似歌曲追加到队列尾（排除队列已有） */
+    private suspend fun extendRadio(seedId: String, artist: String?) {
+        val repo = repository ?: return
+        synchronized(this) {
+            if (extendingRadio) return
+            extendingRadio = true
+        }
+        try {
+            val exclude = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                queueItems().map { it.mediaId }.toSet()
+            }
+            val songs = repo.radioSongs(seedId, artist, exclude)
+            if (songs.isEmpty() || !_radioMode.value) return
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                val c = controller ?: return@withContext
+                if (!_radioMode.value) return@withContext
+                val existing = queueItems().map { it.mediaId }.toSet()
+                val items = songs.filterNot { it.id in existing }
+                    .map { buildItem(it, repo.client) }
+                if (items.isNotEmpty()) c.addMediaItems(items)
+            }
+        } catch (_: Exception) {
+        } finally {
+            synchronized(this) { extendingRadio = false }
+        }
     }
 
     fun togglePlayPause() {

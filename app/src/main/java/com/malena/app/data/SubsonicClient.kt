@@ -3,6 +3,7 @@ package com.malena.app.data
 import android.content.Context
 import android.util.Xml
 import com.malena.app.R
+import kotlinx.coroutines.ensureActive
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -182,21 +183,43 @@ class SubsonicClient(private val context: Context? = null) {
         }
     }
 
-    /** 流式下载歌曲到本地文件（先写临时文件再改名，避免半截文件） */
-    suspend fun downloadToFile(songId: String, target: java.io.File) {
+    /** 流式下载歌曲到本地文件（先写临时文件再改名，避免半截文件；可取消，带进度回调） */
+    suspend fun downloadToFile(
+        songId: String,
+        target: java.io.File,
+        onProgress: (downloaded: Long, total: Long) -> Unit = { _, _ -> },
+    ) {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             val url = uri("stream", mapOf("id" to songId))
             val req = Request.Builder().url(url).build()
-            http.newCall(req).execute().use { resp ->
-                if (!resp.isSuccessful) throw SubsonicException(-1, "HTTP ${resp.code}")
-                val tmp = java.io.File(target.absolutePath + ".tmp")
-                resp.body!!.byteStream().use { input ->
-                    tmp.outputStream().use { output -> input.copyTo(output) }
+            val tmp = java.io.File(target.absolutePath + ".tmp")
+            try {
+                http.newCall(req).execute().use { resp ->
+                    if (!resp.isSuccessful) throw SubsonicException(-1, "HTTP ${resp.code}")
+                    val body = resp.body!!
+                    val total = body.contentLength()
+                    var done = 0L
+                    body.byteStream().use { input ->
+                        tmp.outputStream().use { output ->
+                            val buf = ByteArray(64 * 1024)
+                            while (true) {
+                                ensureActive()
+                                val n = input.read(buf)
+                                if (n < 0) break
+                                output.write(buf, 0, n)
+                                done += n
+                                onProgress(done, total)
+                            }
+                        }
+                    }
                 }
                 if (!tmp.renameTo(target)) {
                     tmp.delete()
                     throw SubsonicException(-1, str(R.string.error_download_save))
                 }
+            } catch (e: Exception) {
+                tmp.delete()
+                throw e
             }
         }
     }

@@ -39,7 +39,7 @@ private const val DONATE_ADDRESS = "0x29740029786C508627b083e6fc0B48AFE9bd6C76"
 
 /** 设置页（对齐 Flutter）：服务器/网络/个性化/关于 分区 + 居中退出药丸 */
 @Composable
-fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
+fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit, onOpenDownloads: () -> Unit = {}) {
     val repo = app.serverRepository
     val config by repo.configFlow.collectAsState()
     val themeMode by repo.themeFlow.collectAsState()
@@ -72,6 +72,18 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
                 headlineContent = { Text(config?.address ?: stringResource(R.string.settings_not_connected)) },
                 leadingContent = { Icon(Icons.Rounded.CloudQueue, null) },
             )
+            val downloadEntries by app.downloadManager.entries.collectAsState()
+            val downloadTasks by app.downloadManager.tasks.collectAsState()
+            SettingRow(
+                icon = Icons.Rounded.Download, title = stringResource(R.string.downloads),
+                value = if (downloadTasks.isNotEmpty())
+                    stringResource(R.string.download_downloading) + " " + downloadTasks.size
+                else stringResource(
+                    R.string.downloads_summary,
+                    downloadEntries.size,
+                    formatBytes(app.downloadManager.totalSizeBytes()),
+                ),
+            ) { onOpenDownloads() }
             SectionDivider()
 
             SectionHeader(stringResource(R.string.settings_network))

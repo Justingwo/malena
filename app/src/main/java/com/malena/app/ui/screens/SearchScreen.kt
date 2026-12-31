@@ -1,7 +1,9 @@
 package com.malena.app.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -39,6 +41,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** 搜索页（对齐 Flutter）：全圆角搜索框；空查询显示流派白名单 12 类卡片 */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SearchScreen(
     app: MalenaApp,
@@ -54,6 +57,9 @@ fun SearchScreen(
     var searched by remember { mutableStateOf(false) }
     var genreGroups by remember { mutableStateOf<List<GenreUtils.GenreGroup>>(emptyList()) }
     var openGenre by remember { mutableStateOf<GenreUtils.GenreGroup?>(null) }
+    var menuSong by remember { mutableStateOf<Song?>(null) }
+    var menuAlbum by remember { mutableStateOf<Album?>(null) }
+    var menuArtist by remember { mutableStateOf<Artist?>(null) }
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
@@ -80,7 +86,7 @@ fun SearchScreen(
 
     val genre = openGenre
     if (genre != null) {
-        GenreSongsScreen(app, genre, onBack = { openGenre = null })
+        GenreSongsScreen(app, genre, onBack = { openGenre = null }, onOpenAlbum = onOpenAlbum, onOpenArtist = onOpenArtist)
         return
     }
 
@@ -144,7 +150,10 @@ fun SearchScreen(
                         headlineContent = { Text(artist.name, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         supportingContent = { Text(stringResource(R.string.album_count, artist.albumCount)) },
                         leadingContent = { Icon(Icons.Rounded.Person, null, tint = MaterialTheme.colorScheme.primary) },
-                        modifier = Modifier.clickable { onOpenArtist(artist.id) },
+                        modifier = Modifier.combinedClickable(
+                            onClick = { onOpenArtist(artist.id) },
+                            onLongClick = { menuArtist = artist },
+                        ),
                     )
                 }
             }
@@ -163,14 +172,17 @@ fun SearchScreen(
                                     .background(MaterialTheme.colorScheme.surfaceVariant),
                             )
                         },
-                        modifier = Modifier.clickable { onOpenAlbum(album.id) },
+                        modifier = Modifier.combinedClickable(
+                            onClick = { onOpenAlbum(album.id) },
+                            onLongClick = { menuAlbum = album },
+                        ),
                     )
                 }
             }
             if (songs.isNotEmpty()) {
                 item { SectionHeader(stringResource(R.string.tab_songs)) }
                 items(songs, key = { "s_${it.id}" }) { song ->
-                    SongRow(app, song) {
+                    SongRow(app, song, onLongClick = { menuSong = song }) {
                         PlayerConnection.playSongs(songs, songs.indexOf(song), repo.client)
                     }
                 }
@@ -183,6 +195,19 @@ fun SearchScreen(
                 }
             }
         }
+    }
+
+    menuSong?.let { song ->
+        SongContextSheet(app, song, onDismiss = { menuSong = null },
+            onOpenArtist = onOpenArtist, onOpenAlbum = onOpenAlbum)
+    }
+    menuAlbum?.let { album ->
+        AlbumContextSheet(app, album, onDismiss = { menuAlbum = null },
+            onOpenAlbum = onOpenAlbum, onOpenArtist = onOpenArtist)
+    }
+    menuArtist?.let { artist ->
+        ArtistContextSheet(app, artist, onDismiss = { menuArtist = null },
+            onOpenArtist = onOpenArtist)
     }
 }
 
@@ -219,10 +244,17 @@ private fun GenreCard(app: MalenaApp, group: GenreUtils.GenreGroup, onClick: () 
 }
 
 @Composable
-private fun GenreSongsScreen(app: MalenaApp, group: GenreUtils.GenreGroup, onBack: () -> Unit) {
+private fun GenreSongsScreen(
+    app: MalenaApp,
+    group: GenreUtils.GenreGroup,
+    onBack: () -> Unit,
+    onOpenAlbum: (String) -> Unit,
+    onOpenArtist: (String) -> Unit,
+) {
     val repo = app.serverRepository
     var songs by remember { mutableStateOf<List<Song>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
+    var menuFor by remember { mutableStateOf<Song?>(null) }
     LaunchedEffect(group.display) {
         val all = mutableListOf<Song>()
         for (raw in group.rawNames) {
@@ -247,7 +279,7 @@ private fun GenreSongsScreen(app: MalenaApp, group: GenreUtils.GenreGroup, onBac
         }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
             items(songs, key = { it.id }) { song ->
-                SongRow(app, song) {
+                SongRow(app, song, onLongClick = { menuFor = song }) {
                     PlayerConnection.playSongs(songs, songs.indexOf(song), repo.client)
                 }
             }
@@ -259,6 +291,11 @@ private fun GenreSongsScreen(app: MalenaApp, group: GenreUtils.GenreGroup, onBac
                 }
             }
         }
+    }
+
+    menuFor?.let { song ->
+        SongContextSheet(app, song, onDismiss = { menuFor = null },
+            onOpenArtist = onOpenArtist, onOpenAlbum = onOpenAlbum)
     }
 }
 

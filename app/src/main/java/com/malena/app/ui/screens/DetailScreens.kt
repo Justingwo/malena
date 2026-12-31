@@ -17,6 +17,10 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Radio
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -32,6 +36,7 @@ import androidx.compose.ui.res.stringResource
 import com.malena.app.MalenaApp
 import com.malena.app.R
 import com.malena.app.data.Album
+import com.malena.app.data.DownloadStatus
 import com.malena.app.data.Playlist
 import com.malena.app.data.Song
 import com.malena.app.player.PlayerConnection
@@ -146,38 +151,81 @@ fun AddToPlaylistDialog(app: MalenaApp, songs: List<Song>, onDismiss: () -> Unit
     }
 }
 
-/** 歌曲操作菜单：下载 / 加入播放列表 / 收藏 */
+/** 详情页操作排：播放全部 / 随机 / 电台 / 下载整组（下载中可取消、已下载显示完成） */
 @Composable
-fun SongActionMenu(
-    expanded: Boolean,
-    onDismiss: () -> Unit,
-    downloaded: Boolean,
-    starred: Boolean,
-    onDownload: () -> Unit,
-    onAddToPlaylist: () -> Unit,
-    onToggleStar: () -> Unit,
+fun DetailActionRow(
+    app: MalenaApp,
+    songs: List<Song>,
+    onPlayAll: () -> Unit,
 ) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-        DropdownMenuItem(
-            text = { Text(if (downloaded) stringResource(R.string.action_downloaded) else stringResource(R.string.action_download)) },
-            leadingIcon = { Icon(if (downloaded) Icons.Rounded.DownloadDone else Icons.Rounded.Download, null) },
-            onClick = { if (!downloaded) onDownload(); onDismiss() },
-            enabled = !downloaded,
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.add_to_playlist)) },
-            leadingIcon = { Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, null) },
-            onClick = { onAddToPlaylist(); onDismiss() },
-        )
-        DropdownMenuItem(
-            text = { Text(if (starred) stringResource(R.string.unstar) else stringResource(R.string.star)) },
-            leadingIcon = { Icon(if (starred) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, null) },
-            onClick = { onToggleStar(); onDismiss() },
-        )
+    val repo = app.serverRepository
+    val dm = app.downloadManager
+    val entries by dm.entries.collectAsState()
+    val tasks by dm.tasks.collectAsState()
+    val ids = songs.map { it.id }.toSet()
+    val downloadedCount = entries.count { it.song.id in ids }
+    val activeCount = tasks.count { it.song.id in ids && it.status != DownloadStatus.FAILED }
+    val allDownloaded = songs.isNotEmpty() && downloadedCount >= songs.size
+
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Button(
+            onClick = onPlayAll,
+            enabled = songs.isNotEmpty(),
+            shape = RoundedCornerShape(50),
+        ) {
+            Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(stringResource(R.string.play_all))
+        }
+        FilledTonalIconButton(
+            onClick = {
+                if (songs.isNotEmpty()) {
+                    PlayerConnection.playSongs(songs.shuffled(), 0, repo.client)
+                }
+            },
+            enabled = songs.isNotEmpty(),
+        ) {
+            Icon(Icons.Rounded.Shuffle, contentDescription = stringResource(R.string.shuffle_play))
+        }
+        FilledTonalIconButton(
+            onClick = { songs.firstOrNull()?.let { PlayerConnection.playRadio(it, repo) } },
+            enabled = songs.isNotEmpty(),
+        ) {
+            Icon(Icons.Rounded.Radio, contentDescription = stringResource(R.string.radio_play))
+        }
+        Spacer(Modifier.weight(1f))
+        when {
+            activeCount > 0 -> FilledTonalIconButton(onClick = { dm.cancelAll(ids) }) {
+                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.cancel_download))
+            }
+            allDownloaded -> Icon(
+                Icons.Rounded.DownloadDone,
+                contentDescription = stringResource(R.string.action_downloaded),
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(24.dp),
+            )
+            else -> FilledTonalIconButton(
+                onClick = { dm.enqueueAll(songs, repo.client) },
+                enabled = songs.isNotEmpty(),
+            ) {
+                Icon(Icons.Rounded.Download, contentDescription = stringResource(R.string.download_all))
+            }
+        }
+        if (songs.isNotEmpty() && downloadedCount > 0 && !allDownloaded) {
+            Text(
+                stringResource(R.string.downloaded_count, downloadedCount, songs.size),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
-/** 专辑详情：封面 + 曲目列表，点歌即播，长按弹出操作菜单 */
+/** 专辑详情：封面 + 操作排（播放/随机/电台/下载整张）+ 曲目列表，长按底部菜单 */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpenArtist: (String) -> Unit) {
@@ -185,13 +233,10 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
     val dm = app.downloadManager
     val downloads by dm.entries.collectAsState()
     val downloading by dm.downloading.collectAsState()
-    val scope = rememberCoroutineScope()
     var album by remember { mutableStateOf<Album?>(null) }
     var songs by remember { mutableStateOf<List<Song>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
     var menuFor by remember { mutableStateOf<Song?>(null) }
-    var addToPlFor by remember { mutableStateOf<List<Song>?>(null) }
-    var starredIds by remember { mutableStateOf<Set<String>>(emptySet()) }
 
     LaunchedEffect(albumId) {
         try {
@@ -201,7 +246,6 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
         } catch (e: Exception) {
             error = e.message
         }
-        try { starredIds = repo.starredIds() } catch (_: Exception) { }
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -224,7 +268,9 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
                 }
             }
         }
-        Spacer(Modifier.height(8.dp))
+        DetailActionRow(app, songs) {
+            PlayerConnection.playSongs(songs, 0, repo.client)
+        }
         if (error != null) {
             Text(stringResource(R.string.load_failed, error.orEmpty()), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
         }
@@ -233,80 +279,83 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
                 val idx = songs.indexOf(song) + 1
                 val downloaded = downloads.any { it.song.id == song.id }
                 val inProgress = downloading.contains(song.id)
-                Box {
-                    ListItem(
-                        headlineContent = { Text(song.title, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        supportingContent = { Text(song.artist ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        leadingContent = { Text("$idx", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f), fontSize = 14.sp) },
-                        trailingContent = {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                if (inProgress) {
-                                    CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                                } else if (downloaded) {
-                                    Icon(Icons.Rounded.DownloadDone, contentDescription = stringResource(R.string.action_downloaded), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                                }
-                                Spacer(Modifier.width(4.dp))
-                                Text(formatDuration(song.duration), fontSize = 12.sp, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f))
+                ListItem(
+                    headlineContent = { Text(song.title, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    supportingContent = { Text(song.artist ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    leadingContent = { Text("$idx", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f), fontSize = 14.sp) },
+                    trailingContent = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (inProgress) {
+                                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                            } else if (downloaded) {
+                                Icon(Icons.Rounded.DownloadDone, contentDescription = stringResource(R.string.action_downloaded), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                             }
-                        },
-                        modifier = Modifier.combinedClickable(
-                            onClick = { PlayerConnection.playSongs(songs, songs.indexOf(song), repo.client) },
-                            onLongClick = { menuFor = song },
-                        ),
-                    )
-                    SongActionMenu(
-                        expanded = menuFor == song,
-                        onDismiss = { menuFor = null },
-                        downloaded = downloaded,
-                        starred = starredIds.contains(song.id),
-                        onDownload = {
-                            scope.launch { dm.download(song, repo.client) }
-                        },
-                        onAddToPlaylist = { addToPlFor = listOf(song) },
-                        onToggleStar = {
-                            val wasStarred = starredIds.contains(song.id)
-                            starredIds = if (wasStarred) starredIds - song.id else starredIds + song.id
-                            scope.launch {
-                                try {
-                                    if (wasStarred) repo.unstar(listOf(song.id)) else repo.star(listOf(song.id))
-                                } catch (_: Exception) { }
-                            }
-                        },
-                    )
-                }
+                            Spacer(Modifier.width(4.dp))
+                            Text(formatDuration(song.duration), fontSize = 12.sp, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f))
+                        }
+                    },
+                    modifier = Modifier.combinedClickable(
+                        onClick = { PlayerConnection.playSongs(songs, songs.indexOf(song), repo.client) },
+                        onLongClick = { menuFor = song },
+                    ),
+                )
             }
         }
     }
 
-    addToPlFor?.let { target ->
-        AddToPlaylistDialog(app = app, songs = target, onDismiss = { addToPlFor = null })
+    menuFor?.let { song ->
+        SongContextSheet(
+            app = app,
+            song = song,
+            onDismiss = { menuFor = null },
+            onOpenArtist = onOpenArtist,
+        )
     }
 }
 
-/** 艺术家详情：专辑列表 */
+/** 艺术家详情：电台/下载全部操作排 + 专辑列表（长按底部菜单） */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ArtistDetailScreen(app: MalenaApp, artistId: String, onBack: () -> Unit, onOpenAlbum: (String) -> Unit) {
     val repo = app.serverRepository
-    var name by remember { mutableStateOf(app.getString(R.string.tab_artists)) }
+    val scope = rememberCoroutineScope()
+    var artist by remember { mutableStateOf<com.malena.app.data.Artist?>(null) }
     var albums by remember { mutableStateOf<List<Album>>(emptyList()) }
+    var allSongs by remember { mutableStateOf<List<Song>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
+    var menuFor by remember { mutableStateOf<Album?>(null) }
 
     LaunchedEffect(artistId) {
         try {
             val (a, als) = repo.getArtist(artistId)
-            name = a.name
+            artist = a
             albums = als
+            // 下载全部/播放全部需要全部歌曲：后台逐张专辑取
+            allSongs = als.flatMap { album ->
+                try { repo.getAlbum(album.id).second } catch (_: Exception) { emptyList() }
+            }
         } catch (e: Exception) {
             error = e.message
         }
     }
 
     Column(Modifier.fillMaxSize()) {
-        DetailTopBar(name, onBack)
+        DetailTopBar(artist?.name ?: stringResource(R.string.tab_artists), onBack)
+        DetailActionRow(app, allSongs) {
+            PlayerConnection.playSongs(allSongs, 0, repo.client)
+        }
         if (error != null) Text(stringResource(R.string.load_failed, error.orEmpty()), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp)) {
             items(albums, key = { it.id }) { album ->
-                Row(Modifier.fillMaxWidth().clickable { onOpenAlbum(album.id) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.fillMaxWidth()
+                        .combinedClickable(
+                            onClick = { onOpenAlbum(album.id) },
+                            onLongClick = { menuFor = album },
+                        )
+                        .padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     AsyncImage(
                         model = repo.client.coverUri(album.coverArt, 200),
                         contentDescription = album.name,
@@ -323,12 +372,27 @@ fun ArtistDetailScreen(app: MalenaApp, artistId: String, onBack: () -> Unit, onO
             }
         }
     }
+
+    menuFor?.let { album ->
+        AlbumContextSheet(
+            app = app,
+            album = album,
+            onDismiss = { menuFor = null },
+            onOpenAlbum = onOpenAlbum,
+        )
+    }
 }
 
-/** 播放列表详情：曲目列表，支持删除列表、移除单曲、下载 */
+/** 播放列表详情：操作排（播放/随机/电台/下载整单）+ 曲目列表，长按底部菜单（含移除单曲） */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun PlaylistDetailScreen(app: MalenaApp, playlistId: String, onBack: () -> Unit) {
+fun PlaylistDetailScreen(
+    app: MalenaApp,
+    playlistId: String,
+    onBack: () -> Unit,
+    onOpenArtist: (String) -> Unit = {},
+    onOpenAlbum: (String) -> Unit = {},
+) {
     val repo = app.serverRepository
     val dm = app.downloadManager
     val downloads by dm.entries.collectAsState()
@@ -336,8 +400,7 @@ fun PlaylistDetailScreen(app: MalenaApp, playlistId: String, onBack: () -> Unit)
     val scope = rememberCoroutineScope()
     var songs by remember { mutableStateOf<List<Song>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
-    var menuFor by remember { mutableStateOf<Song?>(null) }
-    var addToPlFor by remember { mutableStateOf<List<Song>?>(null) }
+    var menuFor by remember { mutableStateOf<Pair<Int, Song>?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
     var reload by remember { mutableStateOf(0) }
 
@@ -355,74 +418,69 @@ fun PlaylistDetailScreen(app: MalenaApp, playlistId: String, onBack: () -> Unit)
                 }
             },
         )
+        DetailActionRow(app, songs) {
+            PlayerConnection.playSongs(songs, 0, repo.client)
+        }
         if (error != null) Text(stringResource(R.string.load_failed, error.orEmpty()), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
         LazyColumn(Modifier.fillMaxSize()) {
             itemsIndexed(songs, key = { i, s -> "${s.id}_$i" }) { index, song ->
                 val downloaded = downloads.any { it.song.id == song.id }
                 val inProgress = downloading.contains(song.id)
-                Box {
-                    ListItem(
-                        headlineContent = { Text(song.title, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        supportingContent = { Text(song.artist ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        leadingContent = {
-                            AsyncImage(
-                                model = repo.client.coverUri(song.coverArt, 100),
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
-                                    .background(MaterialTheme.colorScheme.surfaceVariant),
-                            )
-                        },
-                        trailingContent = {
-                            if (inProgress) {
-                                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                            } else if (downloaded) {
-                                Icon(Icons.Rounded.DownloadDone, contentDescription = stringResource(R.string.action_downloaded), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                            }
-                        },
-                        modifier = Modifier.combinedClickable(
-                            onClick = { PlayerConnection.playSongs(songs, index, repo.client) },
-                            onLongClick = { menuFor = song },
-                        ),
-                    )
-                    DropdownMenu(expanded = menuFor == song, onDismissRequest = { menuFor = null }) {
-                        DropdownMenuItem(
-                            text = { Text(if (downloaded) stringResource(R.string.action_downloaded) else stringResource(R.string.action_download)) },
-                            onClick = {
-                                menuFor = null
-                                if (!downloaded) scope.launch { dm.download(song, repo.client) }
-                            },
-                            enabled = !downloaded,
+                ListItem(
+                    headlineContent = { Text(song.title, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    supportingContent = { Text(song.artist ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    leadingContent = {
+                        AsyncImage(
+                            model = repo.client.coverUri(song.coverArt, 100),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant),
                         )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.add_to_playlist)) },
-                            onClick = {
-                                menuFor = null
-                                addToPlFor = listOf(song)
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.remove_from_playlist)) },
-                            onClick = {
-                                menuFor = null
-                                scope.launch {
-                                    try {
-                                        repo.removeFromPlaylist(playlistId, index)
-                                        reload++
-                                    } catch (e: Exception) {
-                                        error = e.message
-                                    }
-                                }
-                            },
-                        )
-                    }
-                }
+                    },
+                    trailingContent = {
+                        if (inProgress) {
+                            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                        } else if (downloaded) {
+                            Icon(Icons.Rounded.DownloadDone, contentDescription = stringResource(R.string.action_downloaded), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                        }
+                    },
+                    modifier = Modifier.combinedClickable(
+                        onClick = { PlayerConnection.playSongs(songs, index, repo.client) },
+                        onLongClick = { menuFor = index to song },
+                    ),
+                )
             }
         }
     }
 
-    addToPlFor?.let { target ->
-        AddToPlaylistDialog(app = app, songs = target, onDismiss = { addToPlFor = null })
+    menuFor?.let { (index, song) ->
+        SongContextSheet(
+            app = app,
+            song = song,
+            onDismiss = { menuFor = null },
+            onOpenArtist = onOpenArtist,
+            onOpenAlbum = onOpenAlbum,
+            extraItems = {
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.remove_from_playlist)) },
+                    leadingContent = {
+                        Icon(Icons.Rounded.DeleteForever, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    },
+                    modifier = Modifier.clickable {
+                        menuFor = null
+                        scope.launch {
+                            try {
+                                repo.removeFromPlaylist(playlistId, index)
+                                reload++
+                            } catch (e: Exception) {
+                                error = e.message
+                            }
+                        }
+                    },
+                )
+            },
+        )
     }
 
     if (confirmDelete) {
