@@ -124,4 +124,9 @@
     <string name="login_public_address">Public address (https://...)</string>
     <string name="login_lan_address">LAN address (http://192.168...)</string>
     <string name="login_hybrid_hint">Auto-switches between LAN and public</string>
+    <string name="sort_artist">Artist</string>
+    <string name="sort_album">Album</string>
+    <string name="sort_duration">Duration</string>
+    <string name="sort_song_count">Song count</string>
+    <string name="sort_album_count">Album count</string>
 </resources>

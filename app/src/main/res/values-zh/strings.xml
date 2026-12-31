@@ -124,4 +124,9 @@
     <string name="login_public_address">公网地址 (https://...)</string>
     <string name="login_lan_address">局域网地址 (http://192.168...)</string>
     <string name="login_hybrid_hint">局域网与公网自动无缝切换</string>
+    <string name="sort_artist">歌手</string>
+    <string name="sort_album">专辑</string>
+    <string name="sort_duration">时长</string>
+    <string name="sort_song_count">歌曲数</string>
+    <string name="sort_album_count">专辑数</string>
 </resources>

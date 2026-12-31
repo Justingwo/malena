@@ -143,24 +143,73 @@ private fun LibraryTabs(
     }
 }
 
+/** 排序按钮排：全圆角药丸，选中深色背景浅色字，未选中浅色背景深色字，后面无大背景 */
+@Composable
+private fun SortChips(options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        options.forEach { (key, label) ->
+            val isSelected = selected == key
+            Box(
+                Modifier.clip(RoundedCornerShape(50))
+                    .background(
+                        if (isSelected) MaterialTheme.colorScheme.inverseSurface
+                        else MaterialTheme.colorScheme.surfaceContainerHigh
+                    )
+                    .clickable { onSelect(key) }
+                    .padding(horizontal = 14.dp, vertical = 7.dp),
+            ) {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = if (isSelected) FontWeight.W600 else FontWeight.Normal,
+                    color = if (isSelected) MaterialTheme.colorScheme.inverseOnSurface
+                    else MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun SongsTab(app: MalenaApp) {
     val repo = app.serverRepository
     var songs by remember { mutableStateOf<List<Song>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
+    var sort by remember { mutableStateOf("name") }
     LaunchedEffect(Unit) {
-        try { songs = repo.getRandomSongs(100).sortedBy { it.title.lowercase() } } catch (_: Exception) { }
+        try { songs = repo.getRandomSongs(100) } catch (_: Exception) { }
         loading = false
     }
-    Box(Modifier.fillMaxSize()) {
-        if (loading) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-            return@Box
+    val sorted = remember(songs, sort) {
+        when (sort) {
+            "artist" -> songs.sortedBy { (it.artist ?: "").lowercase() }
+            "album" -> songs.sortedBy { (it.album ?: "").lowercase() }
+            "duration" -> songs.sortedByDescending { it.duration }
+            else -> songs.sortedBy { it.title.lowercase() }
         }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {
-            items(songs, key = { it.id }) { song ->
-                SongRow(app, song) {
-                    PlayerConnection.playSongs(songs, songs.indexOf(song), repo.client)
+    }
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            SortChips(
+                listOf(
+                    "name" to stringResource(R.string.sort_name),
+                    "artist" to stringResource(R.string.sort_artist),
+                    "album" to stringResource(R.string.sort_album),
+                    "duration" to stringResource(R.string.sort_duration),
+                ), sort,
+            ) { sort = it }
+            if (loading) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            } else {
+                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {
+                    items(sorted, key = { it.id }) { song ->
+                        SongRow(app, song) {
+                            PlayerConnection.playSongs(sorted, sorted.indexOf(song), repo.client)
+                        }
+                    }
                 }
             }
         }
@@ -253,19 +302,7 @@ fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit) {
     }
 
     Column(Modifier.fillMaxSize()) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            typeLabels.forEach { (type, label) ->
-                FilterChip(
-                    selected = listType == type,
-                    onClick = { listType = type },
-                    label = { Text(label, style = MaterialTheme.typography.bodySmall) },
-                    shape = RoundedCornerShape(8.dp),
-                )
-            }
-        }
+        SortChips(typeLabels, listType) { listType = it }
         if (loading) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             return@Column
@@ -325,16 +362,28 @@ fun ArtistsTab(app: MalenaApp, onOpenArtist: (String) -> Unit) {
     val repo = app.serverRepository
     var artists by remember { mutableStateOf<List<Artist>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
+    var sort by remember { mutableStateOf("name") }
     LaunchedEffect(Unit) {
         try { artists = repo.getArtists() } catch (_: Exception) { }
         loading = false
     }
-    if (loading) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-        return
+    val sorted = remember(artists, sort) {
+        if (sort == "albumCount") artists.sortedByDescending { it.albumCount }
+        else artists.sortedBy { it.name.lowercase() }
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
-        items(artists, key = { it.id }) { artist ->
+    Column(Modifier.fillMaxSize()) {
+        SortChips(
+            listOf(
+                "name" to stringResource(R.string.sort_name),
+                "albumCount" to stringResource(R.string.sort_album_count),
+            ), sort,
+        ) { sort = it }
+        if (loading) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            return@Column
+        }
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+            items(sorted, key = { it.id }) { artist ->
             ListItem(
                 headlineContent = { Text(artist.name, fontWeight = FontWeight.Bold) },
                 supportingContent = { Text(stringResource(R.string.album_count, artist.albumCount)) },
@@ -343,6 +392,7 @@ fun ArtistsTab(app: MalenaApp, onOpenArtist: (String) -> Unit) {
                 },
                 modifier = Modifier.clickable { onOpenArtist(artist.id) },
             )
+            }
         }
     }
 }
@@ -355,27 +405,38 @@ fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
     var reload by remember { mutableIntStateOf(0) }
     var showCreate by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
+    var sort by remember { mutableStateOf("name") }
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(reload) {
         try { playlists = repo.getPlaylists() } catch (_: Exception) { }
         loading = false
     }
+    val sorted = remember(playlists, sort) {
+        if (sort == "songCount") playlists.sortedByDescending { it.songCount }
+        else playlists.sortedBy { it.name.lowercase() }
+    }
 
     Box(Modifier.fillMaxSize()) {
-        if (loading) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-            return@Box
-        }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {
-            if (playlists.isEmpty()) {
+        Column(Modifier.fillMaxSize()) {
+            SortChips(
+                listOf(
+                    "name" to stringResource(R.string.sort_name),
+                    "songCount" to stringResource(R.string.sort_song_count),
+                ), sort,
+            ) { sort = it }
+            if (loading) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            } else {
+                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {
+                    if (sorted.isEmpty()) {
                 item {
                     Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
                         Text(stringResource(R.string.no_playlists), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
-            items(playlists, key = { it.id }) { pl ->
+                    items(sorted, key = { it.id }) { pl ->
                 ListItem(
                     headlineContent = { Text(pl.name, fontWeight = FontWeight.Bold) },
                     supportingContent = { Text(stringResource(R.string.song_count, pl.songCount)) },
@@ -390,6 +451,8 @@ fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
                     },
                     modifier = Modifier.clickable { onOpenPlaylist(pl.id) },
                 )
+                    }
+                }
             }
         }
         FloatingActionButton(
