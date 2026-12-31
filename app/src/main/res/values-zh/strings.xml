@@ -117,4 +117,11 @@
     <string name="error_album_missing">专辑不存在</string>
     <string name="error_artist_missing">艺术家不存在</string>
     <string name="error_already_downloading">已在下载队列中</string>
+    <string name="action_login">登录</string>
+    <string name="login_mode_public">公网</string>
+    <string name="login_mode_lan">局域网</string>
+    <string name="login_mode_hybrid">混合模式</string>
+    <string name="login_public_address">公网地址 (https://...)</string>
+    <string name="login_lan_address">局域网地址 (http://192.168...)</string>
+    <string name="login_hybrid_hint">局域网与公网自动无缝切换</string>
 </resources>

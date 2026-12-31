@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -24,6 +25,10 @@ fun MalenaNav(config: com.malena.app.data.ServerConfig?, loaded: Boolean) {
 
     if (!loaded) return
 
+    androidx.compose.material3.Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = androidx.compose.material3.MaterialTheme.colorScheme.surface,
+    ) {
     NavHost(navController = navController, startDestination = if (config == null) "login" else "main") {
         composable("login") {
             LoginScreen(app = app, onDone = {
@@ -74,6 +79,7 @@ fun MalenaNav(config: com.malena.app.data.ServerConfig?, loaded: Boolean) {
             val id = entry.arguments?.getString("playlistId") ?: return@composable
             PlaylistDetailScreen(app = app, playlistId = id, onBack = { navController.popBackStack() })
         }
+    }
     }
 }
 

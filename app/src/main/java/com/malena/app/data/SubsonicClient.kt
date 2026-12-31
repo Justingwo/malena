@@ -59,6 +59,10 @@ class SubsonicClient(private val context: Context? = null) {
 
 
     var config: ServerConfig? = null
+    /** 当前生效地址（混合模式无缝切换时更新，播放/封面新请求自动走新地址） */
+    @Volatile var activeAddress: String? = null
+        set(v) { field = v }
+    fun applyConfig(cfg: ServerConfig?) { config = cfg; activeAddress = cfg?.candidates()?.firstOrNull() ?: cfg?.address }
 
     private val http = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
@@ -94,7 +98,8 @@ class SubsonicClient(private val context: Context? = null) {
 
     fun uri(method: String, extra: Map<String, String?> = emptyMap(), extraList: List<Pair<String, String?>> = emptyList()): okhttp3.HttpUrl {
         val c = config ?: throw SubsonicException(-1, str(R.string.error_no_server))
-        val base = c.address.toHttpUrlOrNull() ?: throw SubsonicException(-1, str(R.string.error_bad_address, c.address))
+        val addr = activeAddress ?: c.address
+        val base = addr.toHttpUrlOrNull() ?: throw SubsonicException(-1, str(R.string.error_bad_address, addr))
         val path = base.encodedPath.trimEnd('/') + "/rest/" + method + ".view"
         val b = base.newBuilder().encodedPath(path)
         authParams().forEach { (k, v) -> b.addQueryParameter(k, v) }
@@ -127,6 +132,28 @@ class SubsonicClient(private val context: Context? = null) {
         coverArt?.let { uri("getCoverArt", mapOf("id" to it, "size" to size.toString())).toString() }
 
     suspend fun get(method: String, extra: Map<String, String?> = emptyMap(), extraList: List<Pair<String, String?>> = emptyList()): XmlNode {
+        try {
+            return getOnce(method, extra, extraList)
+        } catch (e: java.io.IOException) {
+            // 混合模式无缝切换：当前地址连不上，切另一个候选地址重试一次
+            val cands = config?.candidates().orEmpty()
+            val other = cands.firstOrNull { it != activeAddress }
+            if (config?.mode == ServerMode.HYBRID && other != null) {
+                activeAddress = other
+                return getOnce(method, extra, extraList)
+            }
+            throw e
+        }
+    }
+
+    /** 探测某地址是否可达（混合模式选路用，短超时） */
+    suspend fun probe(address: String): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val prev = activeAddress
+        activeAddress = address
+        try { getOnce("ping"); true } catch (_: Exception) { false } finally { activeAddress = prev }
+    }
+
+    private suspend fun getOnce(method: String, extra: Map<String, String?> = emptyMap(), extraList: List<Pair<String, String?>> = emptyList()): XmlNode {
         val url = uri(method, extra, extraList)
         val req = Request.Builder().url(url).build()
         return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {

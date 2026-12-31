@@ -21,6 +21,9 @@ class ServerRepository(private val context: Context) {
         val USERNAME = stringPreferencesKey("server_username")
         val PASSWORD = stringPreferencesKey("server_password")
         val TOKEN_AUTH = stringPreferencesKey("server_token_auth")
+        val MODE = stringPreferencesKey("server_mode")
+        val PUBLIC_ADDRESS = stringPreferencesKey("server_public_address")
+        val LAN_ADDRESS = stringPreferencesKey("server_lan_address")
         val THEME = stringPreferencesKey("theme_mode")
         val LYRICS_SOURCE = stringPreferencesKey("lyrics_source")
         val STREAM_FORMAT = stringPreferencesKey("stream_format")
@@ -41,9 +44,16 @@ class ServerRepository(private val context: Context) {
             username = prefs[Keys.USERNAME] ?: "",
             password = prefs[Keys.PASSWORD] ?: "",
             useTokenAuth = prefs[Keys.TOKEN_AUTH] != "false",
+            mode = runCatching { ServerMode.valueOf(prefs[Keys.MODE] ?: "PUBLIC") }.getOrDefault(ServerMode.PUBLIC),
+            publicAddress = prefs[Keys.PUBLIC_ADDRESS] ?: addr,
+            lanAddress = prefs[Keys.LAN_ADDRESS] ?: "",
         )
         _configFlow.value = cfg
-        client.config = cfg
+        client.applyConfig(cfg)
+        // 混合模式启动选路：先探局域网，不通切公网
+        if (cfg.mode == ServerMode.HYBRID) {
+            for (cand in cfg.candidates()) if (client.probe(cand)) { client.activeAddress = cand; break }
+        }
     }
 
     suspend fun save(cfg: ServerConfig) {
@@ -53,9 +63,12 @@ class ServerRepository(private val context: Context) {
             p[Keys.USERNAME] = cfg.username
             p[Keys.PASSWORD] = cfg.password
             p[Keys.TOKEN_AUTH] = cfg.useTokenAuth.toString()
+            p[Keys.MODE] = cfg.mode.name
+            p[Keys.PUBLIC_ADDRESS] = cfg.publicAddress
+            p[Keys.LAN_ADDRESS] = cfg.lanAddress
         }
         _configFlow.value = cfg
-        client.config = cfg
+        client.applyConfig(cfg)
     }
 
     // 个性化/网络偏好（对齐 Flutter 设置页）
@@ -83,19 +96,26 @@ class ServerRepository(private val context: Context) {
     suspend fun setMaxBitRate(v: Int) { _bitrateFlow.value = v; client.maxBitRate = v; context.dataStore.edit { it[Keys.MAX_BITRATE] = v.toString() } }
 
     suspend fun clear() {
-        context.dataStore.edit { p -> p.remove(Keys.NAME); p.remove(Keys.ADDRESS); p.remove(Keys.USERNAME); p.remove(Keys.PASSWORD); p.remove(Keys.TOKEN_AUTH) }
+        context.dataStore.edit { p -> p.remove(Keys.NAME); p.remove(Keys.ADDRESS); p.remove(Keys.USERNAME); p.remove(Keys.PASSWORD); p.remove(Keys.TOKEN_AUTH); p.remove(Keys.MODE); p.remove(Keys.PUBLIC_ADDRESS); p.remove(Keys.LAN_ADDRESS) }
         _configFlow.value = null
-        client.config = null
+        client.applyConfig(null)
     }
 
     // ---------- Subsonic API 封装 ----------
 
-    suspend fun ping(cfg: ServerConfig) {
-        client.config = cfg
+    /** 登录验证：按候选顺序探测，任一通即成功并锁定为生效地址；全不通抛最后一个错误 */
+    suspend fun ping(cfg: ServerConfig): String {
+        val prev = client.config
+        client.applyConfig(cfg)
+        var last: Exception? = null
         try {
-            client.ping()
+            for (cand in cfg.candidates()) {
+                client.activeAddress = cand
+                try { client.ping(); return cand } catch (e: Exception) { last = e }
+            }
+            throw last ?: Exception("no address")
         } finally {
-            client.config = _configFlow.value
+            if (last != null && client.activeAddress !in cfg.candidates()) client.applyConfig(prev)
         }
     }
 
