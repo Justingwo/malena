@@ -332,13 +332,12 @@ fun NowPlayingBar(app: MalenaApp, onOpen: () -> Unit) {
 
 /** 正在播放页：大封面 + 进度 + 控制 + 收藏 + 队列入口 */
 @Composable
-fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
+fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit, showLyrics: Boolean, onShowLyricsChange: (Boolean) -> Unit) {
     val state = rememberPlayerState(app)
     val controller = PlayerConnection.controller
     val repo = app.serverRepository
     val scope = rememberCoroutineScope()
     var showQueue by remember { mutableStateOf(false) }
-    var showLyrics by remember { mutableStateOf(false) }
     var starredIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     val radioMode by PlayerConnection.radioMode.collectAsState()
 
@@ -355,7 +354,7 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
     // 背景对齐 Flutter：colorScheme.surface 纯色（封面取色渐变已砍，MediaItemGradient 为空）
     Column(
         Modifier.fillMaxSize().background(surfaceColor)
-            .statusBarsPadding().navigationBarsPadding()
+            .statusBarsPadding()
             .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -515,19 +514,19 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit) {
                     else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            IconButton(onClick = { showLyrics = true }, modifier = Modifier.size(48.dp)) {
+            IconButton(onClick = { onShowLyricsChange(true) }, modifier = Modifier.size(48.dp)) {
                 Icon(Icons.Rounded.Subtitles, contentDescription = stringResource(R.string.lyrics), modifier = Modifier.size(28.dp))
             }
         }
         Spacer(Modifier.height(24.dp))
     }
     if (showLyrics) {
-        Box(Modifier.fillMaxSize()) { LyricsScreen(app = app, onBack = { showLyrics = false }) }
+        Box(Modifier.fillMaxSize()) { LyricsScreen(app = app, onBack = { onShowLyricsChange(false) }) }
     }
 
     if (showQueue) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)
-            .statusBarsPadding().navigationBarsPadding()) {
+            .statusBarsPadding()) {
             QueueScreen(onClose = { showQueue = false })
         }
     }

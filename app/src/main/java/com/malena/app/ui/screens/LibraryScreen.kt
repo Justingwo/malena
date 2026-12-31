@@ -55,95 +55,23 @@ private fun KeepAliveTabs(tab: Int, count: Int, content: @Composable (Int) -> Un
     }
 }
 
-/** 主界面四页（对齐 Flutter）：首页 / 媒体库 / 搜索 / 设置，播放条悬浮在导航栏上方 */
+/** 主界面四页（对齐 Flutter）：首页 / 媒体库 / 搜索 / 设置。
+ *  导航栏与 playbar 已提到 MalenaNav 全局层常驻（歌词/登录除外），本页只管内容。 */
 @Composable
 fun LibraryScreen(
     app: MalenaApp,
+    tab: Int,
     onOpenAlbum: (String) -> Unit,
     onOpenArtist: (String) -> Unit,
     onOpenPlaylist: (String) -> Unit,
     onLogout: () -> Unit,
-    onOpenNowPlaying: () -> Unit,
 ) {
-    var tab by remember { mutableIntStateOf(0) }
-    // playbar 实测高度（单一数据源）：底部栏测量后提供给各列表算留白
-    var playBarHeight by remember { mutableStateOf(0.dp) }
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    // 底部导航图标对齐 Flutter：自制 PNG（assets/home.png 等），选中用填充版，24dp
-    val tabs = listOf(
-        Triple(stringResource(R.string.nav_home), com.malena.app.R.drawable.nav_home, com.malena.app.R.drawable.nav_home_fill),
-        Triple(stringResource(R.string.nav_library), com.malena.app.R.drawable.nav_library, com.malena.app.R.drawable.nav_library_fill),
-        Triple(stringResource(R.string.nav_search), com.malena.app.R.drawable.nav_search, com.malena.app.R.drawable.nav_search_fill),
-        Triple(stringResource(R.string.nav_settings), com.malena.app.R.drawable.nav_settings, com.malena.app.R.drawable.nav_settings_fill),
-    )
-    Scaffold(
-        bottomBar = {
-            // 对齐 Flutter 底部实测：播放条悬浮在导航栏上方（81dp），
-            // 导航栏 72dp，系统安全区垫在最下方，三者纵向排布不重叠；
-            // Scaffold 自动把总高度计入 content padding，内容不被挡。
-            // playbar 背后不垫任何背景：整列透明，悬浮条直接透出页面内容；
-            // 只有导航栏与其下方系统导航键区域用 surfaceContainer（与系统导航键背景一致）
-            Column {
-                Box(Modifier.onSizeChanged { playBarHeight = with(density) { it.height.toDp() } }) {
-                    NowPlayingBar(app = app, onOpen = onOpenNowPlaying)
-                }
-                NavigationBar(
-                    modifier = Modifier.height(72.dp),
-                    windowInsets = WindowInsets(0, 0, 0, 0),
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                ) {
-                    tabs.forEachIndexed { i, (label, icon, iconFill) ->
-                        NavigationBarItem(
-                            selected = tab == i,
-                            onClick = { tab = i },
-                            // 导航键跟随主题（对齐 Flutter NavigationBarTheme）：
-                            // 选中 onSecondaryContainer + secondaryContainer 药丸，未选中 onSurfaceVariant
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                                indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
-                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            ),
-                            icon = {
-                                Icon(
-                                    androidx.compose.ui.res.painterResource(if (tab == i) iconFill else icon),
-                                    contentDescription = label,
-                                    // PNG 自带深灰色，必须显式 tint 才跟随主题
-                                    tint = if (tab == i) MaterialTheme.colorScheme.onSecondaryContainer
-                                           else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(24.dp),
-                                )
-                            },
-                            label = { Text(label, fontSize = 12.sp, fontWeight = if (tab == i) FontWeight.W600 else FontWeight.W500) },
-                        )
-                    }
-                }
-                Box(
-                    Modifier.fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surfaceContainer)
-                        .navigationBarsPadding(),
-                )
-            }
-        },
-    ) { padding ->
-        // 内容只避开顶部与导航栏(72dp+系统区)，纵向延伸到 playbar 背后（对齐 Flutter extendBody）
-        Box(
-            Modifier.padding(
-                top = padding.calculateTopPadding(),
-                bottom = 72.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
-            ),
-        ) {
-            CompositionLocalProvider(LocalBottomOverlay provides playBarHeight) {
-            KeepAliveTabs(tab, 4) { i ->
-                when (i) {
-                    0 -> HomeScreen(app, onOpenAlbum, onOpenArtist)
-                    1 -> LibraryTabs(app, onOpenAlbum, onOpenArtist, onOpenPlaylist)
-                    2 -> SearchScreen(app, onOpenAlbum, onOpenArtist)
-                    3 -> SettingsScreen(app, onLogout)
-                }
-            }
-            }
+    KeepAliveTabs(tab, 4) { i ->
+        when (i) {
+            0 -> HomeScreen(app, onOpenAlbum, onOpenArtist)
+            1 -> LibraryTabs(app, onOpenAlbum, onOpenArtist, onOpenPlaylist)
+            2 -> SearchScreen(app, onOpenAlbum, onOpenArtist)
+            3 -> SettingsScreen(app, onLogout)
         }
     }
 }
