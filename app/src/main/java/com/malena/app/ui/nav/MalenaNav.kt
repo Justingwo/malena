@@ -119,7 +119,7 @@ fun MalenaNav(config: com.malena.app.data.ServerConfig?, loaded: Boolean) {
                                     },
                                     colors = NavigationBarItemDefaults.colors(
                                         selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                        selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                                        selectedTextColor = MaterialTheme.colorScheme.onSecondaryContainer,
                                         indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
                                         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,

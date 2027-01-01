@@ -22,6 +22,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -45,11 +46,20 @@ import kotlinx.coroutines.launch
 @Composable
 private fun KeepAliveTabs(tab: Int, count: Int, content: @Composable (Int) -> Unit) {
     val visited = remember { mutableStateListOf(tab) }
-    if (tab !in visited) visited.add(tab)
+    LaunchedEffect(tab) { if (tab !in visited) visited.add(tab) }
     Box(Modifier.fillMaxSize()) {
         for (i in 0 until count) {
-            if (i in visited) {
-                Box(if (i == tab) Modifier.fillMaxSize() else Modifier.size(0.dp)) { content(i) }
+            if (i == tab || i in visited) {
+                // 隐藏页保持全尺寸测量但不放置：压成 0dp 会让 ListItem 以负宽度测文字而崩溃
+                // (IllegalArgumentException: maxWidth must be >= minWidth)；不放置则不绘制、不接收触摸
+                Box(
+                    Modifier.fillMaxSize().layout { measurable, constraints ->
+                        val placeable = measurable.measure(constraints)
+                        layout(placeable.width, placeable.height) {
+                            if (i == tab) placeable.place(0, 0)
+                        }
+                    }
+                ) { content(i) }
             }
         }
     }
