@@ -31,6 +31,5 @@
     <string name="settings_about">Acerca</string>
     <string name="settings_version">versão %1$s</string>
     <string name="settings_licenses">Licenças</string>
-    <string name="settings_project_homepage">Página do Projeto</string>
     <string name="settings_support">Apoie o programador 💜</string>
 </resources>

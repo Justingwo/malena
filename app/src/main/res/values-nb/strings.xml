@@ -25,5 +25,4 @@
     <string name="settings_about">Om</string>
     <string name="settings_version">versjon %1$s</string>
     <string name="settings_licenses">Lisenser</string>
-    <string name="settings_project_homepage">Prosjekthjemmeside</string>
 </resources>

@@ -93,6 +93,15 @@ fun HomeScreen(app: MalenaApp, onOpenAlbum: (String) -> Unit, onOpenArtist: (Str
     }
 
     Box(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize()) {
+    // 固定顶栏：不随列表滑动
+    Text(
+        stringResource(R.string.nav_home),
+        style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp),
+        modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)
+            .padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
+    )
+    Box(Modifier.weight(1f)) {
     MalenaPullRefresh(
         isRefreshing = refreshing,
         onRefresh = {
@@ -104,13 +113,6 @@ fun HomeScreen(app: MalenaApp, onOpenAlbum: (String) -> Unit, onOpenArtist: (Str
         },
     ) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomOverlay.current + 12.dp)) {
-        item {
-            Text(
-                stringResource(R.string.nav_home),
-                style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp),
-                modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
-            )
-        }
         if (carouselSongs.isNotEmpty() || carouselAlbums.isNotEmpty()) {
             item { ShuffleCarousel(app, carouselSongs, carouselAlbums, onOpenAlbum) }
         }
@@ -132,6 +134,8 @@ fun HomeScreen(app: MalenaApp, onOpenAlbum: (String) -> Unit, onOpenArtist: (Str
         if (!loading && error == null && homeEmpty) {
             item { EmptyState(stringResource(R.string.home_empty), fill = false) }
         }
+    }
+    }
     }
     }
 

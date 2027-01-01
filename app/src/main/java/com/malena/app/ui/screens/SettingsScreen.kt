@@ -30,6 +30,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.annotation.DrawableRes
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.malena.app.BuildConfig
 import com.malena.app.MalenaApp
@@ -65,12 +67,15 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
     var showServerInfo by remember { mutableStateOf(false) }
 
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = LocalBottomOverlay.current + 12.dp)) {
+        Column(Modifier.fillMaxSize()) {
+            // 固定顶栏：不随设置列表滑动
             Text(
                 stringResource(R.string.nav_settings),
                 style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp),
-                modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
+                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)
+                    .padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
             )
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = LocalBottomOverlay.current + 12.dp)) {
 
             SectionHeader(stringResource(R.string.settings_server))
             // 服务器地址（对齐 Flutter）：只显示地址，右侧信息图标点击弹窗看服务器信息
@@ -86,7 +91,7 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
                     {
                         IconButton(onClick = { showServerInfo = true }) {
                             Icon(
-                                Icons.Rounded.Info, contentDescription = stringResource(R.string.server_info_title),
+                                Icons.Outlined.Info, contentDescription = stringResource(R.string.server_info_title),
                                 modifier = Modifier.size(20.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -145,10 +150,10 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
                     }
                 },
             )
-            SettingRow(icon = Icons.Rounded.Gavel, title = stringResource(R.string.settings_licenses), value = null) { showLicenses = true }
+            SettingRow(iconRes = R.drawable.license_24, title = stringResource(R.string.settings_licenses), value = null) { showLicenses = true }
             ListItem(
-                headlineContent = { Text(stringResource(R.string.settings_project_homepage)) },
-                leadingContent = { Icon(Icons.Rounded.Home, null) },
+                headlineContent = { Text(stringResource(R.string.settings_source_code)) },
+                leadingContent = { Icon(painterResource(R.drawable.code_24), null) },
                 trailingContent = {
                     Icon(Icons.Rounded.OpenInNew, null, modifier = Modifier.size(20.dp), tint = Color.Gray)
                 },
@@ -197,6 +202,7 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
                     }
                 }
                 Spacer(Modifier.height(32.dp))
+            }
             }
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
@@ -387,6 +393,24 @@ private fun SettingRow(icon: ImageVector, title: String, value: String?, onClick
     ListItem(
         headlineContent = { Text(title) },
         leadingContent = { Icon(icon, null) },
+        trailingContent = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (value != null) {
+                    Text(value, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
+                    Spacer(Modifier.width(4.dp))
+                }
+                Icon(Icons.Rounded.ChevronRight, null, modifier = Modifier.size(20.dp), tint = Color.Gray)
+            }
+        },
+        modifier = Modifier.clickable { onClick() },
+    )
+}
+
+@Composable
+private fun SettingRow(@DrawableRes iconRes: Int, title: String, value: String?, onClick: () -> Unit) {
+    ListItem(
+        headlineContent = { Text(title) },
+        leadingContent = { Icon(painterResource(iconRes), null) },
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (value != null) {

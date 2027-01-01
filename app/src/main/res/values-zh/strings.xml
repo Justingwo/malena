@@ -103,7 +103,7 @@
     <string name="settings_about">关于</string>
     <string name="settings_version">版本 %1$s</string>
     <string name="settings_licenses">许可</string>
-    <string name="settings_project_homepage">项目主页</string>
+    <string name="settings_source_code">源代码</string>
     <string name="settings_support">支持开发者</string>
     <string name="settings_logout">退出当前账户</string>
     <string name="settings_logout_confirm">确定要断开与服务器的连接吗？</string>

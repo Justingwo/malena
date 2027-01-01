@@ -34,6 +34,5 @@
     <string name="settings_about">Über</string>
     <string name="settings_version">Version %1$s</string>
     <string name="settings_licenses">Lizenzen</string>
-    <string name="settings_project_homepage">Projektseite</string>
     <string name="settings_support">Den Entwickler unterstützen</string>
 </resources>

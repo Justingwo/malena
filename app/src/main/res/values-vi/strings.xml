@@ -25,5 +25,4 @@
     <string name="settings_about">Giới thiệu</string>
     <string name="settings_version">phiên bản %1$s</string>
     <string name="settings_licenses">Giấy phép</string>
-    <string name="settings_project_homepage">Trang chủ Dự án</string>
 </resources>

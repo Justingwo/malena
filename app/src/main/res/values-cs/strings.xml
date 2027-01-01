@@ -32,6 +32,5 @@
     <string name="settings_about">O aplikaci</string>
     <string name="settings_version">verze %1$s</string>
     <string name="settings_licenses">Licence</string>
-    <string name="settings_project_homepage">Stránka projektu</string>
     <string name="settings_support">Podpořit vývojáře 💜</string>
 </resources>

@@ -25,5 +25,4 @@
     <string name="settings_about">Informacje o projekcie</string>
     <string name="settings_version">wersja %1$s</string>
     <string name="settings_licenses">Licencje</string>
-    <string name="settings_project_homepage">Strona główna projektu</string>
 </resources>

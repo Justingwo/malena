@@ -525,7 +525,7 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit, showLyrics: Boolean, on
                 )
             }
             IconButton(onClick = { onShowLyricsChange(true) }, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Outlined.Subtitles, contentDescription = stringResource(R.string.lyrics), modifier = Modifier.size(28.dp))
+                Icon(Icons.Outlined.Subtitles, contentDescription = stringResource(R.string.lyrics), modifier = Modifier.size(28.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         Spacer(Modifier.height(24.dp))
