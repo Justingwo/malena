@@ -8,10 +8,13 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -38,8 +41,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.compose.ui.layout.ContentScale
@@ -282,18 +288,58 @@ private fun WaterProgressBackground(progress: Float, isPlaying: Boolean, modifie
     }
 }
 
-/** 底部迷你播放条：悬浮圆角20、左右12边距，背景水波灌满表示进度 */
+/** 底部迷你播放条：悬浮圆角20、左右12边距，背景水波灌满表示进度。
+ *  按住向上拖：跟随手指上移，渐渐变圆（圆角加大）、变小、淡出；
+ *  拖过阈值松手清空播放状态，半途松手弹回原位。 */
 @Composable
 fun NowPlayingBar(app: MalenaApp, onOpen: () -> Unit) {
     val state = rememberPlayerState(app)
+    val density = LocalDensity.current
+    val thresholdPx = with(density) { 140.dp.toPx() }
+    val dragY = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
     if (!state.hasMedia) return
+    val progress = (-dragY.value / thresholdPx).coerceIn(0f, 1f)
+    val corner = (20f + 18f * progress).dp
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(corner),
         shadowElevation = 2.dp,
-        modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
+        modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp)
+            .graphicsLayer {
+                translationY = dragY.value
+                scaleX = 1f - 0.55f * progress
+                scaleY = 1f - 0.25f * progress
+                alpha = if (progress < 0.7f) 1f else 1f - (progress - 0.7f) / 0.3f
+            }
+            .pointerInput(thresholdPx) {
+                detectVerticalDragGestures(
+                    onVerticalDrag = { change, dragAmount ->
+                        change.consume()
+                        scope.launch {
+                            dragY.snapTo(
+                                (dragY.value + dragAmount).coerceIn(-thresholdPx * 1.15f, 0f)
+                            )
+                        }
+                    },
+                    onDragEnd = {
+                        scope.launch {
+                            if (-dragY.value >= thresholdPx) {
+                                dragY.animateTo(-thresholdPx * 1.15f, tween(160))
+                                PlayerConnection.clearQueue()
+                                dragY.snapTo(0f)
+                            } else {
+                                dragY.animateTo(0f, spring(dampingRatio = 0.75f, stiffness = 400f))
+                            }
+                        }
+                    },
+                    onDragCancel = {
+                        scope.launch { dragY.animateTo(0f, spring(dampingRatio = 0.75f, stiffness = 400f)) }
+                    },
+                )
+            },
     ) {
-        Box(Modifier.clip(RoundedCornerShape(20.dp))) {
+        Box(Modifier.clip(RoundedCornerShape(corner))) {
             if (state.durationMs > 0) {
                 WaterProgressBackground(
                     progress = (state.positionMs.toFloat() / state.durationMs).coerceIn(0f, 1f),
