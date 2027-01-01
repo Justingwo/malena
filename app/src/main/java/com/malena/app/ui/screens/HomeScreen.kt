@@ -257,7 +257,7 @@ private fun ShuffleCarousel(
                 }
                 Box(Modifier.fillMaxSize().clickable { onClick() }) {
                     AsyncImage(
-                        placeholder = painterResource(R.drawable.placeholder_thumb),
+                        // 不设 placeholder：加载中露卡片底色，避免默认图与封面交替闪烁；真失败才显默认图
                         error = painterResource(R.drawable.placeholder_thumb),
                         model = cover, contentDescription = title, contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize(),

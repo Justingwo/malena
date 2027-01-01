@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
@@ -212,10 +213,11 @@ fun SearchScreen(
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomOverlay.current + 12.dp)) {
             if (songs.isNotEmpty()) {
                 item { SectionHeader(stringResource(R.string.tab_songs)) }
-                items(songs, key = { "s_${it.id}" }) { song ->
+                itemsIndexed(songs, key = { _, it -> "s_${it.id}" }) { index, song ->
                     SongRow(app, song, onLongClick = { menuSong = song }) {
                         PlayerConnection.playSongs(songs, songs.indexOf(song), repo.client)
                     }
+                    if (index < songs.lastIndex) ListDivider()
                 }
             }
             if (songsMore) {
@@ -223,7 +225,7 @@ fun SearchScreen(
             }
             if (albums.isNotEmpty()) {
                 item { SectionHeader(stringResource(R.string.tab_albums)) }
-                items(albums, key = { "al_${it.id}" }) { album ->
+                itemsIndexed(albums, key = { _, it -> "al_${it.id}" }) { index, album ->
                     ListItem(
                         headlineContent = { Text(album.name, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         supportingContent = { Text((album.artist ?: stringResource(R.string.unknown_artist)) + " · " + stringResource(R.string.song_count, album.songCount), maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -243,6 +245,7 @@ fun SearchScreen(
                             onLongClick = { menuAlbum = album },
                         ),
                     )
+                    if (index < albums.lastIndex) ListDivider()
                 }
             }
             if (albumsMore) {
@@ -250,7 +253,7 @@ fun SearchScreen(
             }
             if (artists.isNotEmpty()) {
                 item { SectionHeader(stringResource(R.string.tab_artists)) }
-                items(artists, key = { "a_${it.id}" }) { artist ->
+                itemsIndexed(artists, key = { _, it -> "a_${it.id}" }) { index, artist ->
                     ListItem(
                         headlineContent = { Text(artist.name, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         supportingContent = { Text(stringResource(R.string.album_count, artist.albumCount)) },
@@ -267,6 +270,7 @@ fun SearchScreen(
                             onLongClick = { menuArtist = artist },
                         ),
                     )
+                    if (index < artists.lastIndex) ListDivider()
                 }
             }
             if (artistsMore) {
@@ -391,10 +395,11 @@ private fun GenreSongsScreen(
         }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomOverlay.current + 12.dp)) {
             error?.let { err -> item { ErrorBanner(err, onRetry = { retry++ }) } }
-            items(songs, key = { it.id }) { song ->
+            itemsIndexed(songs, key = { _, it -> it.id }) { index, song ->
                 SongRow(app, song, onLongClick = { menuFor = song }) {
                     PlayerConnection.playSongs(songs, songs.indexOf(song), repo.client)
                 }
+                if (index < songs.lastIndex) ListDivider()
             }
             if (songs.isEmpty()) {
                 item { EmptyState(stringResource(R.string.genre_no_songs), fill = false) }

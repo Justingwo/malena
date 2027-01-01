@@ -336,6 +336,7 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
                         onLongClick = { menuFor = song },
                     ),
                 )
+                if (index < songs.lastIndex) ListDivider(56.dp)
             }
         }
         }
@@ -520,6 +521,7 @@ fun ArtistDetailScreen(
                 SongRow(app, song, onLongClick = { menuFor = song }) {
                     PlayerConnection.playSongs(allSongs, index, repo.client)
                 }
+                if (index < allSongs.lastIndex) ListDivider()
             }
         }
         }
@@ -625,6 +627,7 @@ fun PlaylistDetailScreen(
                         onLongClick = { menuFor = index to song },
                     ),
                 )
+                if (index < songs.lastIndex) ListDivider(72.dp)
             }
         }
         }

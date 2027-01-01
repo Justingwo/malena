@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Person
@@ -73,7 +74,7 @@ fun FavoritesScreen(
             item {
                 Text(stringResource(R.string.tab_songs), Modifier.padding(horizontal = 16.dp, vertical = 6.dp), style = MaterialTheme.typography.titleMedium)
             }
-            items(data.songs, key = { "s" + it.id }) { song ->
+            itemsIndexed(data.songs, key = { _, it -> "s" + it.id }) { index, song ->
                 ListItem(
                     headlineContent = { Text(song.title, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     supportingContent = {
@@ -99,6 +100,7 @@ fun FavoritesScreen(
                         PlayerConnection.playSongs(data.songs, data.songs.indexOf(song), repo.client)
                     },
                 )
+                if (index < data.songs.lastIndex) ListDivider(72.dp)
             }
         }
 
@@ -144,7 +146,7 @@ fun FavoritesScreen(
             item {
                 Text(stringResource(R.string.tab_artists), Modifier.padding(horizontal = 16.dp, vertical = 6.dp), style = MaterialTheme.typography.titleMedium)
             }
-            items(data.artists, key = { "r" + it.id }) { artist ->
+            itemsIndexed(data.artists, key = { _, it -> "r" + it.id }) { index, artist ->
                 ListItem(
                     headlineContent = { Text(artist.name) },
                     supportingContent = { Text(stringResource(R.string.album_count, artist.albumCount)) },
@@ -158,6 +160,7 @@ fun FavoritesScreen(
                         ) },
                     modifier = Modifier.clickable { onOpenArtist(artist.id) },
                 )
+                if (index < data.artists.lastIndex) ListDivider()
             }
         }
     }

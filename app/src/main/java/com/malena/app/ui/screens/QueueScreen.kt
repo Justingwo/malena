@@ -200,6 +200,7 @@ fun QueueScreen(onClose: () -> Unit) {
                             )
                         },
                 )
+                if (index < entries.lastIndex) ListDivider(56.dp)
             }
         }
     }

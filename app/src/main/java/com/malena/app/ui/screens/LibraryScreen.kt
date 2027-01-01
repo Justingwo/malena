@@ -8,6 +8,8 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -283,7 +285,7 @@ private fun SongsTab(
                     if (sorted.isEmpty() && !loadingMore) {
                         item { EmptyState(stringResource(R.string.state_empty_songs), stringResource(R.string.state_empty_hint), fill = false) }
                     }
-                    items(sorted, key = { it.id }) { song ->
+                    itemsIndexed(sorted, key = { _, it -> it.id }) { index, song ->
                         SongRow(app, song, onLongClick = { menuFor = song }) {
                             // 队列上限 500 首：以点击位置为中心取窗口（对齐 Flutter 队列分页）
                             val idx = sorted.indexOf(song)
@@ -291,6 +293,7 @@ private fun SongsTab(
                             val window = sorted.subList(from, (from + 500).coerceAtMost(sorted.size))
                             PlayerConnection.playSongs(window, idx - from, repo.client)
                         }
+                        if (index < sorted.lastIndex) ListDivider()
                     }
                     if (loadingMore) {
                         item {
@@ -328,6 +331,16 @@ private fun SongsTab(
             onOpenAlbum = onOpenAlbum,
         )
     }
+}
+
+/** 列表 item 间细分隔线：缩进对齐文字起始（16 边距+48 封面+12 间距），末项不画 */
+@Composable
+fun ListDivider(start: Dp = 76.dp) {
+    HorizontalDivider(
+        modifier = Modifier.padding(start = start, end = 16.dp),
+        thickness = 0.5.dp,
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+    )
 }
 
 /** 歌曲行：封面 48 圆角14、歌名加粗、副标题格式大写徽章在歌手前、右侧时长 */
@@ -445,7 +458,7 @@ fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit, onOpenArtist: (Stri
             if (albums.isEmpty()) {
                 item { EmptyState(stringResource(R.string.state_empty_albums), stringResource(R.string.state_empty_hint), fill = false) }
             }
-            items(albums, key = { it.id }) { album ->
+            itemsIndexed(albums, key = { _, it -> it.id }) { index, album ->
                 ListItem(
                     headlineContent = {
                         Text(album.name, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -472,6 +485,7 @@ fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit, onOpenArtist: (Stri
                         onLongClick = { menuFor = album },
                     ),
                 )
+                if (index < albums.lastIndex) ListDivider()
             }
             if (!endReached && albums.isNotEmpty()) {
                 item {
@@ -552,7 +566,7 @@ fun ArtistsTab(app: MalenaApp, onOpenArtist: (String) -> Unit) {
             if (sorted.isEmpty()) {
                 item { EmptyState(stringResource(R.string.state_empty_artists), stringResource(R.string.state_empty_hint), fill = false) }
             }
-            items(sorted, key = { it.id }) { artist ->
+            itemsIndexed(sorted, key = { _, it -> it.id }) { index, artist ->
             ListItem(
                 headlineContent = { Text(artist.name, fontWeight = FontWeight.Bold) },
                 supportingContent = { Text(stringResource(R.string.album_count, artist.albumCount)) },
@@ -571,6 +585,7 @@ fun ArtistsTab(app: MalenaApp, onOpenArtist: (String) -> Unit) {
                     onLongClick = { menuFor = artist },
                 ),
             )
+            if (index < sorted.lastIndex) ListDivider()
             }
         }
         }
@@ -634,7 +649,7 @@ fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
                     if (sorted.isEmpty()) {
                         item { EmptyState(stringResource(R.string.no_playlists), fill = false) }
                     }
-                    items(sorted, key = { it.id }) { pl ->
+                    itemsIndexed(sorted, key = { _, it -> it.id }) { index, pl ->
                 ListItem(
                     headlineContent = { Text(pl.name, fontWeight = FontWeight.Bold) },
                     supportingContent = { Text(stringResource(R.string.song_count, pl.songCount)) },
@@ -654,6 +669,7 @@ fun PlaylistsTab(app: MalenaApp, onOpenPlaylist: (String) -> Unit) {
                         onLongClick = { menuFor = pl },
                     ),
                 )
+                if (index < sorted.lastIndex) ListDivider()
                     }
                 }
                 }

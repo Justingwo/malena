@@ -6,6 +6,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
@@ -97,7 +98,7 @@ fun DownloadsScreen(
 
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomOverlay.current + 12.dp)) {
             // 下载队列：状态 + 进度 + 取消/重试
-            items(tasks, key = { "task_${it.song.id}" }) { task ->
+            itemsIndexed(tasks, key = { _, it -> "task_${it.song.id}" }) { index, task ->
                 ListItem(
                     headlineContent = {
                         Text(task.song.title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -167,10 +168,11 @@ fun DownloadsScreen(
                         }
                     },
                 )
+                if (index < tasks.lastIndex || entries.isNotEmpty()) ListDivider()
             }
 
             // 已下载：点按本地播放（队列为全部已下载），长按菜单，右侧删除
-            items(entries.sortedByDescending { it.downloadedAt }, key = { "entry_${it.song.id}" }) { entry ->
+            itemsIndexed(entries.sortedByDescending { it.downloadedAt }, key = { _, it -> "entry_${it.song.id}" }) { index, entry ->
                 ListItem(
                     headlineContent = {
                         Text(entry.song.title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -220,6 +222,7 @@ fun DownloadsScreen(
                         onLongClick = { menuFor = entry.song },
                     ),
                 )
+                if (index < entries.lastIndex) ListDivider()
             }
         }
     }

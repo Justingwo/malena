@@ -63,7 +63,10 @@ class SubsonicClient(private val context: Context? = null) {
     /** 当前生效地址（混合模式无缝切换时更新，播放/封面新请求自动走新地址） */
     @Volatile var activeAddress: String? = null
         set(v) { field = v }
-    fun applyConfig(cfg: ServerConfig?) { config = cfg; activeAddress = cfg?.candidates()?.firstOrNull() ?: cfg?.address }
+    fun applyConfig(cfg: ServerConfig?) { config = cfg; activeAddress = cfg?.candidates()?.firstOrNull() ?: cfg?.address; sessionSalt = null }
+    // 会话内固定 salt：coverUri 每次调用若换 salt，URL 就变，Coil 缓存全失效、
+    // 封面反复重载闪默认图（轮播交替闪烁的根因）；固定后 URL 稳定可命中缓存
+    private var sessionSalt: String? = null
 
     private val http = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
@@ -88,7 +91,7 @@ class SubsonicClient(private val context: Context? = null) {
             "f" to "xml",
         )
         if (c.useTokenAuth) {
-            val s = salt()
+            val s = sessionSalt ?: salt().also { sessionSalt = it }
             p["s"] = s
             p["t"] = md5(c.password + s)
         } else {
