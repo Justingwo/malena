@@ -295,7 +295,7 @@ private fun SongsTab(
                     if (loadingMore) {
                         item {
                             Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                                CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                                CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.primary, trackColor = MaterialTheme.colorScheme.surfaceVariant)
                             }
                         }
                     }
@@ -477,7 +477,7 @@ fun AlbumsTab(app: MalenaApp, onOpenAlbum: (String) -> Unit, onOpenArtist: (Stri
                 item {
                     Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
                         if (loadingMore) {
-                            CircularProgressIndicator()
+                            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary, trackColor = MaterialTheme.colorScheme.surfaceVariant)
                         } else {
                             TextButton(onClick = { loadMoreAlbums() }) { Text(stringResource(R.string.action_load_more)) }
                         }

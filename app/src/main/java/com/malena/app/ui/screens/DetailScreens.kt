@@ -323,7 +323,7 @@ fun AlbumDetailScreen(app: MalenaApp, albumId: String, onBack: () -> Unit, onOpe
                     trailingContent = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (inProgress) {
-                                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.primary, trackColor = MaterialTheme.colorScheme.surfaceVariant)
                             } else if (downloaded) {
                                 Icon(Icons.Rounded.DownloadDone, contentDescription = stringResource(R.string.action_downloaded), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                             }
@@ -615,7 +615,7 @@ fun PlaylistDetailScreen(
                     },
                     trailingContent = {
                         if (inProgress) {
-                            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.primary, trackColor = MaterialTheme.colorScheme.surfaceVariant)
                         } else if (downloaded) {
                             Icon(Icons.Rounded.DownloadDone, contentDescription = stringResource(R.string.action_downloaded), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                         }

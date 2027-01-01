@@ -191,7 +191,7 @@ fun LoginScreen(app: MalenaApp, onDone: () -> Unit) {
                     contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
                 ) {
                     if (testing) {
-                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary, trackColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.3f))
                     } else {
                         Icon(Icons.AutoMirrored.Rounded.Login, contentDescription = null, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(8.dp))

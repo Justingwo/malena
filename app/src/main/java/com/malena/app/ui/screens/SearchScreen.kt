@@ -302,7 +302,7 @@ fun SearchScreen(
 private fun ViewMoreButton(loading: Boolean, onClick: () -> Unit) {
     Box(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
         if (loading) {
-            CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+            CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.primary, trackColor = MaterialTheme.colorScheme.surfaceVariant)
         } else {
             TextButton(onClick = onClick) { Text(stringResource(R.string.action_view_more)) }
         }

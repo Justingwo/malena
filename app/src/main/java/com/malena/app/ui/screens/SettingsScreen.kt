@@ -15,7 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -163,7 +163,7 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
             )
             ListItem(
                 headlineContent = { Text(stringResource(R.string.settings_support)) },
-                leadingContent = { Icon(Icons.Rounded.FavoriteBorder, null) },
+                leadingContent = { Icon(painterResource(R.drawable.volunteer_activism_24), null) },
                 trailingContent = {
                     Icon(Icons.Rounded.ChevronRight, null, modifier = Modifier.size(20.dp), tint = Color.Gray)
                 },
@@ -196,7 +196,7 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
                         border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
                         contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
                     ) {
-                        Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = null, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.settings_logout), fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     }
@@ -320,21 +320,16 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
         )
     }
 
-    // 服务器信息弹窗（对齐 Flutter _showServerInfoBottomSheet）：
+    // 服务器信息弹窗：形式与许可弹窗一致（AlertDialog 圆角 28 + 标题 + 内容 + 关闭）
     // 连接模式（公网/局域网/混合）、地址、混合时局域网地址、用户名
     val cfg = config
     if (showServerInfo && cfg != null) {
-        ModalBottomSheet(
+        AlertDialog(
             onDismissRequest = { showServerInfo = false },
-            containerColor = MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        ) {
-            Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 32.dp)) {
-                Text(
-                    stringResource(R.string.server_info_title),
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 24.dp),
-                )
+            shape = RoundedCornerShape(28.dp),
+            title = { Text(stringResource(R.string.server_info_title)) },
+            text = {
+            Column(Modifier.fillMaxWidth()) {
                 val modeLabel = when (cfg.mode.name) {
                     "LAN" -> stringResource(R.string.login_mode_lan)
                     "HYBRID" -> stringResource(R.string.login_mode_hybrid)
@@ -353,7 +348,9 @@ fun SettingsScreen(app: MalenaApp, onLogout: () -> Unit) {
                 }
                 ServerInfoTile(Icons.Rounded.PersonOutline, stringResource(R.string.server_info_username), cfg.username)
             }
-        }
+            },
+            confirmButton = { TextButton(onClick = { showServerInfo = false }) { Text(stringResource(R.string.action_close)) } },
+        )
     }
 }
 

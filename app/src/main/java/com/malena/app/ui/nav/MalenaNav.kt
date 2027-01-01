@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -28,6 +29,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -75,7 +77,18 @@ fun MalenaNav(config: com.malena.app.data.ServerConfig?, loaded: Boolean) {
         Triple(stringResource(R.string.nav_settings), R.drawable.nav_settings, R.drawable.nav_settings_fill),
     )
 
-    if (!loaded) return
+    if (!loaded) {
+        // 启动加载页：背景与转圈继承当前主题，不露写死的窗口底色
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                )
+            }
+        }
+        return
+    }
 
     // 系统返回键：覆盖层（歌词/播放页）不在 NavHost 返回栈里，先关覆盖层；
     // 主界面非首页先回首页；详情页由 NavHost 正常 pop；首页才退出
