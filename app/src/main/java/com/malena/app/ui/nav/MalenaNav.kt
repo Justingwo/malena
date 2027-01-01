@@ -150,9 +150,14 @@ fun MalenaNav(config: com.malena.app.data.ServerConfig?, loaded: Boolean) {
                                 )
                             }
                         }
-                        if (showNavBar) Box(
+                        // 系统导航键区域留白：主界面垫导航栏底色；详情页无导航栏时
+                        // 也要留出系统 inset，否则 playbar 会掉到系统导航栏下面
+                        Box(
                             Modifier.fillMaxWidth()
-                                .background(MaterialTheme.colorScheme.surfaceContainer)
+                                .then(
+                                    if (showNavBar) Modifier.background(MaterialTheme.colorScheme.surfaceContainer)
+                                    else Modifier
+                                )
                                 .navigationBarsPadding(),
                         )
                     }
@@ -168,7 +173,11 @@ fun MalenaNav(config: com.malena.app.data.ServerConfig?, loaded: Boolean) {
                 ),
             ) {
                 CompositionLocalProvider(
-                    LocalBottomOverlay provides if (showBottomBar) playBarHeight else 0.dp
+                    LocalBottomOverlay provides if (showBottomBar) {
+                        // 详情页内容不避开系统导航键，列表留白要把 inset 一并算上
+                        playBarHeight + if (showNavBar) 0.dp
+                        else WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                    } else 0.dp
                 ) {
                     Box(Modifier.fillMaxSize()) {
                     NavHost(navController = navController, startDestination = if (config == null) "login" else "main") {

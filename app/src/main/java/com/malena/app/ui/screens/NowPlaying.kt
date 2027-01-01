@@ -410,7 +410,7 @@ fun NowPlayingScreen(app: MalenaApp, onBack: () -> Unit, showLyrics: Boolean, on
     // 背景对齐 Flutter：colorScheme.surface 纯色（封面取色渐变已砍，MediaItemGradient 为空）
     Column(
         Modifier.fillMaxSize().background(surfaceColor)
-            .statusBarsPadding()
+            .statusBarsPadding().navigationBarsPadding()
             .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
