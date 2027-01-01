@@ -24,17 +24,26 @@ private data class LyricLine(val timeMs: Long?, val text: String)
 
 private fun parseLyrics(raw: String): List<LyricLine> {
     val timeRegex = Regex("""\[(\d+):(\d+(?:\.\d+)?)]""")
-    return raw.lines().mapNotNull { line ->
-        val m = timeRegex.find(line)
-        val text = line.replace(timeRegex, "").trim()
-        if (text.isEmpty()) return@mapNotNull null
-        val timeMs = m?.let {
+    val metaRegex = Regex("""^\[(ti|ar|al|by|offset|length|re|ve):.*]$""", RegexOption.IGNORE_CASE)
+    val offsetMs = Regex("""\[offset:([+-]?\d+)]""", RegexOption.IGNORE_CASE)
+        .find(raw)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
+    val parsed = raw.lines().flatMap { line ->
+        val trimmed = line.trim()
+        if (trimmed.isEmpty() || metaRegex.matches(trimmed)) return@flatMap emptyList()
+        val text = trimmed.replace(timeRegex, "").trim()
+        if (text.isEmpty()) return@flatMap emptyList()
+        val times = timeRegex.findAll(trimmed).map {
             val min = it.groupValues[1].toLong()
             val sec = it.groupValues[2].toDouble()
-            (min * 60_000 + sec * 1000).toLong()
-        }
-        LyricLine(timeMs, text)
+            (min * 60_000 + sec * 1000).toLong() + offsetMs
+        }.toList()
+        if (times.isEmpty()) listOf(LyricLine(null, text))
+        else times.map { LyricLine(it.coerceAtLeast(0L), text) }
     }
+    // 有时间戳的行按时间排序，保证当前行判定与自动滚动顺序正确
+    return if (parsed.any { it.timeMs != null }) {
+        parsed.sortedWith(compareBy { it.timeMs ?: Long.MAX_VALUE })
+    } else parsed
 }
 
 /** 全屏歌词（对齐 Flutter）：当前行 24 号高亮自动滚动 */

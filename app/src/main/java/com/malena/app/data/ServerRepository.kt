@@ -432,8 +432,23 @@ class ServerRepository(private val context: Context) {
         }
         try {
             val root = client.get("getLyricsBySongId", mapOf("id" to song.id))
-            val structured = root.first("lyricsList")?.all("structuredLyrics")?.firstOrNull()
-            val lines = structured?.all("line")?.map { it.text.trim() }?.filter { it.isNotEmpty() }
+            val candidates = root.first("lyricsList")?.all("structuredLyrics").orEmpty()
+            // 优先同步歌词；line 的 start 属性是毫秒时间戳，必须保留，
+            // 只取文字会让歌词页拿到无时间行、永远不高亮不滚动
+            val structured = candidates.firstOrNull { it.attrs["synced"] == "true" }
+                ?: candidates.firstOrNull { it.all("line").isNotEmpty() }
+            val offsetMs = structured?.attrs?.get("offset")?.toLongOrNull() ?: 0L
+            val lines = structured?.all("line")?.mapNotNull { line ->
+                val text = line.text.trim()
+                if (text.isEmpty()) return@mapNotNull null
+                val startMs = line.attrs["start"]?.toLongOrNull()?.plus(offsetMs)?.coerceAtLeast(0L)
+                if (startMs == null) text else {
+                    val mm = startMs / 60_000
+                    val ss = (startMs % 60_000) / 1000
+                    val ms = startMs % 1000
+                    "[%02d:%02d.%03d]%s".format(mm, ss, ms, text)
+                }
+            }
             if (!lines.isNullOrEmpty()) return lines.joinToString("\n")
         } catch (_: Exception) { }
         try {
